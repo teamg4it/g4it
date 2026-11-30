@@ -657,12 +657,12 @@ export class InventoriesCritereFootprintComponent
             : this.unitOfCriteria();
         const pipe = isPeopleEq ? this.integerPipe : this.decimalsPipe;
         const color = typeof params.color === "string" ? params.color : undefined;
-        const value =
-            typeof params.value === "number"
-                ? params.value
-                : typeof params.value === "string"
-                  ? Number(params.value)
-                  : 0;
+        let value = 0;
+        if (typeof params.value === "number") {
+            value = params.value;
+        } else if (typeof params.value === "string") {
+            value = Number(params.value);
+        }
 
         return this.getTooltipItemHtml(
             params.name,
