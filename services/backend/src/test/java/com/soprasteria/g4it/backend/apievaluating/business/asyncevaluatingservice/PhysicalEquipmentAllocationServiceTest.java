@@ -133,7 +133,7 @@ class PhysicalEquipmentAllocationServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Devices", "DEVICES ", "custom category", "INFRASTRUCTURE"})
+    @ValueSource(strings = {"DEVICES ", "custom category", "INFRASTRUCTURE"})
     void matchedNonDeviceReferencePreventsAllocationDespiteDeviceType(String category) {
         when(itemTypes.findByWorkspaceIdOrWorkspaceIdIsNull(7L)).thenReturn(List.of(
                 ItemType.builder().type("laptop").itemCategory("DEVICES").build(),

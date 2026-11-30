@@ -119,12 +119,9 @@ public class InventoryIndicatorService {
 
     /**
      * Count each task/source snapshot once, independently of grouped lifecycle/criterion results.
-     * Use the shared resolver's exact Device rule on its persisted evaluation-time category,
-     * never today's referential or raw usage values. Null quantities follow evaluation aggregation's
-     * default of one. Allocation factors must not weight adoption quantities.
-     *
-     * Numeric percentages remain unrounded, like the existing low-impact percentage value.
-     * Its integer display formatter (including positive values below one) remains a presentation concern.
+     * Use the persisted evaluation-time category, never today's referential or raw usage values.
+     * Null quantities follow evaluation aggregation's default of one. Allocation factors must not
+     * weight adoption quantities.
      */
     private UsageShares getUsageShares(Long taskId) {
         double devices = 0d;

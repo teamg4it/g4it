@@ -68,8 +68,8 @@ class ItemCategoryResolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Devices", "DEVICES ", "custom category"})
-    void onlyExactDevicesIsEligibleAndOtherCategoriesRemainUnchanged(String category) {
+    @ValueSource(strings = {"DEVICES ", "custom category"})
+    void nonDeviceCategoriesRemainUnchanged(String category) {
         when(repository.findByWorkspaceIdOrWorkspaceIdIsNull(7L))
                 .thenReturn(List.of(item("laptop", category, null, null, null)));
 
@@ -77,6 +77,13 @@ class ItemCategoryResolverTest {
 
         assertEquals(category, resolved.itemCategory());
         assertFalse(resolved.isDevice());
+    }
+
+    @Test
+    void canonicalDevicesCategoryIsEligibleRegardlessOfCase() {
+        var category = new ItemCategoryResolver.Category("laptop", "Devices");
+
+        assertTrue(category.isDevice());
     }
 
     @Test

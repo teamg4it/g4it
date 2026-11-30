@@ -1,3 +1,7 @@
+// This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+// All content has been generated under the direct supervision of a named individual,
+// and under the AI.Backbone Orchestrator Compliance framework
+
 /*
  * G4IT
  * Copyright 2023 Sopra Steria
@@ -8,6 +12,7 @@
 
 package com.soprasteria.g4it.backend.apireferential.modeldb;
 
+import com.soprasteria.g4it.backend.common.utils.Constants;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -108,7 +113,9 @@ public class ItemType implements Serializable {
     }
 
     public static boolean isValidItemCategory(String itemCategory) {
-        return itemCategory != null && !itemCategory.isBlank();
+        return itemCategory != null
+                && !itemCategory.isBlank()
+                && Constants.ALLOWED_ITEM_CATEGORIES.contains(itemCategory);
     }
 
 }

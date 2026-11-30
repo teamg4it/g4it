@@ -35,7 +35,7 @@ public class ItemCategoryResolver {
 
     public record Category(String itemType, String itemCategory) {
         public boolean isDevice() {
-            return "DEVICES".equals(itemCategory);
+            return "DEVICES".equals(itemCategory) || "Devices".equals(itemCategory);
         }
     }
 

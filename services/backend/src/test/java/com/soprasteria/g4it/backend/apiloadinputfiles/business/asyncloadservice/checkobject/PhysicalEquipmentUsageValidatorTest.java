@@ -1,3 +1,7 @@
+// This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+// All content has been generated under the direct supervision of a named individual,
+// and under the AI.Backbone Orchestrator Compliance framework
+
 package com.soprasteria.g4it.backend.apiloadinputfiles.business.asyncloadservice.checkobject;
 
 import com.soprasteria.g4it.backend.apiloadinputfiles.mapper.CsvToInMapper;
@@ -96,7 +100,7 @@ class PhysicalEquipmentUsageValidatorTest {
 
     @Test
     void referencePrecedenceAndNonDeviceExemptionsPreserveRawValues() {
-        for (String category : List.of("INFRASTRUCTURE", "Devices", "CUSTOM")) {
+        for (String category : List.of("INFRASTRUCTURE", "CUSTOM")) {
             when(repository.findByWorkspaceIdOrWorkspaceIdIsNull(2L))
                     .thenReturn(List.of(item("Laptop", "DEVICES", "device"), item("Server", category, "ref")));
             var equipment = equipment(" anything ", "not a number");
@@ -105,6 +109,16 @@ class PhysicalEquipmentUsageValidatorTest {
         }
         when(repository.findByWorkspaceIdOrWorkspaceIdIsNull(2L)).thenReturn(List.of());
         assertTrue(validator.check(context, equipment("invalid", "invalid"), "input.csv", 2).isEmpty());
+    }
+
+    @Test
+    void canonicalDevicesCategoryValidatesUsageValues() {
+        when(repository.findByWorkspaceIdOrWorkspaceIdIsNull(2L))
+                .thenReturn(List.of(item("Server", "Devices", "ref")));
+
+        var errors = validator.check(context, equipment("invalid", "abc"), "input.csv", 2);
+
+        assertEquals(2, errors.size());
     }
 
     @Test
