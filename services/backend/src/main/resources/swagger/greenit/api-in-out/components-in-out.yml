@@ -47,6 +47,22 @@ components:
         lastUpdateDate:
           type: string
           format: date-time
+    InAiServiceViewRest:
+      description: In AI Service (view with selected fields only)
+      type: object
+      properties:
+        serviceName:
+          type: string
+          maxLength: 255
+        provider:
+          type: string
+          maxLength: 255
+        outputTokens:
+          type: integer
+          format: int64
+        location:
+          type: string
+          maxLength: 255
     InDatacenterRest:
       description: Version
       type: object
