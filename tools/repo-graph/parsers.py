@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n?", re.S)
 HEADING_RE = re.compile(r"^#\s+(.+)$", re.M)
+HARNESS_MANIFEST = ".aibb-harness.yml"
 
 
 def _normalized_key(value: Any) -> str:
@@ -367,8 +368,9 @@ class YamlParser(BaseParser):
             fragment.edges.append(_edge(file_node.id, node.id, "DEFINES", rel))
         elif "gitlab-ci" in lower or "/.gitlab/" in lower or rel.endswith(".gitlab-ci.yml"):
             self._pipeline(fragment, file_node, rel, digest, data, name)
-        elif rel.endswith("apm.yml"):
-            node = self._typed("Configuration", "apm", rel, digest, {"version": data.get("version")})
+        elif Path(rel).name in {HARNESS_MANIFEST, "apm.yml"}:
+            config_name = "aibb-harness" if Path(rel).name == HARNESS_MANIFEST else "apm"
+            node = self._typed("Configuration", config_name, rel, digest, {"version": data.get("version")})
             fragment.nodes.append(node)
             fragment.edges.append(_edge(file_node.id, node.id, "DEFINES", rel))
         else:

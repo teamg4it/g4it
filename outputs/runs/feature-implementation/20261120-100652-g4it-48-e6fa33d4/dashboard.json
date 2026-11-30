@@ -1,0 +1,835 @@
+{
+  "run": {
+    "workflow": "feature-implementation",
+    "runDir": "outputs/runs/feature-implementation/20261120-100652-g4it-48-e6fa33d4/",
+    "stateFile": "outputs/runs/feature-implementation/20261120-100652-g4it-48-e6fa33d4/workflow-state.md",
+    "generatedAt": "2026-11-30T17:14:52Z",
+    "maxPoolDepth": 2,
+    "percent": 100,
+    "percentSource": "files"
+  },
+  "stations": [
+    {
+      "id": "constitution",
+      "label": "Constitution",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "outputs/specs/constitution.md",
+          "type": "file",
+          "percent": 100,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "validated",
+              "percent": 100,
+              "path": "outputs/specs/constitution.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brownfield-context",
+      "label": "Brownfield Context Extraction",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "context-brief.md",
+          "type": "file",
+          "percent": 100,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "validated",
+              "percent": 100,
+              "path": "outputs/specs/features/G4IT-48/context-brief.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "requirements-validation",
+      "label": "Validated Requirements",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "requirements-brief.md",
+          "type": "file",
+          "percent": 100,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "validated",
+              "percent": 100,
+              "path": "outputs/specs/features/G4IT-48/requirements-brief.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "specification",
+      "label": "Feature Specification",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "spec.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/spec.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clarification",
+      "label": "Clarification",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "clarifications.md",
+          "type": "file",
+          "percent": 100,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "validated",
+              "percent": 100,
+              "path": "outputs/specs/features/G4IT-48/clarifications.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-review",
+      "label": "Architecture Review",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "architecture-review.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/architecture-review.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "label": "Implementation Plan",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "plan.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/plan.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "label": "Task Breakdown",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "tasks.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/tasks.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "implementation",
+      "label": "Implementation",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "outputs": [
+        {
+          "declared": "implementation-log.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/implementation-log.md"
+            }
+          ]
+        },
+        {
+          "declared": "tasks.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/tasks.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality-validation",
+      "label": "Quality Validation",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "children": [
+        {
+          "id": "quality-validation/lint-analysis",
+          "label": "Lint Analysis",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "lint-report.md",
+              "type": "file",
+              "percent": 50,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "non-compliant",
+                  "percent": 50,
+                  "badge": "non-compliant",
+                  "path": "outputs/specs/features/G4IT-48/lint-report.md"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quality-validation/static-analysis",
+          "label": "Static Analysis",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "static-analysis-report.md",
+              "type": "file",
+              "percent": 50,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "non-compliant",
+                  "percent": 50,
+                  "badge": "non-compliant",
+                  "path": "outputs/specs/features/G4IT-48/static-analysis-report.md"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quality-validation/security-sast",
+          "label": "Security SAST Scan",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "sast-report.md",
+              "type": "file",
+              "percent": 50,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "non-compliant",
+                  "percent": 50,
+                  "badge": "non-compliant",
+                  "path": "outputs/specs/features/G4IT-48/sast-report.md"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quality-validation/dependency-audit",
+          "label": "Dependency Audit",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "dependency-report.md",
+              "type": "file",
+              "percent": 50,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "non-compliant",
+                  "percent": 50,
+                  "badge": "non-compliant",
+                  "path": "outputs/specs/features/G4IT-48/dependency-report.md"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quality-validation/coverage",
+          "label": "Test Coverage Assessment",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "coverage-report.md",
+              "type": "file",
+              "percent": 50,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "non-compliant",
+                  "percent": 50,
+                  "badge": "non-compliant",
+                  "path": "outputs/specs/features/G4IT-48/coverage-report.md"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quality-validation/security-dast",
+          "label": "Security DAST Scan",
+          "kind": "station",
+          "status": "skipped",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "skipped-by-user",
+          "outputs": [
+            {
+              "declared": "dast-report.md",
+              "type": "file",
+              "percent": 0,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "missing",
+                  "percent": 0,
+                  "path": "outputs/specs/features/G4IT-48/dast-report.md"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quality-validation/quality-report",
+          "label": "Quality Report",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "quality-report.md",
+              "type": "file",
+              "percent": 50,
+              "files": [
+                {
+                  "kind": "frontmatter",
+                  "status": "non-compliant",
+                  "percent": 50,
+                  "badge": "non-compliant",
+                  "path": "outputs/specs/features/G4IT-48/quality-report.md"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "declared": "quality-report.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/quality-report.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-validation",
+      "label": "PR Validation",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "pass",
+      "children": [
+        {
+          "id": "pr-validation/validate-pr-auto",
+          "label": "PR Auto Validator",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "outputs/reports/pr-auto-validator.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/reports/pr-auto-validator.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/validate-yaml-workflows",
+          "label": "YAML Workflow Linter",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/reports/yaml-workflow-linter.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/reports/yaml-workflow-linter.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/validate-test-gaps",
+          "label": "Test Gap Detector",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/reports/test-gap-detector.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/reports/test-gap-detector.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a0-intake",
+          "label": "A0 Intake",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/work_order.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/work_order.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a1-policy-validation",
+          "label": "A1 Policy Validation",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/policy_report.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/policy_report.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a2-security-static",
+          "label": "A2 Security Static",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/security_report.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/security_report.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a3-prompt-injection",
+          "label": "A3 Prompt Injection",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/promptsec_report.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/promptsec_report.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a4-red-team",
+          "label": "A4 Red Team",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/a4_result.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/a4_result.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a5-sandbox-simulation",
+          "label": "A5 Sandbox Simulation",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/sim_report.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/sim_report.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a6-policy-gate",
+          "label": "A6 Policy Gate",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "warning",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/gate_decision.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/gate_decision.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pr-validation/a7-update",
+          "label": "A7 Platform Update",
+          "kind": "station",
+          "status": "passed",
+          "percent": 100,
+          "percentSource": "files",
+          "depth": 1,
+          "collapsedByDefault": true,
+          "gate": "pass",
+          "outputs": [
+            {
+              "declared": "outputs/station_out/platform_update.json",
+              "type": "file",
+              "percent": 100,
+              "files": [
+                {
+                  "kind": "existence-only",
+                  "status": "present",
+                  "percent": 100,
+                  "badge": "not-status-tracked",
+                  "path": "outputs/station_out/platform_update.json"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "declared": "pr-validation-report.md",
+          "type": "file",
+          "percent": 0,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "missing",
+              "percent": 0,
+              "path": "outputs/specs/features/G4IT-48/pr-validation-report.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality-gate",
+      "label": "Final Quality Gate",
+      "kind": "station",
+      "status": "passed",
+      "percent": 100,
+      "percentSource": "files",
+      "depth": 0,
+      "collapsedByDefault": true,
+      "gate": "warning",
+      "outputs": [
+        {
+          "declared": "quality-gate.md",
+          "type": "file",
+          "percent": 50,
+          "files": [
+            {
+              "kind": "frontmatter",
+              "status": "non-compliant",
+              "percent": 50,
+              "badge": "non-compliant",
+              "path": "outputs/specs/features/G4IT-48/quality-gate.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

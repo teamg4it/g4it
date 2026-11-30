@@ -10,13 +10,9 @@
 outputs/brownfield/*/knowledge-plane/
 
 # Backup and caches
-.state-backups/
-.github/hooks/.cache/
+.state-backups/*
+.github/hooks/.cache/*
 
-# Other IA Backbone files
-.apm.lock.yaml
-.backbone-settings.json
-outputs/runs/
 
 # Temporary files
 tmp/

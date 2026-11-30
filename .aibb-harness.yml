@@ -1,0 +1,195 @@
+# This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+# All content has been generated under the direct supervision of a named individual,
+# and under the AI.Backbone Orchestrator Compliance framework
+
+name: ssg-ai-backbone
+version: 1.2.1
+description: >
+  Sopra Steria Group AI SDLC Foundation — cross-provider collection of agents,
+  skills, workflows, prompts, and foundational knowledge for specification-driven
+  delivery, quality validation, security governance, brand compliance, and
+  full-lifecycle SDLC support. Designed for reuse as an MCP server across
+  projects with dynamic workflows covering the entire software development
+  lifecycle.
+
+targets:
+  - github-copilot
+  - claude-code
+  - cli
+  - opencode
+
+exports:
+  agents: .apm/agents
+  skills: .apm/skills
+  prompts: .apm/prompts
+  instructions: .apm/instructions
+  contexts: .apm/contexts
+  workflows: .apm/workflows
+  knowledge: .apm/knowledge
+  hooks: .apm/hooks
+  templates: .apm/templates
+  tools: tools
+  scripts: scripts
+
+providers:
+  github-copilot:
+    adapter: providers/github-copilot
+    conventions: providers/github-copilot/conventions.md
+    sync-map: providers/github-copilot/sync-map.md
+    runtime: .github
+  claude-code:
+    context: providers/claude-code/CLAUDE.md
+    commands: providers/claude-code/commands
+  cli:
+    runner: providers/cli/run-workflow.sh
+  opencode:
+    adapter: providers/opencode
+    conventions: providers/opencode/conventions.md
+    sync-map: providers/opencode/sync-map.md
+    runtime: .opencode
+
+ci-gates: ci-gates
+
+schemas:
+  agents: .apm/knowledge/governance/schemas/agent-manifest.schema.json
+  skills: .apm/knowledge/governance/schemas/skill-manifest.schema.json
+
+install-modes:
+  standard:
+    description: >
+      Flat provider-specific consumer layout. Copilot receives .github/, Claude
+      Code receives CLAUDE.md and .claude/, and CLI receives providers/cli/
+      plus the selected .apm/ workflows and hooks. Consumer commits delivered
+      runtime assets, .aibb-harness.yml, and .aibb-harness-lock.yml.
+    default-target: copilot
+    delivers:
+      - .github/
+      - CLAUDE.md
+      - .claude/
+      - providers/cli/
+      - .apm/ (CLI target)
+      - .aibb-harness.yml
+      - .aibb-harness-lock.yml
+  expandable:
+    description: >
+      Full projection with manifest-based tracking. All content (agents,
+      skills, workflows, knowledge) is projected into the runtime directory
+      (e.g. .github/) so the provider can discover it. Consumer adds custom
+      assets directly in the runtime dir — they survive APM updates because
+      only manifest-tracked files are replaced. The CLI target retains
+      providers/cli/ and its selected .apm/ workflows and hooks. Per-file
+      .gitignore ensures only consumer additions are committed.
+    default-target: copilot
+    delivers:
+      - .github/
+      - CLAUDE.md
+      - .claude/
+      - providers/cli/
+      - .apm/ (CLI target)
+      - .aibb-harness.yml
+      - .aibb-harness-lock.yml
+
+dependencies: 
+  apm: []
+  mcp: []
+
+# ---------------------------------------------------------------------------
+# Marketplace — curated domain packs for modular distribution
+# ---------------------------------------------------------------------------
+marketplace:
+  owner:
+    name: Sopra Steria Group
+    url: https://innersource.soprasteria.com/ai-backbone
+
+  metadata:
+    homepage: https://innersource.soprasteria.com/ai-backbone/ai-sdlc-foundation
+    pluginRoot: ./packs
+
+  build:
+    tagPattern: "v{version}"
+
+  plugins:
+    - name: ssg-backbone-core
+      source: ./packs/core
+      description: "Foundation: orchestration, knowledge, governance, instructions"
+      tags: [core, orchestration, governance]
+
+    - name: ssg-backbone-spec
+      source: ./packs/spec
+      description: "Specification-driven delivery (vision → spec → plan → tasks)"
+      tags: [specification, planning, requirements]
+
+    - name: ssg-backbone-security
+      source: ./packs/security
+      description: "Security governance, CI gates, PR validation, compliance"
+      tags: [security, ci-gates, compliance, quality]
+
+    - name: ssg-backbone-sdlc
+      source: ./packs/sdlc
+      description: "Full SDLC harness (BA, Tech Architecture, Steering, Test)"
+      tags: [sdlc, business-analysis, architecture, steering]
+
+    - name: ssg-backbone-delivery
+      source: ./packs/delivery
+      description: "Code delivery, bug fixing, incident resolution"
+      tags: [delivery, implementation, bug-fixing]
+
+    - name: ssg-backbone-modernization
+      source: ./packs/modernization
+      description: "Modernization & refactoring lifecycle with BMAD"
+      tags: [modernization, refactoring, migration, bmad]
+
+    - name: ssg-backbone-brownfield-archaeology
+      source: ./packs/brownfield-archaeology
+      description: "Brownfield analysis: code graph, reverse backlog/stories, as-is architecture, mainframe (COBOL) evidence"
+      tags: [brownfield, reverse-engineering, legacy, mainframe, cobol]
+
+    - name: ssg-backbone-branding
+      source: ./packs/branding
+      description: "Brand compliance, document generation, accessibility"
+      tags: [branding, documents, accessibility, sopra-steria]
+
+    - name: ssg-backbone-tech-react
+      source: ./packs/tech-react
+      description: "React / frontend technology skills and patterns"
+      tags: [react, frontend, typescript, ui]
+
+    - name: ssg-backbone-tech-drupal
+      source: ./packs/tech-drupal
+      description: "Drupal technology skills (PHP, Twig, SDC, YAML)"
+      tags: [drupal, php, cms]
+
+    - name: ssg-backbone-tech-dotnet
+      source: ./packs/tech-dotnet
+      description: ".NET backend architecture and patterns"
+      tags: [dotnet, csharp, backend]
+
+    - name: ssg-backbone-tech-java
+      source: ./packs/tech-java
+      description: "Java technology skills (Spring Boot, Quarkus, backend patterns)"
+      tags: [java, spring-boot, quarkus, backend]
+
+    - name: ssg-backbone-tech-angular
+      source: ./packs/tech-angular
+      description: "Angular technology skills (signals, standalone, NgRx, testing)"
+      tags: [angular, frontend, typescript, ui]
+
+    - name: ssg-backbone-tech-vue
+      source: ./packs/tech-vue
+      description: "Vue technology skills (Composition API, Pinia, Nuxt, testing)"
+      tags: [vue, frontend, typescript, ui]
+
+    - name: ssg-backbone-tech-cloud
+      source: ./packs/tech-cloud
+      description: "Cloud provider skills (AWS, Azure, M365)"
+      tags: [cloud, aws, azure, m365]
+
+    - name: ssg-backbone-integrations
+      source: ./packs/integrations
+      description: "Platform integrations (Jira, ADO, GitHub, GitLab, Playwright)"
+      tags: [integrations, jira, azure-devops, github, gitlab]
+
+    - name: ssg-backbone-full
+      source: ./packs/full
+      description: "Complete AI SDLC Foundation — everything included"
+      tags: [full, all-in-one]
