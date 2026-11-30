@@ -5,12 +5,18 @@
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
+import { EChartsOption, SunburstSeriesOption } from "echarts";
 import { Constants } from "src/constants";
 import { DecimalsPipe } from "src/app/core/pipes/decimal.pipe";
 import { IntegerPipe } from "src/app/core/pipes/integer.pipe";
+import {
+    CriteriaCalculated,
+    Impact,
+} from "src/app/core/interfaces/footprint.interface";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
 import { InventoriesFootprintComponent } from "../inventories-footprint.component";
 import { InventoriesCritereFootprintComponent } from "./inventories-critere-footprint.component";
 
@@ -21,6 +27,73 @@ describe("InventoriesCritereFootprintComponent", () => {
     let router: jasmine.SpyObj<Router>;
     let route: ActivatedRoute;
     let translateMock: any;
+
+    const emptyCriteriaCalculated = (): CriteriaCalculated => ({
+        footprints: [
+            {
+                data: "",
+                impacts: [],
+                total: { impact: 0, sip: 0 },
+                status: { ok: 0, error: 0, total: 0 },
+            },
+        ],
+        hasError: false,
+        total: { impact: 0, sip: 0 },
+    });
+
+    const testInventory = (enableDataInconsistency = false): Inventory => ({
+        id: 1,
+        name: "test",
+        creationDate: new Date(0),
+        lastUpdateDate: new Date(0),
+        workspace: "test",
+        dataCenterCount: 0,
+        physicalEquipmentCount: 0,
+        virtualEquipmentCount: 0,
+        applicationCount: 0,
+        enableDataInconsistency,
+        tasks: [],
+    });
+
+    const makeImpact = (
+        itemCategory: string | undefined,
+        itemType: string,
+        extra: Partial<Impact> = {},
+    ): Impact => ({
+        criteria: "Climate change",
+        sumSip: 1,
+        sumImpact: 1,
+        acvStep: "MANUFACTURING",
+        country: "",
+        entity: null,
+        equipment: itemType,
+        itemType,
+        itemCategory: itemCategory ?? "",
+        status: null,
+        impact: 1,
+        sip: 1,
+        statusIndicator: Constants.DATA_QUALITY_STATUS.ok,
+        countValue: 1,
+        ...extra,
+    });
+
+    const setCriteriaImpacts = (impacts: Impact[]) => {
+        component.criteriaFootprint = { label: "", unit: "kg", impacts };
+    };
+
+    const sunburstData = (
+        chart: EChartsOption,
+    ): NonNullable<SunburstSeriesOption["data"]> => {
+        const seriesOptions = Array.isArray(chart.series)
+            ? chart.series
+            : chart.series
+              ? [chart.series]
+              : [];
+        const sunburstSeries = seriesOptions.find(
+            (series): series is SunburstSeriesOption => series.type === "sunburst",
+        );
+        return sunburstSeries?.data ?? [];
+    };
 
     beforeEach(async () => {
         footprintStore = {
@@ -242,27 +315,23 @@ describe("InventoriesCritereFootprintComponent", () => {
     it("builds data consistency status per item in the Item view, worst first", () => {
         footprintStore.filters = () => ({ country: [Constants.ALL] });
         component.filterFields = ["country"];
-        component.criteriaFootprint = {
-            impacts: [
-                { itemCategory: "DEVICES", itemType: "Laptop", statusIndicator: "OK" },
-                { itemCategory: "DEVICES", itemType: "Laptop", statusIndicator: "ERROR" },
-                { itemCategory: "DEVICES", itemType: "Phone", statusIndicator: "ERREUR" },
-                { itemCategory: "DEVICES", itemType: "Screen", statusIndicator: "OK" },
-                {
-                    itemCategory: "EXTERNAL",
-                    equipment: "Cloud",
-                    sunburstServiceType: "cloud",
-                    sunburstProvider: "aws",
-                    statusIndicator: "ERROR",
-                },
-            ],
-        } as any;
+        setCriteriaImpacts([
+            makeImpact("DEVICES", "Laptop"),
+            makeImpact("DEVICES", "Laptop", { statusIndicator: "ERROR" }),
+            makeImpact("DEVICES", "Phone", { statusIndicator: "ERREUR" }),
+            makeImpact("DEVICES", "Screen"),
+            makeImpact("EXTERNAL", "Cloud", {
+                sunburstServiceType: "cloud",
+                sunburstProvider: "aws",
+                statusIndicator: "ERROR",
+            }),
+        ]);
 
         component.renderChart(
-            { footprints: [{} as any], hasError: true, total: { impact: 0, sip: 0 } },
+            emptyCriteriaCalculated(),
             "equipment",
             "kg",
-            {} as any,
+            testInventory(),
         );
 
         expect(component.xAxisInput).toEqual([
@@ -282,43 +351,34 @@ describe("InventoriesCritereFootprintComponent", () => {
     it("normalizes backend item categories and merges them with cloud/AI external services", () => {
         footprintStore.filters = () => ({ country: [Constants.ALL] });
         component.filterFields = ["country"];
-        const impact = (itemCategory: string | undefined, itemType: string, extra = {}) => ({
-            itemCategory,
-            itemType,
-            equipment: itemType,
-            impact: 1,
-            sip: 1,
-            ...extra,
-        });
-        component.criteriaFootprint = {
-            impacts: [
-                impact("Devices", "Laptop"),
-                impact("Infrastructure", "Server"),
-                impact("INFRASTRUCTURE", "Storage"),
-                impact("External Services", "SaaS"),
-                impact("Non_IT", "Vehicle"),
-                impact(undefined, "Mystery"),
-                impact("EXTERNAL", "Cloud", {
+        setCriteriaImpacts([
+            makeImpact("Devices", "Laptop"),
+            makeImpact("Infrastructure", "Server"),
+            makeImpact("INFRASTRUCTURE", "Storage"),
+            makeImpact("External Services", "SaaS"),
+            makeImpact("Non_IT", "Vehicle"),
+            makeImpact(undefined, "Mystery"),
+            makeImpact("EXTERNAL", "Cloud", {
                     sunburstServiceType: "cloud",
                     sunburstProvider: "aws",
                 }),
-                impact("EXTERNAL", "Cloud", {
+            makeImpact("EXTERNAL", "Cloud", {
                     sunburstServiceType: "cloud",
                     sunburstProvider: " AWS ",
                 }),
-            ],
-        } as any;
+        ]);
 
-        const chart: any = component.renderChart(
-            { footprints: [{} as any], hasError: false, total: { impact: 0, sip: 0 } },
+        const chart = component.renderChart(
+            emptyCriteriaCalculated(),
             "equipment",
             "kg",
-            {} as any,
+            testInventory(),
         );
-        const roots = chart.series[0].data;
-        const byName = (name: string) => roots.find((n: any) => n.name === name);
+        const roots = sunburstData(chart);
+        const byName = (name: string) =>
+            roots.find((node) => node.name === name);
 
-        expect(roots.map((n: any) => n.name)).toEqual([
+        expect(roots.map((node) => node.name)).toEqual([
             "inventories-footprint.sunburst-category.devices",
             "inventories-footprint.sunburst-category.infrastructure",
             "inventories-footprint.sunburst-category.externalServices",
@@ -326,17 +386,16 @@ describe("InventoriesCritereFootprintComponent", () => {
             "inventories-footprint.sunburst-category.unclassified",
         ]);
         expect(
-            byName("inventories-footprint.sunburst-category.infrastructure").children.map(
-                (c: any) => c.name,
-            ),
+            byName("inventories-footprint.sunburst-category.infrastructure")
+                ?.children?.map((node) => node.name),
         ).toEqual(["Server", "Storage"]);
 
         const external = byName("inventories-footprint.sunburst-category.externalServices");
-        expect(external.children.map((c: any) => c.name)).toEqual([
+        expect(external?.children?.map((node) => node.name)).toEqual([
             "SaaS",
             "inventories-footprint.sunburst-category.cloud",
         ]);
-        const providers = external.children[1].children;
+        const providers = external?.children?.[1].children;
         expect(providers).toEqual([jasmine.objectContaining({ name: "AWS", value: 2 })]);
     });
 

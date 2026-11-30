@@ -1,3 +1,7 @@
+// This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+// All content has been generated under the direct supervision of a named individual,
+// and under the AI.Backbone Orchestrator Compliance framework
+
 /*
  * G4IT
  * Copyright 2023 Sopra Steria
@@ -13,20 +17,27 @@ import {
 } from "echarts";
 import { Constants } from "src/constants";
 
+type SunburstDataItem = NonNullable<SunburstSeriesOption["data"]>[number];
+
 // Above this share of the full circle, a label is laid out tangentially (horizontal at the bottom)
 // instead of radially, so labels of different rings never share the same radial line.
 const TANGENTIAL_LABEL_MIN_SHARE = 0.3;
 // Only the rings drawn inside the pie carry rotated labels; the outer ring uses "outside" labels.
 const MAX_ROTATED_LABEL_DEPTH = 1;
 
-function sunburstNodeValue(node: any): number {
+function sunburstNodeValue(node: SunburstDataItem): number {
     if (Array.isArray(node.children) && node.children.length) {
         return node.children.reduce(
-            (sum: number, child: any) => sum + sunburstNodeValue(child),
+            (sum: number, child: SunburstDataItem) => sum + sunburstNodeValue(child),
             0,
         );
     }
-    return node.value ?? 0;
+    if (typeof node.value === "number") return node.value;
+    if (typeof node.value === "string") {
+        const value = Number(node.value);
+        return Number.isFinite(value) ? value : 0;
+    }
+    return 0;
 }
 
 /**
@@ -47,11 +58,11 @@ function colorSunburstNodes(
     if (!Array.isArray(nodes)) return nodes;
 
     const total = nodes.reduce(
-        (sum: number, node: any) => sum + sunburstNodeValue(node),
+        (sum: number, node: SunburstDataItem) => sum + sunburstNodeValue(node),
         0,
     );
 
-    return nodes.map((node: any, index) => {
+    return nodes.map((node: SunburstDataItem, index) => {
         const share = total > 0 ? parentShare * (sunburstNodeValue(node) / total) : 0;
         const baseColor = parentColor ?? Constants.COLOR[index % Constants.COLOR.length];
         // Start children at 28% lighter, add 20% per depth and up to 8% across siblings; cap at 70%.
@@ -69,8 +80,8 @@ function colorSunburstNodes(
                       label: {
                           rotate:
                               share >= TANGENTIAL_LABEL_MIN_SHARE
-                                  ? "tangential"
-                                  : "radial",
+                                  ? ("tangential" as const)
+                                  : ("radial" as const),
                           ...node.label,
                       },
                   }

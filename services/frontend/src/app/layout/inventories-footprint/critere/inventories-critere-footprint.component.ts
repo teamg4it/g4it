@@ -24,7 +24,12 @@ import { NgClass } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
-import { EChartsOption, SunburstSeriesOption } from "echarts";
+import {
+    DefaultLabelFormatterCallbackParams,
+    EChartsOption,
+    SunburstSeriesOption,
+    TooltipComponentFormatterCallbackParams,
+} from "echarts";
 import { NgxEchartsDirective } from "ngx-echarts";
 import { PrimeTemplate } from "primeng/api";
 import { Button } from "primeng/button";
@@ -65,6 +70,11 @@ type SunburstNode = {
     children?: SunburstNode[];
 };
 
+type SunburstTooltipParams = Pick<
+    DefaultLabelFormatterCallbackParams,
+    "name" | "value" | "color"
+>;
+
 const hasImpactError = (impacts: Impact[]): boolean =>
     impacts.some((impact) => impact.statusIndicator !== Constants.DATA_QUALITY_STATUS.ok);
 
@@ -84,10 +94,10 @@ const SUNBURST_CATEGORY_BY_NORMALIZED_NAME: Record<string, string> = {
     externalservices: "externalServices",
     nonit: "nonIT",
 };
-const SUNBURST_CATEGORY_KEYS = [
-    ...new Set(Object.values(SUNBURST_CATEGORY_BY_NORMALIZED_NAME)),
+const SUNBURST_CATEGORY_KEYS = new Set([
+    ...Object.values(SUNBURST_CATEGORY_BY_NORMALIZED_NAME),
     "unclassified",
-];
+]);
 
 @Component({
     selector: "app-inventories-critere-footprint",
@@ -284,7 +294,7 @@ export class InventoriesCritereFootprintComponent
 
                 return {
                     // Use the translated label if the category is known, otherwise use the raw category name
-                    name: SUNBURST_CATEGORY_KEYS.includes(category)
+                    name: SUNBURST_CATEGORY_KEYS.has(category)
                         ? this.translate.instant(
                               `inventories-footprint.sunburst-category.${category}`,
                           )
@@ -378,18 +388,33 @@ export class InventoriesCritereFootprintComponent
                 seriesOptions: {
                     label: {
                         minAngle: 5,
-                        formatter: (params: any) =>
-                            inventory.enableDataInconsistency && params.data?.hasError
+                        formatter: (params) => {
+                            const data = params.data;
+                            const hasError =
+                                typeof data === "object" &&
+                                data !== null &&
+                                "hasError" in data &&
+                                (data as Record<string, unknown>)["hasError"] === true;
+                            return inventory.enableDataInconsistency && hasError
                                 ? getLabelFormatter(true, true, params.name)
-                                : params.name,
-                        rich: Constants.CHART_RICH_SMALL as any,
+                                : params.name;
+                        },
+                        rich: Constants.CHART_RICH_SMALL,
                     },
                 },
                 chartOptions: {
                     tooltip: {
                         trigger: "item",
-                        formatter: (params: any) =>
-                            this.getSunburstTooltipHtml(params, unit),
+                        formatter: (
+                            params: TooltipComponentFormatterCallbackParams,
+                        ) => {
+                            const tooltipParams = Array.isArray(params)
+                                ? params[0]
+                                : params;
+                            return tooltipParams
+                                ? this.getSunburstTooltipHtml(tooltipParams, unit)
+                                : "";
+                        },
                     },
                 },
             });
@@ -625,17 +650,24 @@ export class InventoriesCritereFootprintComponent
         }
     }
 
-    getSunburstTooltipHtml(params: any, unit: string) {
+    getSunburstTooltipHtml(params: SunburstTooltipParams, unit: string) {
         const isPeopleEq = unit === Constants.PEOPLEEQ;
         const translatedUnit = isPeopleEq
             ? this.translate.instant(`common.${Constants.PEOPLEEQ.toLocaleLowerCase()}`)
             : this.unitOfCriteria();
         const pipe = isPeopleEq ? this.integerPipe : this.decimalsPipe;
+        const color = typeof params.color === "string" ? params.color : undefined;
+        const value =
+            typeof params.value === "number"
+                ? params.value
+                : typeof params.value === "string"
+                  ? Number(params.value)
+                  : 0;
 
         return this.getTooltipItemHtml(
             params.name,
-            `${pipe.transform(params.value)} ${translatedUnit}`,
-            params.color,
+            `${pipe.transform(Number.isFinite(value) ? value : 0)} ${translatedUnit}`,
+            color,
         );
     }
 
