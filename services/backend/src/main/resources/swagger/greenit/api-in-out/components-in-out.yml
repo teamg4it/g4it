@@ -63,6 +63,11 @@ components:
         location:
           type: string
           maxLength: 255
+        commonFilters:
+          type: array
+          items:
+            type: string
+            maxLength: 255
     InDatacenterRest:
       description: Version
       type: object
