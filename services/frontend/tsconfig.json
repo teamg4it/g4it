@@ -20,7 +20,7 @@
         "experimentalDecorators": true,
         "moduleResolution": "bundler",
         "importHelpers": true,
-        "target": "ES2022",
+        "target": "ES2024",
         "module": "es2020",
         "types": ["jasmine", "node"],
         "skipLibCheck": true,
