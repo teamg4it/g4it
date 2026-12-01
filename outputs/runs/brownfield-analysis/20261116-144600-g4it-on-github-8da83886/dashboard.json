@@ -3,7 +3,7 @@
     "workflow": "brownfield-analysis",
     "runDir": "outputs/runs/brownfield-analysis/20261116-144600-g4it-on-github-8da83886/",
     "stateFile": "outputs/runs/brownfield-analysis/20261116-144600-g4it-on-github-8da83886/workflow-state.md",
-    "generatedAt": "2026-11-30T16:32:02Z",
+    "generatedAt": "2026-11-30T20:34:28Z",
     "maxPoolDepth": 2,
     "percent": 100,
     "percentSource": "files"

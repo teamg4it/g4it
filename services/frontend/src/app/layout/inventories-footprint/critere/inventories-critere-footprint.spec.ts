@@ -5,7 +5,11 @@
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
-import { EChartsOption, SunburstSeriesOption } from "echarts";
+import {
+    type DefaultLabelFormatterCallbackParams,
+    EChartsOption,
+    SunburstSeriesOption,
+} from "echarts";
 import { Constants } from "src/constants";
 import { DecimalsPipe } from "src/app/core/pipes/decimal.pipe";
 import { IntegerPipe } from "src/app/core/pipes/integer.pipe";
@@ -14,6 +18,7 @@ import {
     Impact,
 } from "src/app/core/interfaces/footprint.interface";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
+import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
@@ -81,18 +86,23 @@ describe("InventoriesCritereFootprintComponent", () => {
         component.criteriaFootprint = { label: "", unit: "kg", impacts };
     };
 
-    const sunburstData = (
+    const sunburstSeries = (
         chart: EChartsOption,
-    ): NonNullable<SunburstSeriesOption["data"]> => {
+    ): SunburstSeriesOption | undefined => {
         const seriesOptions = Array.isArray(chart.series)
             ? chart.series
             : chart.series
               ? [chart.series]
               : [];
-        const sunburstSeries = seriesOptions.find(
+        return seriesOptions.find(
             (series): series is SunburstSeriesOption => series.type === "sunburst",
         );
-        return sunburstSeries?.data ?? [];
+    };
+
+    const sunburstData = (
+        chart: EChartsOption,
+    ): NonNullable<SunburstSeriesOption["data"]> => {
+        return sunburstSeries(chart)?.data ?? [];
     };
 
     beforeEach(async () => {
@@ -292,6 +302,141 @@ describe("InventoriesCritereFootprintComponent", () => {
         expect(series.data[1].children[0].children).toEqual([
             jasmine.objectContaining({ name: "AWS", value: 5 }),
         ]);
+    });
+
+    it("formats sunburst labels and tooltips for guarded and array callback data", () => {
+        footprintStore.filters = () => ({ country: [Constants.ALL] });
+        component.filterFields = ["country"];
+        setCriteriaImpacts([makeImpact("DEVICES", "Laptop")]);
+        const chart = component.renderChart(
+            emptyCriteriaCalculated(),
+            "equipment",
+            "kg",
+            testInventory(true),
+        );
+        const series = sunburstSeries(chart);
+        if (!series) throw new Error("Expected a sunburst series");
+        const labelOption = series.label;
+        const labelFormatter =
+            labelOption && typeof labelOption === "object"
+                ? labelOption.formatter
+                : undefined;
+        if (typeof labelFormatter !== "function") {
+            throw new Error("Expected a sunburst label formatter");
+        }
+        type LabelParams = Parameters<typeof labelFormatter>[0];
+        const labelParams = (
+            name: string,
+            data: LabelParams["data"],
+        ): LabelParams => ({
+            componentType: "series",
+            componentSubType: "sunburst",
+            componentIndex: 0,
+            name,
+            dataIndex: 0,
+            data,
+            value: 1,
+            $vars: [],
+            treePathInfo: [],
+        });
+
+        expect(
+            labelFormatter(
+                labelParams("Error item", {
+                    hasError: true,
+                } as LabelParams["data"]),
+            ),
+        ).toBe(
+            getLabelFormatter(true, true, "Error item"),
+        );
+        expect(
+            labelFormatter(
+                labelParams("No error", {
+                    hasError: false,
+                } as LabelParams["data"]),
+            ),
+        ).toBe(
+            "No error",
+        );
+        expect(labelFormatter(labelParams("No marker", {}))).toBe("No marker");
+        expect(
+            labelFormatter(
+                labelParams(
+                    "Null data",
+                    null as LabelParams["data"],
+                ),
+            ),
+        ).toBe("Null data");
+        expect(labelFormatter(labelParams("Primitive data", "value"))).toBe(
+            "Primitive data",
+        );
+
+        const disabledChart = component.renderChart(
+            emptyCriteriaCalculated(),
+            "equipment",
+            "kg",
+            testInventory(false),
+        );
+        const disabledSeries = sunburstSeries(disabledChart);
+        if (!disabledSeries) throw new Error("Expected a sunburst series");
+        const disabledLabelOption = disabledSeries.label;
+        const disabledLabelFormatter =
+            disabledLabelOption && typeof disabledLabelOption === "object"
+                ? disabledLabelOption.formatter
+                : undefined;
+        if (typeof disabledLabelFormatter !== "function") {
+            throw new Error("Expected a sunburst label formatter");
+        }
+        expect(
+            disabledLabelFormatter(
+                labelParams(
+                    "Disabled",
+                    { hasError: true } as LabelParams["data"],
+                ),
+            ),
+        ).toBe("Disabled");
+
+        const tooltipOption = Array.isArray(chart.tooltip)
+            ? chart.tooltip[0]
+            : chart.tooltip;
+        const tooltipFormatter = tooltipOption?.formatter;
+        if (typeof tooltipFormatter !== "function") {
+            throw new Error("Expected a sunburst tooltip formatter");
+        }
+        const tooltipParams = (
+            value: string | number,
+        ): DefaultLabelFormatterCallbackParams => ({
+            componentType: "series",
+            componentSubType: "sunburst",
+            componentIndex: 0,
+            seriesType: "sunburst",
+            seriesIndex: 0,
+            seriesName: "Sunburst",
+            name: "Laptop",
+            dataIndex: 0,
+            data: { name: "Laptop", value },
+            value,
+            color: "#123456",
+            $vars: [],
+        });
+
+        const arrayTooltip = String(
+            tooltipFormatter([tooltipParams("12.5")], ""),
+        );
+        expect(arrayTooltip).toContain("Laptop:");
+        expect(arrayTooltip).toContain("#123456");
+        expect(arrayTooltip).not.toContain("NaN");
+        expect(
+            String(tooltipFormatter(tooltipParams(12), "")),
+        ).toContain("Laptop:");
+        expect(String(tooltipFormatter([], ""))).toBe("");
+
+        const invalidTooltip = component.getSunburstTooltipHtml(
+            { name: "Laptop", value: "invalid" },
+            "kg",
+        );
+        expect(invalidTooltip).not.toContain("NaN");
+        expect(invalidTooltip).not.toContain("[object Object]");
     });
 
     it("formats sunburst tooltips with the number format and unit of the selected view", () => {
