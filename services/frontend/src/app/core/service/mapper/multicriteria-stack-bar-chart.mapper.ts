@@ -29,6 +29,7 @@ export interface StackBarChartConfig {
     isAxisInverted: boolean;
     translate: TranslateService;
     integerPipe: IntegerPipe;
+    seriesComparator?: (a: string, b: string) => number;
 }
 
 /**
@@ -72,14 +73,15 @@ export const createStackBarChartConfig = (config: StackBarChartConfig): EChartsO
         isAxisInverted,
         translate,
         integerPipe,
+        seriesComparator,
     } = config;
 
     // Sort footprints in descending order based on total.sip
-    const sortedFootprints = [...footprints]
-        .sort((a, b) => b.total.sip - a.total.sip)
+    const sortedFootprints = footprints
+        .toSorted((a, b) => b.total.sip - a.total.sip)
         .map((footprint) => ({
             ...footprint,
-            impacts: [...footprint.impacts].sort((a, b) =>
+            impacts: footprint.impacts.toSorted((a, b) =>
                 a.criteria.localeCompare(b.criteria),
             ),
         }));
@@ -99,6 +101,7 @@ export const createStackBarChartConfig = (config: StackBarChartConfig): EChartsO
 
     // Build series array - one series per criterion
     const criteriaNamesArray = Array.from(allCriteria);
+    if (seriesComparator) criteriaNamesArray.sort(seriesComparator);
     const series: any[] = criteriaNamesArray.map((criteriaName, criteriaIndex) => {
         // For each criterion, collect its value across all footprints/dimensions
         const data = sortedFootprints.map((footprint) => {

@@ -57,7 +57,13 @@ public class DatabaseCacheConfiguration {
             "getElectricityMixQuartiles",
             "getCountryList",
             "isLowImpact",
-            "inventoryExists"
+            "inventoryExists",
+            "digitalServiceExists",
+            "applicationMultiCriteriaImpacts",
+            "applicationMultiCriteria",
+            "applicationFilters",
+            "virtualEquipmentLowImpactCount",
+            "virtualEquipmentElecConsumptionSum"
     }, allEntries = true)
     @Scheduled(fixedRateString = "${g4it.cache.short.ttl}")
     public void emptyShortTtlCaches() {

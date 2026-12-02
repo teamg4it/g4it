@@ -2,20 +2,23 @@ export interface Filter<T = string | TransformedDomain> {
     [key: string]: T[];
 }
 
-export interface FilterRest {
-    field: string;
-    filters: FilterTreeNodeRest[];
+export interface ApplicationFiltersRest {
+    environment: string[];
+    equipmentType: string[];
+    lifeCycle: string[];
+    domains: ApplicationDomainHierarchyRest[];
 }
 
-export interface FilterTreeNodeRest {
-    filter: string;
-    filters: FilterTreeNodeRest[];
+interface ApplicationDomainHierarchyRest {
+    domain: string;
+    subDomains: string[];
 }
 
 export interface ConstantApplicationFilter extends ApplicationFilterItem {
     children?: ApplicationFilterItem[];
 }
-export interface ApplicationFilterItem {
+
+interface ApplicationFilterItem {
     field: string;
     translated: boolean;
 }
