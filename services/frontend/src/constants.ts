@@ -88,6 +88,7 @@ export abstract class Constants {
         dsv: "dsv",
         referentialWorkspace: "referential-workspace",
         isWorkspaceSpecific: "is-workspace-specific",
+        documents: "documents",
     } as const;
 
     static readonly ERRORS = {
