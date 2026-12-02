@@ -8,13 +8,15 @@
 
 package com.soprasteria.g4it.backend.apireferential.modeldb;
 
-import java.io.Serializable;
-
+import com.soprasteria.g4it.backend.common.utils.Constants;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+
+import java.io.Serializable;
+import java.util.Set;
 
 /**
  * Referential ItemType
@@ -107,7 +109,7 @@ public class ItemType implements Serializable {
     }
 
     public static boolean isValidItemCategory(String itemCategory) {
-        return itemCategory != null && !itemCategory.isBlank();
+        return (itemCategory != null && !itemCategory.isBlank() && Constants.ALLOWED_ITEM_CATEGORIES.contains(itemCategory));
     }
 
 }

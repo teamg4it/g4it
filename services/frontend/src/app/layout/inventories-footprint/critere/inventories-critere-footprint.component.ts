@@ -27,6 +27,7 @@ import { Button } from "primeng/button";
 import { SelectModule } from "primeng/select";
 import {
     GraphDescriptionContent,
+    StatusCount,
     StatusCountMap,
 } from "src/app/core/interfaces/digital-service.interfaces";
 import {
@@ -43,6 +44,7 @@ import {
 import { InVirtualEquipmentRest } from "src/app/core/interfaces/input.interface";
 import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
+import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { createSunburstChartConfig } from "src/app/core/service/mapper/sunburst-chart.mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { getLifeCycleList, getLifeCycleMap } from "src/app/core/utils/lifecycle";
@@ -52,7 +54,36 @@ import { GraphDescriptionComponent } from "../../digital-services-footprint/digi
 import { AbstractDashboard } from "../abstract-dashboard";
 import { InventoriesFootprintComponent } from "../inventories-footprint.component";
 
-type SunburstNode = { name: string; value?: number; children?: SunburstNode[] };
+type SunburstNode = {
+    name: string;
+    value?: number;
+    hasError?: boolean;
+    children?: SunburstNode[];
+};
+
+const hasImpactError = (impacts: Impact[]): boolean =>
+    impacts.some((impact) => impact.statusIndicator !== Constants.DATA_QUALITY_STATUS.ok);
+
+// Parent nodes are in error as soon as one of their children is.
+const propagateSunburstErrors = (node: SunburstNode): boolean => {
+    if (node.children) {
+        node.hasError = node.children.map(propagateSunburstErrors).some(Boolean);
+    }
+    return !!node.hasError;
+};
+
+// Item categories come from the reference data ("Devices", "External Services", "Non_IT"...)
+// or from the backend fallback ("INFRASTRUCTURE"), so they are matched ignoring case and separators.
+const SUNBURST_CATEGORY_BY_NORMALIZED_NAME: Record<string, string> = {
+    devices: "devices",
+    infrastructure: "infrastructure",
+    externalservices: "externalServices",
+    nonit: "nonIT",
+};
+const SUNBURST_CATEGORY_KEYS = [
+    ...new Set(Object.values(SUNBURST_CATEGORY_BY_NORMALIZED_NAME)),
+    "unclassified",
+];
 
 @Component({
     selector: "app-inventories-critere-footprint",
@@ -146,6 +177,12 @@ export class InventoriesCritereFootprintComponent
         };
     });
 
+    showDataConsistency = computed(
+        () =>
+            !!this.criteriaCalculated().hasError &&
+            !!this.inventory()?.enableDataInconsistency,
+    );
+
     options: Signal<EChartsOption> = computed(() => {
         return this.renderChart(
             this.criteriaCalculated(),
@@ -213,12 +250,6 @@ export class InventoriesCritereFootprintComponent
             return {};
         }
 
-        const knownItemCategories = {
-            DEVICES: "devices" as const,
-            INFRASTRUCTURE: "infrastructure" as const,
-            EXTERNAL: "externalServices" as const,
-        };
-
         if (selectedView === "equipment") {
             const filters = this.footprintStore.filters();
             const hasAllFilters = this.filterFields.every((field) =>
@@ -236,7 +267,7 @@ export class InventoriesCritereFootprintComponent
                   );
             const allImpactsGroupedByCategory = Object.groupBy(
                 filteredImpacts,
-                (i: Impact) => (i.sunburstServiceType ? "EXTERNAL" : i.itemCategory),
+                (i: Impact) => this.getSunburstCategoryKey(i),
             );
 
             // Convert the grouped impacts into a tree structure suitable for the sunburst chart
@@ -250,9 +281,9 @@ export class InventoriesCritereFootprintComponent
 
                 return {
                     // Use the translated label if the category is known, otherwise use the raw category name
-                    name: Object.keys(knownItemCategories).includes(category)
+                    name: SUNBURST_CATEGORY_KEYS.includes(category)
                         ? this.translate.instant(
-                              `inventories-footprint.sunburst-category.${knownItemCategories[category as keyof typeof knownItemCategories]}`,
+                              `inventories-footprint.sunburst-category.${category}`,
                           )
                         : category,
 
@@ -267,12 +298,11 @@ export class InventoriesCritereFootprintComponent
                                 name: this.translate.instant(
                                     `inventories-footprint.sunburst-category.${items[item]![0].sunburstServiceType}`,
                                 ),
-                                children: Object.values(g).map(
-                                    (impact) =>
+                                children: Object.entries(g).map(
+                                    ([provider, impact]) =>
                                         ({
-                                            name:
-                                                impact![0].sunburstProvider?.trim() ||
-                                                impact![0].equipment!,
+                                            name: provider || impact![0].equipment!,
+                                            hasError: hasImpactError(impact!),
                                             value: impact!.reduce(
                                                 (sum, current) =>
                                                     sum +
@@ -303,6 +333,7 @@ export class InventoriesCritereFootprintComponent
                                     ([model, impacts]) =>
                                         ({
                                             name: model,
+                                            hasError: hasImpactError(impacts!),
                                             value: impacts!.reduce(
                                                 (sum, current) =>
                                                     sum +
@@ -318,6 +349,7 @@ export class InventoriesCritereFootprintComponent
 
                         return {
                             name: item,
+                            hasError: hasImpactError(itemImpacts),
                             value: itemImpacts.reduce(
                                 (sum, current) =>
                                     sum +
@@ -331,8 +363,28 @@ export class InventoriesCritereFootprintComponent
                 } satisfies SunburstNode;
             });
 
+            this.setSunburstItemStatus(filteredImpacts);
+            data.forEach((node) => propagateSunburstErrors(node as SunburstNode));
+
             return createSunburstChartConfig({
                 data,
+                seriesOptions: {
+                    label: {
+                        minAngle: 5,
+                        formatter: (params: any) =>
+                            inventory.enableDataInconsistency && params.data?.hasError
+                                ? getLabelFormatter(true, true, params.name)
+                                : params.name,
+                        rich: Constants.CHART_RICH_SMALL as any,
+                    },
+                },
+                chartOptions: {
+                    tooltip: {
+                        trigger: "item",
+                        formatter: (params: any) =>
+                            this.getSunburstTooltipHtml(params, unit),
+                    },
+                },
             });
         }
 
@@ -515,6 +567,69 @@ export class InventoriesCritereFootprintComponent
                 ${tooltipLines.join("")}
             </div>
         `;
+    }
+
+    /**
+     * Key of the first sunburst ring for an impact. Cloud and AI services always
+     * belong to external services; known categories are normalized to a translation key,
+     * unknown custom categories keep their raw name.
+     */
+    getSunburstCategoryKey(impact: Impact): string {
+        if (impact.sunburstServiceType) return "externalServices";
+        const raw = impact.itemCategory?.trim();
+        if (!raw) return "unclassified";
+        return (
+            SUNBURST_CATEGORY_BY_NORMALIZED_NAME[
+                raw.toLowerCase().replaceAll(/[^a-z]/g, "")
+            ] ?? raw
+        );
+    }
+
+    /**
+     * Feeds the data consistency stack-bar chart in the Item view: one entry per
+     * sunburst item (second ring), keeping only items with errors, worst first.
+     */
+    setSunburstItemStatus(impacts: Impact[]) {
+        const statusByItem = new Map<string, StatusCount>();
+        for (const impact of impacts) {
+            const name = impact.sunburstServiceType
+                ? this.translate.instant(
+                      `inventories-footprint.sunburst-category.${impact.sunburstServiceType}`,
+                  )
+                : impact.itemType || impact.equipment || Constants.EMPTY;
+            const status = statusByItem.get(name) ?? { ok: 0, error: 0, total: 0 };
+            if (impact.statusIndicator === Constants.DATA_QUALITY_STATUS.ok) {
+                status.ok++;
+            } else {
+                status.error++;
+            }
+            status.total++;
+            statusByItem.set(name, status);
+        }
+
+        this.allErrorData = [...statusByItem.values()].every((s) => !s.ok);
+
+        const itemsWithError = [...statusByItem.entries()]
+            .filter(([, status]) => status.error > 0)
+            .sort(([, a], [, b]) => b.error / b.total - a.error / a.total);
+        this.xAxisInput = itemsWithError.map(([name]) => name);
+        for (const [name, status] of itemsWithError) {
+            this.criteriaMap[name] = { status };
+        }
+    }
+
+    getSunburstTooltipHtml(params: any, unit: string) {
+        const isPeopleEq = unit === Constants.PEOPLEEQ;
+        const translatedUnit = isPeopleEq
+            ? this.translate.instant(`common.${Constants.PEOPLEEQ.toLocaleLowerCase()}`)
+            : this.unitOfCriteria();
+        const pipe = isPeopleEq ? this.integerPipe : this.decimalsPipe;
+
+        return this.getTooltipItemHtml(
+            params.name,
+            `${pipe.transform(params.value)} ${translatedUnit}`,
+            params.color,
+        );
     }
 
     getCircleColorHtml(color: string | undefined = undefined) {
