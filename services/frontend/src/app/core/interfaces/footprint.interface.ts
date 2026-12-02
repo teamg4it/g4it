@@ -1,3 +1,88 @@
+export interface ApplicationMultiCriteriaImpactsRequest {
+    environment?: string[];
+    equipmentType?: string[];
+    lifeCycle?: string[];
+    domain?: string[];
+    subDomain?: string[];
+}
+
+export interface ApplicationIndicatorsPageRequest extends ApplicationMultiCriteriaImpactsRequest {
+    applicationName?: string[];
+    criterion?: string[];
+}
+
+interface ApplicationIndicatorRow {
+    applicationName: string;
+    criteria: string;
+    sip: number;
+    impact: number;
+    unit: string;
+}
+
+export interface ApplicationIndicatorsPage {
+    content: ApplicationIndicatorRow[];
+    pageNumber: number;
+    pageSize: number;
+    totalElements: number;
+    totalPages: number;
+}
+
+export interface ApplicationMultiCriteriaImpact {
+    criteria: string;
+    unit: string;
+    impact: number;
+    sip: number;
+    countValue: number;
+}
+
+export type ApplicationGraphLevel =
+    | "global"
+    | "domain"
+    | "subDomain"
+    | "application"
+    | "virtualEquipment";
+
+export type ApplicationGraphRepartition = "lifeCycle" | "environment" | "equipmentType";
+
+export interface ApplicationMultiCriteriaRequest {
+    criteria: string[];
+    graphLevel: ApplicationGraphLevel;
+    repartition: ApplicationGraphRepartition;
+    filters?: ApplicationMultiCriteriaImpactsRequest & {
+        applicationName?: string[];
+    };
+}
+
+interface ApplicationMultiCriteriaRepartition {
+    label: string;
+    impact: number;
+    sip: number;
+    countValue: number;
+    consistentCount: number;
+    inconsistentCount: number;
+}
+
+interface ApplicationMultiCriteriaNode {
+    label?: string | null;
+    impact: number;
+    sip: number;
+    countValue: number;
+    consistentCount: number;
+    inconsistentCount: number;
+    subDomainCount?: number;
+    applicationCount?: number;
+    cluster?: string;
+    equipmentType?: string;
+    environment?: string;
+    repartitions: ApplicationMultiCriteriaRepartition[];
+}
+
+export interface ApplicationMultiCriteriaResponse {
+    criteria: string;
+    unit: string;
+    nodes: ApplicationMultiCriteriaNode[];
+}
+
 export interface Stat {
     label: string;
     value?: number;
@@ -15,7 +100,7 @@ export interface CriteriaCalculated {
     impactsWithMaxDimensions?: RepartitionImpact[];
 }
 
-export interface RepartitionMaxCriteria {
+interface RepartitionMaxCriteria {
     name: string;
     peopleeq: number;
     raw: number;
@@ -73,7 +158,7 @@ interface OkErrorStatus {
     total: number;
 }
 
-export interface OtherDataValue {
+interface OtherDataValue {
     name: string;
     value: number;
     percent: number;
@@ -101,7 +186,7 @@ export interface ComputedSelection {
     status: DataComputed[];
 }
 
-export interface DataComputed {
+interface DataComputed {
     name: string;
     impact: number;
     sip: number;
@@ -112,6 +197,9 @@ export interface Impact {
     country: string;
     entity: string | null;
     equipment: string | null;
+    itemType?: string;
+    itemModel?: string;
+    itemCategory: string;
     status: string | null;
     impact: number;
     sip: number;
@@ -121,6 +209,8 @@ export interface Impact {
     unit?: string;
     level?: string;
     impactUnit?: string;
+    sunburstServiceType?: "cloud" | "ai";
+    sunburstProvider?: string;
 }
 
 export interface ImpactEntity extends Impact {
@@ -185,12 +275,6 @@ export interface PhysicalEquipmentsElecConsumption {
     elecConsumption: number;
 }
 
-export interface PhysicalEquipmentStats {
-    averageAge: PhysicalEquipmentAvgAge[];
-    lowImpact: PhysicalEquipmentLowImpact[];
-    elecConsumption: PhysicalEquipmentsElecConsumption[];
-}
-
 export interface ApplicationFootprint {
     id?: number;
     criteria: string;
@@ -250,7 +334,7 @@ export interface ApplicationCriteriaFootprint {
     impacts: ApplicationCriteriaImpact[];
 }
 
-export interface ApplicationCriteriaImpact {
+interface ApplicationCriteriaImpact {
     environment: string;
     equipmentType: string;
     lifeCycle: string;
@@ -260,36 +344,13 @@ export interface ApplicationCriteriaImpact {
     cluster: string;
 }
 
-export interface ApplicationGraphPosition {
-    domain: string;
-    subdomain: string;
-    app: string;
-    graph: string;
+export interface VirtualEquipmentLowImpactCount {
+    virtualEquipmentTotalCount: number;
+    lowImpactVirtualEquipmentCount: number;
 }
 
-export interface VirtualEquipmentLowImpact {
-    location: string;
-    domain: string;
-    environment: string;
-    equipmentType: string;
-    id: number;
-    lifeCycle: string;
-    lowImpact: boolean;
-    virtualEquipmentName: string;
-    applicationName: string;
-    quantity: number;
-    subDomain: string;
-}
-
-export interface VirtualEquipmentElectricityConsumption {
-    location: string;
-    domain: string;
-    elecConsumption: number;
-    environment: string;
-    equipmentType: string;
-    lifeCycle: string;
-    virtualEquipmentName: string;
-    subDomain: string;
-    quantity: number;
-    applicationName: string;
+export interface VirtualEquipmentElecConsumptionSum {
+    elecConsumptionSum: number;
+    noOfVirtualEquipmentsSum: number;
+    applicationCount: number;
 }
