@@ -17,11 +17,11 @@ import {
     CriteriaCalculated,
     Impact,
 } from "src/app/core/interfaces/footprint.interface";
+import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
 import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
-import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
 import { InventoriesFootprintComponent } from "../inventories-footprint.component";
 import { InventoriesCritereFootprintComponent } from "./inventories-critere-footprint.component";
 
