@@ -20,6 +20,7 @@ export interface Inventory {
     virtualEquipmentCount: number;
     applicationCount: number;
     aiServiceCount?: number;
+    nonItActivityCount?: number;
     enableDataInconsistency: boolean;
     date?: Date;
     note?: Note;
@@ -33,6 +34,7 @@ export interface Inventory {
     outPhysicalCount?: number;
     outVirtualCount?: number;
     outAiCount?: number;
+    outNonItCount?: number;
 }
 
 export interface CreateInventory {

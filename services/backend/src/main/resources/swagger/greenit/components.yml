@@ -417,6 +417,9 @@ components:
         aiServiceCount:
           type: integer
           format: int64
+        nonItActivityCount:
+          type: integer
+          format: int64
         outApplicationCount:
           type: integer
           format: int64
@@ -427,6 +430,9 @@ components:
           type: integer
           format: int64
         outAiCount:
+          type: integer
+          format: int64
+        outNonItCount:
           type: integer
           format: int64
         criteria:

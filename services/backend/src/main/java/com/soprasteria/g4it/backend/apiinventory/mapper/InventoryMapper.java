@@ -80,6 +80,7 @@ public interface InventoryMapper {
     @Mapping(target = "virtualEquipmentCount", ignore = true)
     @Mapping(target = "applicationCount", ignore = true)
     @Mapping(target = "aiServiceCount", ignore = true)
+    @Mapping(target = "nonItActivityCount", ignore = true)
     InventoryBO toCreateBusinessObject(final Inventory source);
 
     TaskBO toBusinessObject(Task task);

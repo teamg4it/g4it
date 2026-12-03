@@ -93,6 +93,9 @@ public class Inventory extends AbstractBaseEntity implements Serializable {
     private Long aiServiceCount = 0L;
 
     @Builder.Default
+    private Long nonItActivityCount = 0L;
+
+    @Builder.Default
     private Long outApplicationCount = 0L;
 
     @Builder.Default
@@ -103,6 +106,9 @@ public class Inventory extends AbstractBaseEntity implements Serializable {
 
     @Builder.Default
     private Long outAiCount = 0L;
+
+    @Builder.Default
+    private Long outNonItCount = 0L;
 
     @Builder.Default
     @ToString.Exclude
