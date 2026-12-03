@@ -718,6 +718,12 @@ components:
           type: string
         reference:
           type: string
+        itemType:
+          type: string
+          description: Item type resolved from the reference
+        itemCategory:
+          type: string
+          description: Macro category of this item type
         statusIndicator:
           type: string
         quantity:

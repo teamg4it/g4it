@@ -82,6 +82,22 @@ export interface OutApplicationsRest {
     errors?: string[];
 }
 
+export interface OutNonItActivityRest {
+    name: string;
+    criterion: string;
+    category?: string;
+    subcategory?: string;
+    reference: string;
+    statusIndicator: string;
+    quantity: number;
+    unitImpact: number;
+    peopleEqImpact: number;
+    unit: string;
+    commonFilters?: string[];
+    errors?: string[];
+    source?: string;
+}
+
 export interface OutAiServiceRest {
     name: string;
     criterion: string;

@@ -94,7 +94,7 @@ public class OutInventoryController implements InventoryOutputsApiDelegate {
     public ResponseEntity<List<OutNonItActivityRest>> getInventoryOutputsNonItActivitiesRest(String organization,
                                                                                                Long workspace,
                                                                                                Long inventoryId) {
-        return ResponseEntity.ok().body(outNonItActivityService.getByInventory(Inventory.builder().id(inventoryId).build()));
+        return ResponseEntity.ok().body(outNonItActivityService.getByInventory(Inventory.builder().id(inventoryId).build(), organization, workspace));
     }
 
 }
