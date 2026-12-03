@@ -590,9 +590,10 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         );
     }
     // Non-IT activities have no lifecycle step/location (impacts are summed across all
-    // lifecycle steps backend-side), so acvStep/country are left empty. itemCategory is
-    // passed through from the reference data category (e.g. "Non_IT") to bucket them in
-    // the sunburst chart; unclassified ones fall back to the generic "unclassified" node.
+    // lifecycle steps backend-side), so acvStep/country are left empty. itemType and
+    // itemCategory are resolved backend-side from the item_type reference (e.g. "Non_IT")
+    // to bucket them in the sunburst chart; the impact "category" column is a descriptive
+    // label (e.g. "Architecture") and must not be used for that.
     transformOutNonItActivities(outNonItActivities: OutNonItActivityRest[]): Impact[] {
         return outNonItActivities.map(
             (item) =>
@@ -602,7 +603,8 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                     country: "",
                     entity: item.commonFilters?.[0] ?? null,
                     equipment: item.name,
-                    itemCategory: item.category ?? "",
+                    itemType: item.itemType,
+                    itemCategory: item.itemCategory ?? "",
                     status: this.translate.instant(
                         "inventories-footprint.not-specified-status",
                     ),

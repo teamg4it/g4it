@@ -88,6 +88,8 @@ export interface OutNonItActivityRest {
     category?: string;
     subcategory?: string;
     reference: string;
+    itemType?: string;
+    itemCategory?: string;
     statusIndicator: string;
     quantity: number;
     unitImpact: number;
