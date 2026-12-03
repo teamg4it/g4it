@@ -162,7 +162,8 @@ export class InventoryItemComponent implements OnInit {
             this.inventory().lastTaskEvaluating &&
             (this.inventory().physicalEquipmentCount > 0 ||
                 this.inventory().virtualEquipmentCount > 0 ||
-                (this.inventory().aiServiceCount ?? 0) > 0)
+                (this.inventory().aiServiceCount ?? 0) > 0 ||
+                (this.inventory().nonItActivityCount ?? 0) > 0)
         );
     };
 
@@ -211,7 +212,8 @@ export class InventoryItemComponent implements OnInit {
                 if (
                     this.inventory().physicalEquipmentCount > 0 ||
                     this.inventory().virtualEquipmentCount > 0 ||
-                    (this.inventory().aiServiceCount ?? 0) > 0
+                    (this.inventory().aiServiceCount ?? 0) > 0 ||
+                    (this.inventory().nonItActivityCount ?? 0) > 0
                 ) {
                     uri = criteriaUri;
                 }
@@ -249,11 +251,12 @@ export class InventoryItemComponent implements OnInit {
     }
 
     isEstimationDisabled() {
-        // If there is no physical equipement, no virtual equipment and no AI service, disable button
+        // If there is no physical equipement, no virtual equipment, no AI service and no non-IT activity, disable button
         if (
             this.inventory().physicalEquipmentCount <= 0 &&
             this.inventory().virtualEquipmentCount <= 0 &&
-            (this.inventory().aiServiceCount ?? 0) <= 0
+            (this.inventory().aiServiceCount ?? 0) <= 0 &&
+            (this.inventory().nonItActivityCount ?? 0) <= 0
         )
             return true;
 
