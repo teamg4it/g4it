@@ -22,7 +22,7 @@
         </h2>
     </div>
 
-    <div>
+    <div class="flex align-items-center flex-wrap">
         @if (!inventory.note && (userService.isAllowedInventoryWrite$ | async)) {
             <p-button
                 #noteButton
@@ -31,8 +31,7 @@
                 [text]="true"
                 [plain]="true"
                 [ariaLabel]="'common.accessibility.addNote' | translate"
-                [label]="'common.note.add' | translate"
-                icon="pi pi-plus-circle"
+                icon="pi pi-pen-to-square"
             />
         }
 
@@ -52,7 +51,7 @@
         @if (userService.isAllowedInventoryRead$ | async) {
             <p-button
                 [ariaLabel]="'common.accessibility.download' | translate"
-                styleClass="bg-black text-white header-button"
+                styleClass="header-blue-btn mr-3"
                 (onClick)="download($event)"
                 [disabled]="downloadInProgress"
                 id="export-inventory-button"
@@ -60,6 +59,9 @@
                 [label]="'inventories-footprint.header.export' | translate"
             />
         }
+
+        <!-- Configure the view and filter button for Equipment view -->
+        <ng-content select="[headerActions]"></ng-content>
     </div>
 
     @if (sidebarVisible) {

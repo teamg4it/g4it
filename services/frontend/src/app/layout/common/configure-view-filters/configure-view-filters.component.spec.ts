@@ -126,6 +126,25 @@ describe("ConfigureViewFiltersComponent", () => {
             expect(component.filtersApplied.emit).toHaveBeenCalled();
             expect(component.sidebarVisibleChange.emit).toHaveBeenCalledWith(false);
         });
+
+        it("should emit the selected key indicators when options are provided", () => {
+            fixture.componentRef.setInput("keyIndicatorOptions", [
+                { id: "equipments", title: "Equipments" },
+                { id: "aiUsage", title: "AI usage" },
+            ]);
+            fixture.componentRef.setInput("selectedKeyIndicators", ["equipments"]);
+            component.ngOnInit();
+            spyOn(component.filtersApplied, "emit");
+
+            component.formGroup.patchValue({ keyIndicators: ["aiUsage"] });
+            component.apply();
+
+            expect(component.filtersApplied.emit).toHaveBeenCalledWith({
+                enableConsistency: false,
+                unitType: "Raw",
+                keyIndicators: ["aiUsage"],
+            });
+        });
     });
 
     describe("closeSidebar", () => {

@@ -20,4 +20,20 @@ describe("IndicatorSectionComponent", () => {
     it("should create", () => {
         expect(component).toBeTruthy();
     });
+
+    it("should display the stats in a single area with the info text", () => {
+        fixture.componentRef.setInput("stats", [
+            { label: "10", title: "Equipments", description: "desc" },
+            { label: "5", unit: "years", title: "Avg. lifespan", description: "desc" },
+        ]);
+        fixture.componentRef.setInput("infoText", "Default indicators info");
+        fixture.detectChanges();
+
+        const element: HTMLElement = fixture.nativeElement;
+        expect(element.querySelectorAll(".stat-card").length).toBe(2);
+        expect(element.querySelectorAll("h4.subtitle").length).toBe(0);
+        expect(element.querySelector(".info-text")?.textContent).toContain(
+            "Default indicators info",
+        );
+    });
 });
