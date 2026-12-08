@@ -16,25 +16,28 @@ defaults:
     shell: bash
 
 jobs:
-  build:
+  build-artifact:
     runs-on: [self-hosted, french-egress]
     continue-on-error: true
     outputs:
       ref_name: ${{ steps.extract_ref.outputs.REF_NAME }}
-
     steps:
       - uses: actions/checkout@v4
+
       - name: Verify French Egress IP
-        run: curl -s ifconfig.me
+        run: curl.exe -s ifconfig.me
+
       - uses: actions/setup-java@v4
         with:
           java-version: "21"
           distribution: "temurin"
           cache: maven
+
       - name: Setup Maven
         uses: stCarolas/setup-maven@v5
         with:
           maven-version: "3.9.9"
+
       - name: Extract branch or tag name
         id: extract_ref
         run: |
@@ -46,7 +49,7 @@ jobs:
             REF_NAME=${GITHUB_HEAD_REF#refs/heads/}
           fi
           REF_NAME=$(echo "${REF_NAME}" | tr '/' '_')
-          echo "REF_NAME=${REF_NAME}" >> $GITHUB_ENV
+          echo "REF_NAME=${REF_NAME}" >> $GITHUB_OUTPUT
           sed -i "s|^version: .*|version: \"${REF_NAME}\"|" services/backend/src/main/resources/application.yml
           cat services/backend/src/main/resources/application.yml
 
