@@ -36,4 +36,20 @@ describe("IndicatorSectionComponent", () => {
             "Default indicators info",
         );
     });
+
+    it("should keep displaying grouped stats with their subtitle", () => {
+        fixture.componentRef.setInput("statGroups", [
+            {
+                subtitle: "Infrastructure",
+                items: [{ label: "1", title: "Equipments", description: "d" }],
+            },
+        ]);
+        fixture.detectChanges();
+
+        const element: HTMLElement = fixture.nativeElement;
+        expect(element.querySelector("h4.subtitle")?.textContent).toContain(
+            "Infrastructure",
+        );
+        expect(element.querySelector(".info-text")).toBeNull();
+    });
 });

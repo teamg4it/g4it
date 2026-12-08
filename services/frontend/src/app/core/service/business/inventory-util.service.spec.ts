@@ -76,6 +76,13 @@ describe("InventoryUtilService", () => {
     describe("key indicators", () => {
         const impact = (partial: Partial<Impact>) => partial as Impact;
 
+        it("should return an undefined value when the output tokens are unknown", () => {
+            const [stat] = service.getAiStats();
+
+            expect(stat.value).toBeUndefined();
+            expect(stat.lang).toBe("en");
+        });
+
         it("should sum the output tokens of the AI services matching the filters", async () => {
             const aiServices = [
                 impact({ country: "France", entity: "A", quantity: 100 }),
