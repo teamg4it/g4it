@@ -20,9 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify French Egress IP
-        run: curl.exe -s ifconfig.me
-
       - uses: actions/setup-java@v4
         with:
           java-version: "21"
@@ -78,13 +75,6 @@ jobs:
         with:
           name: backend-build-output
           path: services/backend
-      - name: Verify build context and ensure target is not ignored
-        run: |
-          ls -la services/backend/target/
-          if [ -f services/backend/.dockerignore ]; then
-            cat services/backend/.dockerignore
-            sed -i '/target/d' services/backend/.dockerignore
-          fi
 
       - name: Publish to Registry
         uses: elgohr/Publish-Docker-Github-Action@v5
