@@ -127,60 +127,62 @@
                     </div>
                 </p-card>
             </div>
-            <!-- EcoMinAi -->
-            <div class="col-12 lg:col-4 flex">
-                <p-card
-                    class="selection-card-container w-full"
-                    styleClass="selection-card flex h-full flex-column sm:flex-row lg:flex-column xl:flex-row"
-                >
-                    <ng-template pTemplate="header">
-                        <div class="relative">
-                            <div class="w-4 absolute badge-div">
-                                <span
-                                    class="beta-badge flex text-xs font-semibold border-round-sm gap-1 justify-content-center align-items-center p-1"
-                                    ><i class="pi pi-sparkles text-xs p-0"></i>
-                                    {{ "welcome-page.eco-mind-ai.beta" | translate }}
-                                </span>
+            @if (isEcoMindEnabledForCurrentOrganization && isEcoMindModuleEnabled) {
+                <!-- EcoMinAi -->
+                <div class="col-12 lg:col-4 flex">
+                    <p-card
+                        class="selection-card-container w-full"
+                        styleClass="selection-card flex h-full flex-column sm:flex-row lg:flex-column xl:flex-row"
+                    >
+                        <ng-template pTemplate="header">
+                            <div class="relative">
+                                <div class="w-4 absolute badge-div">
+                                    <span
+                                        class="beta-badge flex text-xs font-semibold border-round-sm gap-1 justify-content-center align-items-center p-1"
+                                        ><i class="pi pi-sparkles text-xs p-0"></i>
+                                        {{ "welcome-page.eco-mind-ai.beta" | translate }}
+                                    </span>
+                                </div>
+                                <div class="py-4 sm:pl-5">
+                                    <div
+                                        class="custom-icon custom-ecomind-icon custom-at-ecomind-icon"
+                                    ></div>
+                                </div>
                             </div>
-                            <div class="py-4 sm:pl-5">
-                                <div
-                                    class="custom-icon custom-ecomind-icon custom-at-ecomind-icon"
-                                ></div>
-                            </div>
+                        </ng-template>
+                        <div class="p-card-title font-normal line-height-1">
+                            {{ "welcome-page.eco-mind-ai.title" | translate }}
                         </div>
-                    </ng-template>
-                    <div class="p-card-title font-normal line-height-1">
-                        {{ "welcome-page.eco-mind-ai.title" | translate }}
-                    </div>
-                    <p class="selection-card-content text-lg mt-3">
-                        {{ "welcome-page.eco-mind-ai.description" | translate }}
-                    </p>
-                    <div class="p-card-footer p-0">
-                        <p-button
-                            (onClick)="
-                                isAllowedEcoMindAi()
-                                    ? ecoMindAi()
-                                    : requestAccessOfEcoMindAi()
-                            "
-                            icon="pi pi-arrow-circle-right"
-                            iconPos="left"
-                            [styleClass]="
-                                isAllowedEcoMindAi()
-                                    ? 'uppercase digital-service-button navigation-button mt-5 white-space-nowrap'
-                                    : 'cancel-creation-button request-access-button uppercase mt-5 white-space-nowrap'
-                            "
-                            [label]="
-                                (isAllowedEcoMindAi()
-                                    ? 'welcome-page.eco-mind-ai.go-to-service-button'
-                                    : 'welcome-page.eco-mind-ai.request-access-button'
-                                )
-                                    | translate
-                                    | uppercase
-                            "
-                        ></p-button>
-                    </div>
-                </p-card>
-            </div>
+                        <p class="selection-card-content text-lg mt-3">
+                            {{ "welcome-page.eco-mind-ai.description" | translate }}
+                        </p>
+                        <div class="p-card-footer p-0">
+                            <p-button
+                                (onClick)="
+                                    isAllowedEcoMindAi()
+                                        ? ecoMindAi()
+                                        : requestAccessOfEcoMindAi()
+                                "
+                                icon="pi pi-arrow-circle-right"
+                                iconPos="left"
+                                [styleClass]="
+                                    isAllowedEcoMindAi()
+                                        ? 'uppercase digital-service-button navigation-button mt-5 white-space-nowrap'
+                                        : 'cancel-creation-button request-access-button uppercase mt-5 white-space-nowrap'
+                                "
+                                [label]="
+                                    (isAllowedEcoMindAi()
+                                        ? 'welcome-page.eco-mind-ai.go-to-service-button'
+                                        : 'welcome-page.eco-mind-ai.request-access-button'
+                                    )
+                                        | translate
+                                        | uppercase
+                                "
+                            ></p-button>
+                        </div>
+                    </p-card>
+                </div>
+            }
         </div>
         <!-- Footer -->
         <div class="about-links">
