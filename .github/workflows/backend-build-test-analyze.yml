@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify French Egress IP
-        run: curl.exe ifconfig.me
+        run: curl -s ifconfig.me
       - uses: actions/setup-java@v4
         with:
           java-version: "21"
