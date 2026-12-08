@@ -30,6 +30,7 @@
                 styleClass="text-gray-900 header-button"
                 [text]="true"
                 [plain]="true"
+                [label]="'common.note.add' | translate"
                 [ariaLabel]="'common.accessibility.addNote' | translate"
                 icon="pi pi-pen-to-square"
             />
@@ -56,7 +57,7 @@
                 [disabled]="downloadInProgress"
                 id="export-inventory-button"
                 icon="pi pi-download"
-                [label]="'inventories-footprint.header.export' | translate"
+                [label]="'inventories-footprint.header.export' | translate | uppercase"
             />
         }
 
