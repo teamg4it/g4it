@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify French Egress IP
-        run: curl -s ifconfig.me
+        run: curl.exe ifconfig.me
       - name: Extract branch or tag name
         id: extract_ref
         run: |
