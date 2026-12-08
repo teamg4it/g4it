@@ -13,11 +13,13 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, french-egress]
     continue-on-error: true
 
     steps:
       - uses: actions/checkout@v4
+      - name: Verify French Egress IP
+        run: curl -s ifconfig.me
       - name: Extract branch or tag name
         id: extract_ref
         run: |
