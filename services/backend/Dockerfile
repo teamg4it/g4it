@@ -1,8 +1,8 @@
 # Use an official Maven image as the base image
 FROM eclipse-temurin:21-jre
-ARG JAR_FILE=target/*.jar
 WORKDIR /app
-COPY $JAR_FILE application.jar
+
+COPY target/*.jar application.jar
 COPY storage/--INTERNAL-G4IT-- storage/--INTERNAL-G4IT--
 RUN mkdir /app/storagetmp && \
     chown -R 1001:1001 /app/*
