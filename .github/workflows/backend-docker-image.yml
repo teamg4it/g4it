@@ -11,10 +11,6 @@ on:
       - "services/backend/**"
     types: [ opened, synchronize, reopened ]
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   build-artifact:
     runs-on: [self-hosted, french-egress]
@@ -41,17 +37,20 @@ jobs:
       - name: Extract branch or tag name
         id: extract_ref
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            REF_NAME=${GITHUB_REF#refs/tags/}
-          elif [[ "${GITHUB_REF}" == refs/heads/main ]]; then
-            REF_NAME=${GITHUB_REF#refs/heads/}
-          else
-            REF_NAME=${GITHUB_HEAD_REF#refs/heads/}
-          fi
-          REF_NAME=$(echo "${REF_NAME}" | tr '/' '_')
-          echo "REF_NAME=${REF_NAME}" >> $GITHUB_OUTPUT
-          sed -i "s|^version: .*|version: \"${REF_NAME}\"|" services/backend/src/main/resources/application.yml
-          cat services/backend/src/main/resources/application.yml
+          $ref = $env:GITHUB_REF
+          if ($ref.StartsWith("refs/tags/")) {
+            $refName = $ref.Substring("refs/tags/".Length)
+          } elseif ($ref -eq "refs/heads/main") {
+            $refName = $ref.Substring("refs/heads/".Length)
+          } else {
+            $refName = $env:GITHUB_HEAD_REF -replace '^refs/heads/', ''
+          }
+          $refName = $refName -replace '/', '_'
+          "REF_NAME=$refName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          $ymlPath = "services/backend/src/main/resources/application.yml"
+          (Get-Content $ymlPath) -replace '^version: .*', "version: `"$refName`"" | Set-Content $ymlPath
+          Get-Content $ymlPath
 
       - name: Build Backend JAR
         run: |
