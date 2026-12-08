@@ -77,7 +77,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: backend-build-output
-          path: .
+          path: services/backend
+      - name: Verify build context and ensure target is not ignored
+        run: |
+          ls -la services/backend/target/
+          if [ -f services/backend/.dockerignore ]; then
+            cat services/backend/.dockerignore
+            sed -i '/target/d' services/backend/.dockerignore
+          fi
 
       - name: Publish to Registry
         uses: elgohr/Publish-Docker-Github-Action@v5
