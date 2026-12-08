@@ -13,6 +13,7 @@ import { UserService } from "src/app/core/service/business/user.service";
 import { EvaluationDataService } from "src/app/core/service/data/evaluation-data.service";
 import { FootprintDataService } from "src/app/core/service/data/footprint-data.service";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { Constants } from "src/constants";
 
 // Test host component that wraps InventoryItemComponent in p-accordion
 @Component({
@@ -215,6 +216,72 @@ describe("InventoryItemComponent", () => {
         await fixture.whenStable();
 
         expect(component.isEstimationDisabled()).toBeFalse();
+    });
+
+    // The host binding does not feed the inputs, so the inventory signal is replaced directly.
+    const setInventory = (overrides: Record<string, unknown>) => {
+        const inventory = {
+            id: 1,
+            name: "Inventory 1",
+            creationDate: new Date("2024-01-01T12:00:00"),
+            lastUpdateDate: new Date("2024-01-01T12:00:00"),
+            physicalEquipmentCount: 0,
+            virtualEquipmentCount: 0,
+            applicationCount: 0,
+            lastTaskEvaluating: undefined,
+            tasks: [],
+            ...overrides,
+        };
+        component.inventory = (() => inventory) as any;
+    };
+
+    it("should enable estimation if only non-IT activities are present", () => {
+        setInventory({ aiServiceCount: 0, nonItActivityCount: 4 });
+
+        expect(component.isEstimationDisabled()).toBeFalse();
+    });
+
+    it("should disable estimation if there is no equipment, AI service or non-IT activity", () => {
+        setInventory({ aiServiceCount: 0, nonItActivityCount: 0 });
+
+        expect(component.isEstimationDisabled()).toBeTrue();
+    });
+
+    it("should show equipment and redirect to the footprint when only non-IT activities are present", () => {
+        setInventory({
+            id: 7,
+            nonItActivityCount: 3,
+            lastTaskEvaluating: {
+                status: "COMPLETED",
+                creationDate: new Date("2024-01-01T12:00:00"),
+                criteria: ["A", "B"],
+            },
+        });
+
+        expect(component.showEquipment()).toBeTrue();
+
+        component.redirectFootprint("equipment");
+
+        expect(router.navigate).toHaveBeenCalledWith(
+            [`7/footprint/${Constants.MUTLI_CRITERIA}`],
+            jasmine.anything(),
+        );
+    });
+
+    it("should not redirect to the equipment footprint when nothing was evaluated", () => {
+        setInventory({
+            id: 7,
+            nonItActivityCount: 0,
+            lastTaskEvaluating: {
+                status: "COMPLETED",
+                creationDate: new Date("2024-01-01T12:00:00"),
+                criteria: ["A", "B"],
+            },
+        });
+
+        component.redirectFootprint("equipment");
+
+        expect(router.navigate).not.toHaveBeenCalled();
     });
 
     it("should emit upload sidebar event", () => {

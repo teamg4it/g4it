@@ -647,6 +647,7 @@ describe("InvFilePanelComponent", () => {
                 buildTemplateFile("VirtualEquipment.csv"),
                 buildTemplateFile("Application.csv"),
                 buildTemplateFile("AIservices.csv"),
+                buildTemplateFile("NonItActivities.csv"),
                 buildTemplateFile("SomethingElse.csv"),
             ];
         });
@@ -698,7 +699,7 @@ describe("InvFilePanelComponent", () => {
             ]);
         });
 
-        it("should select AI services related files for any other tab", () => {
+        it("should select AI services related files for tab 4", () => {
             component.selectTab(4);
 
             expect(component.templateFileVisible().map((f) => f.name)).toEqual([
@@ -706,6 +707,23 @@ describe("InvFilePanelComponent", () => {
                 "VirtualEquipment.csv",
                 "AIservices.csv",
             ]);
+        });
+
+        it("should select non-IT activities related files for tab 5", () => {
+            component.selectTab(5);
+
+            expect(component.templateFileVisible().map((f) => f.name)).toEqual([
+                "DataModel.xlsx",
+                "NonItActivities.csv",
+            ]);
+        });
+
+        it("should expose a non-IT activities tab and form control", () => {
+            const menu = component.importDetails.menu;
+
+            expect(menu).toHaveSize(6);
+            expect(component.importDetails.form[5].name).toBe("nonItActivities");
+            expect(component.importForm.get("nonItActivities")).toBeTruthy();
         });
     });
 

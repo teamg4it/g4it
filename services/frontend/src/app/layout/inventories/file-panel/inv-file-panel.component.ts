@@ -462,7 +462,7 @@ export class InvFilePanelComponent implements OnInit, OnDestroy, OnChanges {
         else if (this.selectedMenuIndex === 5)
             return files.filter((file) =>
                 ["datamodel", "nonitactivities"].some((type) =>
-                     file.name?.toLowerCase()?.includes(type),
+                    file.name?.toLowerCase()?.includes(type),
                 ),
             );
 
