@@ -1,3 +1,8 @@
+// This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+// All content has been generated under the direct supervision of a named individual,
+// and under the AI.Backbone Orchestrator Compliance framework
+
+import { SunburstSeriesOption } from "echarts";
 import { Constants } from "src/constants";
 import { createSunburstChartConfig } from "./sunburst-chart.mapper";
 
@@ -69,5 +74,30 @@ describe("createSunburstChartConfig", () => {
         const chart: any = createSunburstChartConfig({ data: undefined });
 
         expect(chart.series[0].data).toBeUndefined();
+    });
+
+    it("uses only finite numeric values when calculating node shares", () => {
+        const chart = createSunburstChartConfig({
+            data: [
+                { name: "Numeric string", value: "12" },
+                { name: "Invalid string", value: "not-a-number" },
+                { name: "Missing value" },
+            ],
+        });
+        const seriesOptions = Array.isArray(chart.series)
+            ? chart.series
+            : chart.series
+              ? [chart.series]
+              : [];
+        const series = seriesOptions.find(
+            (option): option is SunburstSeriesOption => option.type === "sunburst",
+        );
+        if (!series?.data) throw new Error("Expected sunburst data");
+        const [numericString, invalidString, missingValue] = series.data;
+
+        expect(numericString.label?.rotate).toBe("tangential");
+        expect(invalidString.label?.rotate).toBe("radial");
+        expect(missingValue.label?.rotate).toBe("radial");
+        expect(numericString.value).toBe("12");
     });
 });

@@ -12,6 +12,7 @@
         "prettier": "prettier --write \"./src/**/*.{ts,js,html,scss}\"",
         "test": "ng test --code-coverage --configuration=local --include='**/*.spec.ts'",
         "test:ci": "ng test --configuration=ci",
+        "lint": "eslint \"src/**/*.{ts,html}\" --pass-on-unpruned-suppressions",
         "generate": "ng generate",
         "cypress:open": "cypress open",
         "cypress:run": "cypress run -e mode=one-report"
@@ -51,10 +52,14 @@
         "@angular/build": "^21.2.29",
         "@angular/cli": "^21.2.29",
         "@angular/compiler-cli": "^21.2.26",
+        "@eslint/js": "^10.0.0",
         "@types/jasmine": "^5.1.5",
         "@types/node": "^22.10.1",
+        "angular-eslint": "^21.0.0",
         "axe-core": "^4.10.2",
         "cypress-axe": "^1.5.0",
+        "esbuild": "^0.27.3",
+        "eslint": "^10.0.0",
         "jasmine-core": "^5.5.0",
         "karma": "^6.4.4",
         "karma-chrome-launcher": "^3.2.0",
@@ -63,6 +68,11 @@
         "karma-jasmine-html-reporter": "^2.1.0",
         "karma-junit-reporter": "^2.0.1",
         "prettier": "^3.4.2",
-        "typescript": "5.9"
+        "typescript": "5.9",
+        "typescript-eslint": "^8.46.0"
+    },
+    "allowScripts": {
+        "esbuild@0.28.1": true,
+        "esbuild@0.27.3": true
     }
 }
