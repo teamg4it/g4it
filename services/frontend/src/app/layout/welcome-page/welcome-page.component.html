@@ -29,7 +29,7 @@
         </h3>
         <div class="flex flex-column lg:flex-row align-items-stretch">
             <!-- Inventories -->
-            <div class="col-12 lg:col-4 flex">
+            <div class="col-12 flex" [ngClass]="moduleCardColClass()">
                 <p-card
                     class="selection-card-container w-full"
                     [ngClass]="{
@@ -78,7 +78,7 @@
                 </p-card>
             </div>
             <!-- Digital Services -->
-            <div class="col-12 lg:col-4 flex">
+            <div class="col-12 flex" [ngClass]="moduleCardColClass()">
                 <p-card
                     class="selection-card-container w-full"
                     [ngClass]="{
@@ -127,7 +127,7 @@
                     </div>
                 </p-card>
             </div>
-            @if (isEcoMindEnabledForCurrentOrganization && isEcoMindModuleEnabled) {
+            @if (isEcoMindCardVisible()) {
                 <!-- EcoMinAi -->
                 <div class="col-12 lg:col-4 flex">
                     <p-card

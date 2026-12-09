@@ -68,7 +68,7 @@ describe("WelcomePageComponent", () => {
         expect(component.isAllowedDigitalService).toBeFalse();
         expect(component.isAllowedEcoMindAi()).toBeFalse();
         expect(component.currentOrganization).toEqual(organization);
-        expect(component.isEcoMindEnabledForCurrentOrganization).toBeTrue();
+        expect(component.isEcoMindEnabledForCurrentOrganization()).toBeTrue();
         expect(component.currentWorkspace).toEqual(workspace);
         expect(component.selectedPath).toBe("/organizations/G4IT/workspaces/42");
         expect(component.ecoDesignPercent).toBe(85);
@@ -83,7 +83,7 @@ describe("WelcomePageComponent", () => {
         workspace$.next(updatedWorkspace);
 
         expect(component.currentOrganization).toEqual(updatedOrganization);
-        expect(component.isEcoMindEnabledForCurrentOrganization).toBeFalse();
+        expect(component.isEcoMindEnabledForCurrentOrganization()).toBeFalse();
         expect(component.selectedPath).toBe("/organizations/Updated/workspaces/7");
     });
 
