@@ -83,21 +83,19 @@ describe("InventoryUtilService", () => {
             expect(stat.lang).toBe("en");
         });
 
-        it("should sum the output tokens of the AI services matching the filters", async () => {
+        it("should sum the output tokens of the AI services matching the filters", () => {
             const aiServices = [
                 impact({ country: "France", entity: "A", quantity: 100 }),
                 impact({ country: "Spain", entity: "A", quantity: 50 }),
             ];
             const filters = { country: ["France"] } as unknown as Filter<string>;
 
-            const [all] = await service.computeAiStats(
+            const [all] = service.computeAiStats(
                 aiServices,
                 { country: ["All"] } as unknown as Filter<string>,
                 ["country"],
             );
-            const [filtered] = await service.computeAiStats(aiServices, filters, [
-                "country",
-            ]);
+            const [filtered] = service.computeAiStats(aiServices, filters, ["country"]);
 
             expect(all.value).toBe(150);
             expect(filtered.value).toBe(100);

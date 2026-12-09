@@ -203,11 +203,11 @@ export class InventoryUtilService {
         );
     }
 
-    async computeAiStats(
+    computeAiStats(
         inAiServices: Impact[],
         filters: Filter<string>,
         filterFields: string[],
-    ): Promise<Stat[]> {
+    ): Stat[] {
         const filtersSet = this.createFiltersSet(filters, filterFields);
         const hasAllFilters = this.checkAllFilters(filtersSet);
 

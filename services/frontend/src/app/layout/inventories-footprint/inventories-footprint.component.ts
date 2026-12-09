@@ -291,14 +291,13 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 this.cloudStats.set(res);
             })();
 
-            void (async () => {
-                const res = await this.inventoryUtilService.computeAiStats(
+            this.aiStats.set(
+                this.inventoryUtilService.computeAiStats(
                     this.transformedInAiServices(),
                     this.footprintStore.filters(),
                     this.filterFields,
-                );
-                this.aiStats.set(res);
-            })();
+                ),
+            );
 
             void (async () => {
                 const res = await this.inventoryUtilService.computeDataCenterStats(
@@ -552,7 +551,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         );
         this.cloudStats.set(clStats);
 
-        const aiStats = await this.inventoryUtilService.computeAiStats(
+        const aiStats = this.inventoryUtilService.computeAiStats(
             this.transformedInAiServices(),
             this.footprintStore.filters(),
             this.filterFields,

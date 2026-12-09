@@ -30,8 +30,8 @@ describe("IndicatorSectionComponent", () => {
         fixture.detectChanges();
 
         const element: HTMLElement = fixture.nativeElement;
-        expect(element.querySelectorAll(".stat-card").length).toBe(2);
-        expect(element.querySelectorAll("h4.subtitle").length).toBe(0);
+        expect(element.querySelectorAll(".stat-card").length).toHaveSize(2);
+        expect(element.querySelectorAll("h4.subtitle").length).toHaveSize(0);
         expect(element.querySelector(".info-text")?.textContent).toContain(
             "Default indicators info",
         );
