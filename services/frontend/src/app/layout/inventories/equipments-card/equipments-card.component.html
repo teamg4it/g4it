@@ -1,6 +1,5 @@
-<div
+<fieldset
     class="equipment-card"
-    role="group"
     [attr.aria-label]="
         category + ' — ' + (translateText | translate) + ': ' + (count | decimals)
     "
@@ -8,4 +7,4 @@
     <ng-icon [name]="icon" size="24px" aria-hidden="true" />
     <span class="count">{{ count | decimals }}</span>
     <span>{{ translateText | translate }}</span>
-</div>
+</fieldset>
