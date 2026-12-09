@@ -111,6 +111,7 @@ class EvaluatingServiceTest {
         when(inventory.getVirtualEquipmentCount()).thenReturn(0L);
         when(inventory.getCloudServiceCount()).thenReturn(1L);
         when(inventory.getApplicationCount()).thenReturn(0L);
+        when(inventory.hasVirtualEquipmentData()).thenReturn(true);
         when(inventory.getCriteria()).thenReturn(null);
 
         when(criteriaService.getSelectedCriteriaForInventory(any(), any(), any()))
@@ -461,6 +462,7 @@ class EvaluatingServiceTest {
         when(inventory.getVirtualEquipmentCount()).thenReturn(0L);
         when(inventory.getCloudServiceCount()).thenReturn(1L);
         when(inventory.getApplicationCount()).thenReturn(0L);
+        when(inventory.hasVirtualEquipmentData()).thenReturn(true);
 
         when(taskRepository.findByInventoryAndStatusAndType(
                 inventory,
