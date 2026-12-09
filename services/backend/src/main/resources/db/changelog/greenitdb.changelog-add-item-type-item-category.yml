@@ -203,7 +203,8 @@ databaseChangeLog:
                       'Datacenter',
                       'MAIN_Accessory et consumable',
                       'Paper',
-                      'Technical room'
+                      'Technical room',
+                      'NA',
                   ]) THEN 'Non_IT'
 
                   WHEN type = 'Arcelor Microsoft Cloud'
