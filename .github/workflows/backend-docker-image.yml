@@ -12,26 +12,70 @@ on:
     types: [ opened, synchronize, reopened ]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  build-artifact:
+    runs-on: [self-hosted, french-egress]
     continue-on-error: true
-
+    outputs:
+      ref_name: ${{ steps.extract_ref.outputs.REF_NAME }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: "3.9.9"
+
       - name: Extract branch or tag name
         id: extract_ref
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            REF_NAME=${GITHUB_REF#refs/tags/}
-          elif [[ "${GITHUB_REF}" == refs/heads/main ]]; then
-            REF_NAME=${GITHUB_REF#refs/heads/}
-          else
-            REF_NAME=${GITHUB_HEAD_REF#refs/heads/}
-          fi
-          REF_NAME=$(echo "${REF_NAME}" | tr '/' '_')
-          echo "REF_NAME=${REF_NAME}" >> $GITHUB_ENV
-          sed -i "s|^version: .*|version: \"${REF_NAME}\"|" services/backend/src/main/resources/application.yml
-          cat services/backend/src/main/resources/application.yml
+          $ref = $env:GITHUB_REF
+          if ($ref.StartsWith("refs/tags/")) {
+            $refName = $ref.Substring("refs/tags/".Length)
+          } elseif ($ref -eq "refs/heads/main") {
+            $refName = $ref.Substring("refs/heads/".Length)
+          } else {
+            $refName = $env:GITHUB_HEAD_REF -replace '^refs/heads/', ''
+          }
+          $refName = $refName -replace '/', '_'
+          "REF_NAME=$refName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          $ymlPath = "services/backend/src/main/resources/application.yml"
+          (Get-Content $ymlPath) -replace '^version: .*', "version: `"$refName`"" | Set-Content $ymlPath
+          Get-Content $ymlPath
+
+      - name: Build Backend JAR
+        run: |
+          cd services/backend
+          mvn --no-transfer-progress clean package -DskipTests
+
+      - name: Upload built artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-build-output
+          path: |
+            services/backend/target/*.jar
+            services/backend/src/main/resources/application.yml
+          retention-days: 1
+
+  publish-image:
+    needs: build-artifact
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-build-output
+          path: services/backend
+
       - name: Publish to Registry
         uses: elgohr/Publish-Docker-Github-Action@v5
         with:
@@ -39,4 +83,4 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
           workdir: services/backend
-          tags: ${{ env.REF_NAME }}
+          tags: ${{ needs.build-artifact.outputs.ref_name }}
