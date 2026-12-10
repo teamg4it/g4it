@@ -130,7 +130,7 @@ class AdministratorWorkspaceServiceTest {
 
         long userId = 1L;
 
-        UserRoleRest userRoleRest = TestUtils.createUserRoleRest(userId, List.of(Constants.ROLE_INVENTORY_READ));
+        UserRoleRest userRoleRest = TestUtils.createUserRoleRest(userId, Constants.WORKSPACE_ROLES);
         LinkUserRoleRest linkUserRoleRest = TestUtils.createLinkUserRoleRest(workspaceId,
                 Collections.singletonList(userRoleRest));
         UserWorkspace userWorkspace = TestUtils.createUserWorkspace(workspaceId, userId);
@@ -138,11 +138,11 @@ class AdministratorWorkspaceServiceTest {
         when(userWorkspaceRepository.findByWorkspaceIdAndUserId(workspaceId, userRoleRest.getUserId())).thenReturn(Optional.ofNullable(userWorkspace));
         when(workspaceRepository.findById(workspaceId)).thenReturn(Optional.of(TestUtils.createWorkspace()));
         when(userRepository.findById(userId)).thenReturn(Optional.of(User.builder().id(userId).build()));
-        when(roleService.getAllRoles()).thenReturn(List.of(Role.builder().name(Constants.ROLE_INVENTORY_READ).build()));
+        when(roleService.getAllRoles()).thenReturn(List.of(Role.builder().name(Constants.ROLE_WORKSPACE_ADMINISTRATOR).build()));
 
         List<UserInfoBO> users = administratorWorkspaceService.linkUserToWorkspace(linkUserRoleRest, TestUtils.createUserBOAdminOrg(), true);
         assertEquals(1, users.size());
-        assertEquals(Constants.ROLE_INVENTORY_READ, users.getFirst().getRoles().getFirst());
+        assertEquals(Constants.ROLE_WORKSPACE_ADMINISTRATOR, users.getFirst().getRoles().getFirst());
         verify(userRoleWorkspaceRepository, times(1)).saveAll(anyList());
     }
 

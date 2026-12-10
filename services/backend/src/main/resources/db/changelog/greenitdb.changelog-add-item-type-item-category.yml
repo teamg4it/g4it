@@ -203,13 +203,14 @@ databaseChangeLog:
                       'Datacenter',
                       'MAIN_Accessory et consumable',
                       'Paper',
-                      'Technical room'
+                      'Technical room',
+                      'NA'
                   ]) THEN 'Non_IT'
 
                   WHEN type = 'Arcelor Microsoft Cloud'
                       THEN 'External Services'
 
-                  ELSE item_category
+                  ELSE 'Infrastructure'
               END
               WHERE item_category IS NULL 
 
