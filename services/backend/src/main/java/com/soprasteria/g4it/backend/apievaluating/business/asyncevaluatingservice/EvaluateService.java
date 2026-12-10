@@ -662,7 +662,8 @@ public class EvaluateService {
                     (long) state.outPhysicalEquipmentSize,
                     (long) state.outVirtualEquipmentSize,
                     (long) state.outApplicationSize,
-                    (long) state.outAiServiceSize
+                    (long) state.outAiServiceSize,
+                    (long) state.outNonItActivitySize
             );
             log.info("Saved output counts to inventory: physical={}, virtual={}, application={}, aiService={}",
                     state.outPhysicalEquipmentSize, state.outVirtualEquipmentSize,
@@ -671,17 +672,6 @@ public class EvaluateService {
             long executionTimeMs = (System.nanoTime() - startTime) / 1_000_000;
             log.info("Execution time for saveOutputCounts: {} ms", executionTimeMs);
         }
-        inventoryRepository.updateOutputCounts(
-                inventory.getId(),
-                (long) state.outPhysicalEquipmentSize,
-                (long) state.outVirtualEquipmentSize,
-                (long) state.outApplicationSize,
-                (long) state.outAiServiceSize,
-                (long) state.outNonItActivitySize
-        );
-        log.info("Saved output counts to inventory: physical={}, virtual={}, application={}, aiService={}, nonItActivity={}",
-                state.outPhysicalEquipmentSize, state.outVirtualEquipmentSize, state.outApplicationSize, state.outAiServiceSize,
-                state.outNonItActivitySize);
     }
 
     // clean files if empty
