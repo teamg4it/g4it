@@ -288,6 +288,28 @@ public class ReferentialGetService {
         return itemImpactRepository.countByWorkspaceId(workspaceId);
     }
 
+    /**
+     * Get the referential item impacts for a Non-IT activity reference and criterion, summed across
+     * all lifecycle steps (e.g. TRANSPORTATION, MANUFACTURING, END_OF_LIFE) found in ref_item_impact.
+     * Tries the workspace-specific entries first, then falls back to the global (non workspace-specific) entries.
+     *
+     * @param reference   the activity reference code (matched against ItemImpact.name)
+     * @param criterion   the criterion code
+     * @param workspaceId the workspace id, may be null
+     * @return the matching item impact rows, if any
+     */
+    public List<ItemImpact> getNonItActivityItemImpacts(final String reference, final String criterion, final Long workspaceId) {
+        final String criterionCode = StringUtils.kebabToSnakeCase(criterion);
+        if (workspaceId != null) {
+            List<ItemImpact> workspaceImpacts = itemImpactRepository
+                    .findByCriterionAndNameAndWorkspaceId(criterionCode, reference, workspaceId);
+            if (!workspaceImpacts.isEmpty()) {
+                return workspaceImpacts;
+            }
+        }
+        return itemImpactRepository.findByCriterionAndNameAndWorkspaceIdIsNull(criterionCode, reference);
+    }
+
 
 
     private String buildModelKey(String model, Long workspaceId) {

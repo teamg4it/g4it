@@ -179,6 +179,7 @@
         "actions": "Actions",
         "nav-panel": "Ouvrir le menu de navigation",
         "key-indicator": "Indicateurs clés",
+        "key-indicators-configure-text": "Les indicateurs affichés par défaut ont été sélectionnés en fonction des résultats de votre évaluation et des principaux facteurs contribuant à l'impact (sur le critère 'Changement climatique') de votre système d'information. Choisissez les indicateurs les plus pertinents pour votre analyse.",
         "infrastructure": "Infrastructure",
         "energy": "Énergie",
         "expand-impact": "Cliquez ici pour développer la section sur l'impact",
@@ -645,7 +646,8 @@
         "physical-equipment": "Équipement physique",
         "virtual-equipment": "Équipement virtuel",
         "application": "Application",
-        "ai-services": "Services IA"
+        "ai-services": "Services IA",
+        "non-it-activities": "Activités non informatiques"
     },
     "welcome-page": {
         "title": "Page de bienvenue",
@@ -721,6 +723,10 @@
                 "title": "Services Externes",
                 "description": "Cette catégorie englobe les services fournis par des prestataires externes, tels que le cloud computing, et les fournisseurs de services d'IA. Ces services sont managés en dehors de l'organisation mais sont nécessaires pour que l'organisation délivre sa valeur. Ils doivent donc être comptabilisés."
             },
+            "non-it-activities": {
+                "title": "Activités non informatiques",
+                "description": "Cette section vous permet d'inclure des éléments non informatiques soutenant le système d'information, notamment les installations informatiques, les activités des fournisseurs de services informatiques (journées-personnes) et les voyages d'affaires liés aux employés du département informatique."
+            },
             "create-inventory": "Créer un inventaire",
             "update-inventory": "Mettre à jour l'inventaire"
         },
@@ -749,8 +755,10 @@
         "no-results": "Resultats indisponibles",
         "dc": "Centres de données",
         "eq-phys": "Équipements",
-        "eq-virt": "Éqts. Virtuels",
+        "eq-virt": "Équipements Virtuels",
         "app": "Applications",
+        "cloud": "Services cloud",
+        "ai": "Services IA",
         "date": "La date au format MM/AAAA",
         "type": {
             "is-version": "Version du SI",
@@ -783,6 +791,7 @@
             "virtual-template-file": "Fichier de modèle d'équipement virtuel",
             "application-template-file": "Fichier de modèle d'application",
             "AIservices-template-file": "Fichier de modèle de services IA",
+            "nonitactivities-template-file": "Modèle Activités non informatiques",
             "all-template-files": "Tous les fichiers modèles",
             "data-model": "Modèle de données de la plateforme",
             "starter-pack": "Kit de départ",
@@ -876,15 +885,18 @@
             "qty-virtual-equipment": "Quantité d'équipements virtuels",
             "cloud-services": "Clouds Publics - IaaS",
             "cloud-instances": "Instances cloud",
+            "ai-usage": "Usage IA ext. (tokens de sortie)",
+            "key-indicators-info": "Les indicateurs affichés par défaut ont été sélectionnés en fonction des résultats de votre évaluation et des principaux facteurs contribuant à l'impact (sur le critère 'Changement climatique') de votre système d'information. Vous pouvez les modifier via 'Configurer la vue'.",
             "multi-criteria-view": "Vue multicritères",
             "tooltip": {
                 "nb-cloud": "Nombre d'instances Cloud",
+                "ai-usage": "Nombre total de tokens de sortie consommés par les services d'IA externes de l'inventaire",
                 "nb-dc": "Nombre de centre de données",
-                "ave-pue": "PUE moyen pondéré par le nombre d'équipements physiques hébergés dans les centres de données (hors Cloud)",
-                "nb-eq": "Nombre d'équipements physiques (hors instances Cloud)",
-                "low-impact": "% d'équipements utilisés dans un pays à faible impact multicritère sur le mix électrique (1er quartile, hors Cloud)",
-                "ave-age": "Durée de vie moyenne des équipements (hors instances Cloud)",
-                "elec-consumption": "Consommation électrique totale de mes équipements sur une année (hors Cloud)",
+                "ave-pue": "PUE moyen pondéré par le nombre d'équipements physiques hébergés dans les centres de données (hors services externes)",
+                "nb-eq": "Nombre d'équipements physiques (hors services externes)",
+                "low-impact": "% d'équipements utilisés dans un pays à faible impact multicritère sur le mix électrique (1er quartile, hors Services externes)",
+                "ave-age": "Durée de vie moyenne des équipements (hors services externes)",
+                "elec-consumption": "Consommation électrique totale de mes équipements sur une année (hors services externes)",
                 "qty-vEq": "Somme les quantités d'équipements virtuels et d'instances Cloud de l'inventaire",
                 "vEq-elec-consumption": "Consommation électrique totale des équipements virtuels de l'inventaire (estimée pour les services cloud)"
             }

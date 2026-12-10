@@ -121,6 +121,25 @@ describe("TemplateFileService", () => {
         });
     });
 
+    it("should map file names to the matching csv type regardless of case", () => {
+        translateSpy.instant.and.callFake((key: string) => key);
+
+        const files: FileDescription[] = [
+            { name: "NonItActivities.csv", type: "csv", metadata: { size: "1" } },
+            { name: "AIservices.csv", type: "csv", metadata: { size: "1" } },
+        ];
+
+        const result = service.transformTemplateFiles(files, false);
+
+        expect(result.map((f) => f.csvFileType).sort()).toEqual([
+            "AIservices",
+            "nonitactivities",
+        ]);
+        expect(result.map((f) => f.displayFileName)).toContain(
+            "inventories.templates.nonitactivities-template-file",
+        );
+    });
+
     it("should transform template files correctly", () => {
         translateSpy.instant.and.returnValue("translated-label");
 

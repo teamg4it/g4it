@@ -5,7 +5,7 @@
  * This product includes software developed by
  * French Ecological Ministery (https://gitlab-forge.din.developpement-durable.gouv.fr/pub/numeco/m4g/numecoeval)
  */
-import { AsyncPipe } from "@angular/common";
+import { AsyncPipe, UpperCasePipe } from "@angular/common";
 import { Component, Input, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { Router } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
@@ -38,6 +38,7 @@ import { CommonEditorComponent } from "../../common/common-editor/common-editor.
         CommonEditorComponent,
         ConfirmPopupModule,
         AsyncPipe,
+        UpperCasePipe,
         TranslatePipe,
         MonthYearPipe,
     ],

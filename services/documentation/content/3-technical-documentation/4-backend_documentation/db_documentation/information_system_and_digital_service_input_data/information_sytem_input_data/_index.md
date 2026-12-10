@@ -128,6 +128,18 @@ erDiagram
       _varchar common_filters
       varchar source
   }
+
+  in_nonitactivities {
+      int8 id PK
+      varchar activity_name
+      int8 inventory_id FK
+      int8 quantity
+      varchar reference
+      varchar entity
+      varchar source
+      timestamp creation_date
+      timestamp last_update_date
+  }
   
   note ||--o{ inventory : "foreign key"
   inventory ||--o{ in_application : "foreign key"
@@ -135,6 +147,7 @@ erDiagram
   inventory ||--o{ in_physical_equipment : "foreign key"
   inventory ||--o{ in_virtual_equipment : "foreign key"
   inventory ||--o{ in_aiservices : "foreign key"
+  inventory ||--o{ in_nonitactivities : "foreign key"
 ``` 
 
 ## Tables 
@@ -396,6 +409,40 @@ erDiagram
 |last_update_date|timestamp|<ul><li>AI Service last update date</li></ul>|
 |common_filters|_varchar|<ul><li>Common filters associated with the AI Service</li></ul>|
 |source|varchar(255)|<ul><li>Source of the AI Service data</li></ul>|
+
+#### Primary Key
+
+- id
+
+#### Foreign keys
+
+|Column name|Referenced table|Referenced primary key|
+|---|---|---|
+|inventory_id|inventory|id|
+
+{{% /expand %}}
+
+### in_nonitactivities
+
+{{% expand title="Show details" expanded="false" center="true"%}}
+
+#### Comments
+
+- This table presents the Non-IT activities data provided by a user for each Information System, such as IT facilities, IT service provider activities (person-days) and business travel related to IT department employees, in order to evaluate its environmental footprint according to the RCP SI scope.
+
+#### Columns
+
+| Name             |Data type|Comments|
+|------------------|---|---|
+| **id**           |int8|<ul><li>Auto incremented unique Non-IT activity identifier</li></ul>|
+| *activity_name*  |varchar(255)|<ul><li>Name of the Non-IT activity</li></ul>|
+| *inventory_id*   |int8|<ul><li>Foreign key to the inventory</li></ul>|
+| *quantity*       |int8|<ul><li>Quantity associated with the Non-IT activity</li></ul>|
+| *reference*      |varchar(255)|<ul><li>Reference of the Non-IT activity, used to retrieve the associated impact factors</li></ul>|
+| entity           |varchar(255)|<ul><li>Entity related to the Non-IT activity</li></ul>|
+| source           |varchar(255)|<ul><li>Source of the Non-IT activity data</li></ul>|
+| creation_date    |timestamp|<ul><li>Non-IT activity creation date</li></ul>|
+| last_update_date |timestamp|<ul><li>Non-IT activity last update date</li></ul>|
 
 #### Primary Key
 

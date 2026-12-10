@@ -195,6 +195,11 @@ front ->> back: GET /api/organizations/{organization}/workspaces/{workspace}/inv
 Database--> back: Get indicators from out_ai_service table
 front ->> back: GET /api/referential/boaviztapi/countries
 Database --> back : Get referential countries from boaviztapi
+front ->> back: GET /organizations/{organization}/workspaces/{workspace}/inventories/{inventory_id}/outputs/non-it-activities
+Database--> back: Get the Non-IT Activities impacts from in_nonitactivities table
+Database--> back: Return the Non-IT Activities impacts
+back ->> front: Return the Non-IT Activities impacts
+
 front --> RND: Display the list of filters related to my view
 front ->> RND: Display filtered graphs and key indicators related to the view
 
