@@ -32,7 +32,8 @@ describe("MatomoScriptService", () => {
         expect(renderer.createElement).toHaveBeenCalledWith("script");
         expect(scriptElement.type).toBe("text/javascript");
         expect(scriptElement.async).toBeTrue();
-        expect(scriptElement.text).toContain(matomoTagManagerUrl);
+        expect(scriptElement.src).toBe(matomoTagManagerUrl);
+        expect(scriptElement.text).toBe("");
         expect(renderer.appendChild).toHaveBeenCalledWith(document.head, scriptElement);
     });
 });

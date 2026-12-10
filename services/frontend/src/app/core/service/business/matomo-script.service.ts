@@ -19,23 +19,18 @@ export class MatomoScriptService {
     }
 
     appendScriptToHead(matomoTagManagerUrl: string): void {
-        const scriptContent = `
-            var _mtm = (window._mtm = window._mtm || []);
-            _mtm.push({ "mtm.startTime": new Date().getTime(), event: "mtm.Start" });
-            (function () {
-                var d = document,
-                    g = d.createElement("script"),
-                    s = d.getElementsByTagName("script")[0];
-                g.async = true;
-                g.src =
-                    "${matomoTagManagerUrl}";
-                s.parentNode.insertBefore(g, s);
-            })();
-        `;
+        // No inline script: keeps the CSP free of 'unsafe-inline' in script-src
+        const w = globalThis as any;
+        w._mtm = w._mtm || [];
+        w._mtm.push({
+            "mtm.startTime": Date.now(),
+            event: "mtm.Start",
+        });
+
         const script = this.renderer.createElement("script");
         script.type = "text/javascript";
-        script.text = scriptContent;
         script.async = true;
+        script.src = matomoTagManagerUrl;
         this.renderer.appendChild(document.head, script); // Appends to <head> of index.html
     }
 
