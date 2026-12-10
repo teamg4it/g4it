@@ -13,7 +13,7 @@ describe("createSunburstChartConfig", () => {
         expect(chart.series[0]).toEqual(
             jasmine.objectContaining({
                 type: "sunburst",
-                radius: ["10%", "85%"],
+                radius: ["10%", "80%"],
                 label: { minAngle: 5 },
                 itemStyle: { borderRadius: "5" },
             }),
