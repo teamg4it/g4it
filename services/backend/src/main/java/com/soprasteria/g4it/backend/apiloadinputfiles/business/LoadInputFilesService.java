@@ -90,6 +90,7 @@ public class LoadInputFilesService {
      * @param virtualEquipments  the virtual equipment files
      * @param applications       the application files
      * @param aiServices         the AI service files
+     * @param nonItActivities    the non-IT activity files
      * @return the Task created
      */
     public Task loadFiles(final String organization,
@@ -99,7 +100,8 @@ public class LoadInputFilesService {
                           final List<MultipartFile> physicalEquipments,
                           final List<MultipartFile> virtualEquipments,
                           final List<MultipartFile> applications,
-                          final List<MultipartFile> aiServices) {
+                          final List<MultipartFile> aiServices,
+                          final List<MultipartFile> nonItActivities) {
 
         final Map<FileType, List<MultipartFile>> allFiles =
                 new EnumMap<>(FileType.class);
@@ -130,6 +132,10 @@ public class LoadInputFilesService {
             allFiles.put(FileType.AI_SERVICE, aiServices);
         }
 
+        if (nonItActivities != null) {
+            allFiles.put(FileType.NON_IT_ACTIVITIES, nonItActivities);
+        }
+
 
         if (allFiles.isEmpty()) return new Task();
 
@@ -146,7 +152,7 @@ public class LoadInputFilesService {
                 .workspaceName(workspaceService.getWorkspaceById(workspaceId).getName())
                 .inventoryId(inventoryId)
                 .datetime(LocalDateTime.now(clock))
-                .hasVirtualEquipments(inventory.getVirtualEquipmentCount() > 0)
+                .hasVirtualEquipments(inventory.hasVirtualEquipmentData())
                 .hasApplications(inventory.getApplicationCount() > 0)
                 .build();
 
@@ -307,7 +313,7 @@ public class LoadInputFilesService {
                                 .inventoryId(task.getInventory().getId())
                                 .locale(Locale.getDefault())
                                 .datetime(now)
-                                .hasVirtualEquipments(inventory.getVirtualEquipmentCount() > 0)
+                                .hasVirtualEquipments(inventory.hasVirtualEquipmentData())
                                 .hasApplications(inventory.getApplicationCount() > 0)
                                 .build();
                     } else {
@@ -444,7 +450,8 @@ public class LoadInputFilesService {
                             FileType.EQUIPEMENT_PHYSIQUE,
                             FileType.EQUIPEMENT_VIRTUEL,
                             FileType.APPLICATION,
-                            FileType.AI_SERVICE)
+                            FileType.AI_SERVICE,
+                            FileType.NON_IT_ACTIVITIES)
                     .map(fileType -> {
                         List<StoredFile> files = storedFiles.get(fileType);
                         List<String> typeFileNames = newFilenames(files, fileType);

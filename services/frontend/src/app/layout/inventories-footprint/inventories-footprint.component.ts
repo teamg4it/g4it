@@ -58,6 +58,7 @@ import {
 } from "src/app/core/interfaces/inventory.interfaces";
 import {
     OutAiServiceRest,
+    OutNonItActivityRest,
     OutVirtualEquipmentRest,
 } from "src/app/core/interfaces/output.interface";
 import { Organization, Workspace } from "src/app/core/interfaces/user.interfaces";
@@ -72,6 +73,7 @@ import { FootprintDataService } from "src/app/core/service/data/footprint-data.s
 import { InAiServicesService } from "src/app/core/service/data/in-out/in-ai-services.service";
 import { InVirtualEquipmentsService } from "src/app/core/service/data/in-out/in-virtual-equipments.service";
 import { OutAiServicesService } from "src/app/core/service/data/in-out/out-ai-services.service";
+import { OutNonItActivitiesService } from "src/app/core/service/data/in-out/out-non-it-activities.service";
 import { OutVirtualEquipmentsService } from "src/app/core/service/data/in-out/out-virtual-equipments.service";
 import { transformCriterion } from "src/app/core/service/mapper/array";
 import { resetColorMap } from "src/app/core/service/mapper/graphs-mapper";
@@ -127,6 +129,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     private readonly globalStore = inject(GlobalStoreService);
     private readonly outVirtualEquipmentService = inject(OutVirtualEquipmentsService);
     private readonly outAiServiceService = inject(OutAiServicesService);
+    private readonly outNonItActivitiesService = inject(OutNonItActivitiesService);
     private readonly inVirtualEquipmentsService = inject(InVirtualEquipmentsService);
     private readonly inAiServicesService = inject(InAiServicesService);
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
@@ -434,6 +437,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
             this.outAiServiceService.getByInventory(this.inventoryId),
             this.inVirtualEquipmentsService.getByInventory(this.inventoryId),
             this.inAiServicesService.getByInventory(this.inventoryId),
+            this.outNonItActivitiesService.getByInventory(this.inventoryId),
         ]).subscribe((results) => {
             const [
                 footprint,
@@ -443,6 +447,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 outAiServices,
                 inVirtualEquipments,
                 inAiServices,
+                outNonItActivities,
             ] = results;
 
             this.transformedInAiServices.set(this.transformInAiServices(inAiServices));
@@ -451,6 +456,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 inVirtualEquipments,
                 outVirtualEquipments,
                 outAiServices,
+                outNonItActivities,
             );
 
             this.initializeCriteriaMenu(footprint, criteria!);
@@ -474,6 +480,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         inVirtualEquipments: InVirtualEquipmentRest[],
         outVirtualEquipments: OutVirtualEquipmentRest[],
         outAiServices: OutAiServiceRest[],
+        outNonItActivities: OutNonItActivityRest[],
     ) {
         this.transformedInVirtualEquipments.set(
             this.transformInVirtualEquipment(inVirtualEquipments),
@@ -481,11 +488,14 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         const transformedOutVirtualEquipments =
             this.transformOutVirtualEquipment(outVirtualEquipments);
         const transformedOutAiServices = this.transformOutAiServices(outAiServices);
+        const transformedOutNonItActivities =
+            this.transformOutNonItActivities(outNonItActivities);
         this.tranformAcvStepFootprint(footprint);
 
         for (const equipment of [
             ...transformedOutVirtualEquipments,
             ...transformedOutAiServices,
+            ...transformedOutNonItActivities,
         ]) {
             const matchedFootprint = footprint[equipment.criteria];
 
@@ -658,6 +668,36 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                     ),
                     // The output tokens are carried by the quantity field
                     quantity: item.outputTokens ?? 0,
+                }) as Impact,
+        );
+    }
+
+    // Non-IT activities have no lifecycle step/location (impacts are summed across all
+    // lifecycle steps backend-side), so acvStep/country are left empty. itemCategory is
+    // resolved backend-side from the item_type reference (e.g. "Non_IT")
+    // to bucket them in the sunburst chart; the impact "category" column is a descriptive
+    // label (e.g. "Architecture") and must not be used for that. The second sunburst ring
+    // shows the activity "reference", so it is used as itemType.
+    transformOutNonItActivities(outNonItActivities: OutNonItActivityRest[]): Impact[] {
+        return outNonItActivities.map(
+            (item) =>
+                ({
+                    criteria: transformCriterion(item.criterion),
+                    acvStep: "",
+                    country: "",
+                    entity: item.commonFilters?.[0] ?? null,
+                    equipment: item.name,
+                    itemType: item.reference,
+                    itemCategory: item.itemCategory ?? "",
+                    status: this.translate.instant(
+                        "inventories-footprint.not-specified-status",
+                    ),
+                    impact: item.unitImpact,
+                    sip: item.peopleEqImpact,
+                    statusIndicator: item.statusIndicator,
+                    countValue: item.quantity,
+                    quantity: item.quantity,
+                    unit: item.unit,
                 }) as Impact,
         );
     }

@@ -104,4 +104,8 @@ public interface ItemImpactRepository extends JpaRepository<ItemImpact, Long> {
                                                                                                  final String category,
                                                                                                  final String location,
                                                                                                  final String organization, final Long workspaceId);
+
+    List<ItemImpact> findByCriterionAndNameAndWorkspaceId(final String criterion, final String name, final Long workspaceId);
+
+    List<ItemImpact> findByCriterionAndNameAndWorkspaceIdIsNull(final String criterion, final String name);
 }
