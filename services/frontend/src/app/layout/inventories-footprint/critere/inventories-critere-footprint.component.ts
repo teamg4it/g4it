@@ -47,6 +47,7 @@ import { FootprintService } from "src/app/core/service/business/footprint.servic
 import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { createSunburstChartConfig } from "src/app/core/service/mapper/sunburst-chart.mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
+import { ITEM_CATEGORY_KEYS, getItemCategoryKey } from "src/app/core/utils/item-category";
 import { getLifeCycleList, getLifeCycleMap } from "src/app/core/utils/lifecycle";
 import { Constants } from "src/constants";
 import { StackBarChartComponent } from "../../common/stack-bar-chart/stack-bar-chart.component";
@@ -71,19 +72,6 @@ const propagateSunburstErrors = (node: SunburstNode): boolean => {
     }
     return !!node.hasError;
 };
-
-// Item categories come from the reference data ("Devices", "External Services", "Non_IT"...)
-// or from the backend fallback ("INFRASTRUCTURE"), so they are matched ignoring case and separators.
-const SUNBURST_CATEGORY_BY_NORMALIZED_NAME: Record<string, string> = {
-    devices: "devices",
-    infrastructure: "infrastructure",
-    externalservices: "externalServices",
-    nonit: "nonIT",
-};
-const SUNBURST_CATEGORY_KEYS = [
-    ...new Set(Object.values(SUNBURST_CATEGORY_BY_NORMALIZED_NAME)),
-    "unclassified",
-];
 
 @Component({
     selector: "app-inventories-critere-footprint",
@@ -281,7 +269,7 @@ export class InventoriesCritereFootprintComponent
 
                 return {
                     // Use the translated label if the category is known, otherwise use the raw category name
-                    name: SUNBURST_CATEGORY_KEYS.includes(category)
+                    name: ITEM_CATEGORY_KEYS.includes(category)
                         ? this.translate.instant(
                               `inventories-footprint.sunburst-category.${category}`,
                           )
@@ -569,20 +557,9 @@ export class InventoriesCritereFootprintComponent
         `;
     }
 
-    /**
-     * Key of the first sunburst ring for an impact. Cloud and AI services always
-     * belong to external services; known categories are normalized to a translation key,
-     * unknown custom categories keep their raw name.
-     */
+    /** Key of the first sunburst ring for an impact. */
     getSunburstCategoryKey(impact: Impact): string {
-        if (impact.sunburstServiceType) return "externalServices";
-        const raw = impact.itemCategory?.trim();
-        if (!raw) return "unclassified";
-        return (
-            SUNBURST_CATEGORY_BY_NORMALIZED_NAME[
-                raw.toLowerCase().replaceAll(/[^a-z]/g, "")
-            ] ?? raw
-        );
+        return getItemCategoryKey(impact);
     }
 
     /**

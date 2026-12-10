@@ -20,9 +20,15 @@ import {
     Stat,
 } from "../../interfaces/footprint.interface";
 import { InVirtualEquipmentRest } from "../../interfaces/input.interface";
+import {
+    DEFAULT_KEY_INDICATORS_BY_CATEGORY,
+    FALLBACK_KEY_INDICATORS,
+    KeyIndicatorId,
+} from "../../interfaces/indicator.interface";
 import { InventoryFilterSet } from "../../interfaces/inventory.interfaces";
 import { DecimalsPipe } from "../../pipes/decimal.pipe";
 import { IntegerPipe } from "../../pipes/integer.pipe";
+import { getItemCategoryKey } from "../../utils/item-category";
 import { transformEquipmentType } from "../mapper/array";
 
 @Injectable({
@@ -194,6 +200,73 @@ export class InventoryUtilService {
     private checkAllFilters(filtersSet: InventoryFilterSet): boolean {
         return Object.keys(filtersSet).every((item) =>
             filtersSet[item].has(Constants.ALL),
+        );
+    }
+
+    computeAiStats(
+        inAiServices: Impact[],
+        filters: Filter<string>,
+        filterFields: string[],
+    ): Stat[] {
+        const filtersSet = this.createFiltersSet(filters, filterFields);
+        const hasAllFilters = this.checkAllFilters(filtersSet);
+
+        // The output tokens of an AI service are carried by the quantity field
+        const totalTokens = inAiServices
+            .filter((item) => hasAllFilters || this.isItemPresent(item, filtersSet))
+            .reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+
+        return this.getAiStats(totalTokens);
+    }
+
+    getAiStats(outputTokens: number = Number.NaN) {
+        return [
+            {
+                label: `${this.integerPipe.transform(outputTokens)}`,
+                value: Number.isNaN(Number(outputTokens)) ? undefined : outputTokens,
+                description: this.translate.instant(
+                    "inventories-footprint.global.tooltip.ai-usage",
+                ),
+                title: this.translate.instant("inventories-footprint.global.ai-usage"),
+                lang: "en",
+            },
+        ];
+    }
+
+    /**
+     * Item category (devices, infrastructure, externalServices...) contributing
+     * the most to the climate change impact of the inventory.
+     */
+    getDominantItemCategory(footprint: Criterias): string | undefined {
+        const impacts =
+            footprint[Constants.CLIMATE_CHANGE_CRITERIA]?.impacts ??
+            Object.values(footprint)[0]?.impacts ??
+            [];
+
+        const impactByCategory = new Map<string, number>();
+        for (const impact of impacts) {
+            const category = getItemCategoryKey(impact);
+            impactByCategory.set(
+                category,
+                (impactByCategory.get(category) ?? 0) + (impact.impact ?? 0),
+            );
+        }
+
+        let dominantCategory: string | undefined;
+        let maxImpact = Number.NEGATIVE_INFINITY;
+        for (const [category, value] of impactByCategory) {
+            if (value > maxImpact) {
+                maxImpact = value;
+                dominantCategory = category;
+            }
+        }
+        return dominantCategory;
+    }
+
+    getDefaultKeyIndicators(footprint: Criterias): KeyIndicatorId[] {
+        const category = this.getDominantItemCategory(footprint);
+        return (
+            DEFAULT_KEY_INDICATORS_BY_CATEGORY[category ?? ""] ?? FALLBACK_KEY_INDICATORS
         );
     }
 

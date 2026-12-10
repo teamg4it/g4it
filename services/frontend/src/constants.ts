@@ -204,6 +204,7 @@ export abstract class Constants {
     static readonly EMPTY = "!Empty"; // ! character is used for sorting Empty on top
 
     static readonly MUTLI_CRITERIA = "multi-criteria";
+    static readonly CLIMATE_CHANGE_CRITERIA = "climate-change";
 
     static readonly CLOUD_SERVICES = "Cloud Services";
 

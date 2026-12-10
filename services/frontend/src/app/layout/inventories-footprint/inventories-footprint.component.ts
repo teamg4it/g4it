@@ -43,8 +43,15 @@ import {
     PhysicalEquipmentsElecConsumption,
     Stat,
 } from "src/app/core/interfaces/footprint.interface";
-import { StatGroup } from "src/app/core/interfaces/indicator.interface";
-import { InVirtualEquipmentRest } from "src/app/core/interfaces/input.interface";
+import {
+    KEY_INDICATOR_IDS,
+    KeyIndicatorId,
+    KeyIndicatorOption,
+} from "src/app/core/interfaces/indicator.interface";
+import {
+    InAiServiceViewRest,
+    InVirtualEquipmentRest,
+} from "src/app/core/interfaces/input.interface";
 import {
     Inventory,
     InventoryCriteriaRest,
@@ -63,6 +70,7 @@ import { InventoryService } from "src/app/core/service/business/inventory.servic
 import { UserService } from "src/app/core/service/business/user.service";
 import { EvaluationDataService } from "src/app/core/service/data/evaluation-data.service";
 import { FootprintDataService } from "src/app/core/service/data/footprint-data.service";
+import { InAiServicesService } from "src/app/core/service/data/in-out/in-ai-services.service";
 import { InVirtualEquipmentsService } from "src/app/core/service/data/in-out/in-virtual-equipments.service";
 import { OutAiServicesService } from "src/app/core/service/data/in-out/out-ai-services.service";
 import { OutNonItActivitiesService } from "src/app/core/service/data/in-out/out-non-it-activities.service";
@@ -74,7 +82,10 @@ import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import * as LifeCycleUtils from "src/app/core/utils/lifecycle";
 import { Constants } from "src/constants";
-import { ConfigureViewFiltersComponent } from "../common/configure-view-filters/configure-view-filters.component";
+import {
+    ConfigureViewFiltersComponent,
+    ConfigureViewFiltersResult,
+} from "../common/configure-view-filters/configure-view-filters.component";
 import { CriteriaPopupComponent } from "../common/criteria-popup/criteria-popup.component";
 import { ImpactSidebarComponent } from "../common/impact-sidebar/impact-sidebar.component";
 import { IndicatorSectionComponent } from "../common/indicator-section/indicator-section.component";
@@ -82,6 +93,16 @@ import { InventoriesCritereFootprintComponent } from "./critere/inventories-crit
 import { DatavizFilterComponent } from "./dataviz-filter/dataviz-filter.component";
 import { InventoriesHeaderFootprintComponent } from "./header/inventories-header-footprint.component";
 import { InventoriesMultiCriteriaFootprintComponent } from "./multicriteria/inventories-multicriteria-footprint.component";
+
+const KEY_INDICATOR_TITLE_KEYS: Record<KeyIndicatorId, string> = {
+    equipments: "inventories-footprint.global.equipments",
+    avgLifespan: "inventories-footprint.global.ave-age",
+    totalPowerConsumption: "inventories-footprint.global.elec-consumption",
+    lowImpact: "inventories-footprint.global.low-impact",
+    avgPue: "inventories-footprint.global.ave-pue",
+    cloudInstances: "inventories-footprint.global.cloud-instances",
+    aiUsage: "inventories-footprint.global.ai-usage",
+};
 
 @Component({
     selector: "app-inventories-footprint",
@@ -110,6 +131,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     private readonly outAiServiceService = inject(OutAiServicesService);
     private readonly outNonItActivitiesService = inject(OutNonItActivitiesService);
     private readonly inVirtualEquipmentsService = inject(InVirtualEquipmentsService);
+    private readonly inAiServicesService = inject(InAiServicesService);
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
     protected readonly userService = inject(UserService);
     private readonly inventoryUtilService = inject(InventoryUtilService);
@@ -146,23 +168,44 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
 
     equipmentStats = signal<Stat[]>([]);
     cloudStats = signal<Stat[]>([]);
+    aiStats = signal<Stat[]>([]);
     datacenterStats = signal<Stat[]>([]);
 
-    statGroups: Signal<StatGroup[]> = computed(() => {
-        const eqStats = this.equipmentStats();
-        const clStats = this.cloudStats();
-        const dcStats = this.datacenterStats();
+    // Indicators chosen in "Configure the view", kept in memory only: null (the dynamic
+    // defaults) applies again whenever the inventory is reopened.
+    private readonly customKeyIndicators = signal<KeyIndicatorId[] | null>(null);
 
-        return [
-            {
-                subtitle: this.translate.instant("common.infrastructure"),
-                items: [eqStats[0], eqStats[1], clStats[0]],
-            },
-            {
-                subtitle: this.translate.instant("common.energy"),
-                items: [eqStats[3], eqStats[2], dcStats[1]],
-            },
-        ] as StatGroup[];
+    displayedKeyIndicatorIds: Signal<KeyIndicatorId[]> = computed(() => {
+        const selected =
+            this.customKeyIndicators() ??
+            this.inventoryUtilService.getDefaultKeyIndicators(
+                this.allUnmodifiedFootprint(),
+            );
+        return KEY_INDICATOR_IDS.filter((id) => selected.includes(id));
+    });
+
+    keyIndicatorOptions: Signal<KeyIndicatorOption[]> = computed(() =>
+        KEY_INDICATOR_IDS.map((id) => {
+            const title = this.translate.instant(KEY_INDICATOR_TITLE_KEYS[id]);
+            return { id, title: title.charAt(0).toUpperCase() + title.slice(1) };
+        }),
+    );
+
+    keyIndicatorStats: Signal<Stat[]> = computed(() => {
+        const [equipments, avgLifespan, lowImpact, totalPowerConsumption] =
+            this.equipmentStats();
+        const statById: Record<KeyIndicatorId, Stat | undefined> = {
+            equipments,
+            avgLifespan,
+            lowImpact,
+            totalPowerConsumption,
+            avgPue: this.datacenterStats()[1],
+            cloudInstances: this.cloudStats()[0],
+            aiUsage: this.aiStats()[0],
+        };
+        return this.displayedKeyIndicatorIds()
+            .map((id) => statById[id])
+            .filter((stat): stat is Stat => !!stat);
     });
 
     allUnmodifiedFootprint: WritableSignal<Criterias> = signal({});
@@ -185,6 +228,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     inventoryId = +this.activatedRoute.snapshot.paramMap.get("inventoryId")! || 0;
     dimensions = Constants.EQUIPMENT_DIMENSIONS;
     transformedInVirtualEquipments: WritableSignal<InVirtualEquipmentRest[]> = signal([]);
+    transformedInAiServices: WritableSignal<Impact[]> = signal([]);
     inventory: WritableSignal<Inventory> = signal({} as Inventory);
     selectedCriteria: string = "";
     currentLang: string = this.translate.currentLang;
@@ -249,6 +293,14 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 );
                 this.cloudStats.set(res);
             })();
+
+            this.aiStats.set(
+                this.inventoryUtilService.computeAiStats(
+                    this.transformedInAiServices(),
+                    this.footprintStore.filters(),
+                    this.filterFields,
+                ),
+            );
 
             void (async () => {
                 const res = await this.inventoryUtilService.computeDataCenterStats(
@@ -384,6 +436,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
             this.outVirtualEquipmentService.getByInventory(this.inventoryId),
             this.outAiServiceService.getByInventory(this.inventoryId),
             this.inVirtualEquipmentsService.getByInventory(this.inventoryId),
+            this.inAiServicesService.getByInventory(this.inventoryId),
             this.outNonItActivitiesService.getByInventory(this.inventoryId),
         ]).subscribe((results) => {
             const [
@@ -393,9 +446,11 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 outVirtualEquipments,
                 outAiServices,
                 inVirtualEquipments,
+                inAiServices,
                 outNonItActivities,
             ] = results;
 
+            this.transformedInAiServices.set(this.transformInAiServices(inAiServices));
             this.processFootprintData(
                 footprint,
                 inVirtualEquipments,
@@ -505,6 +560,13 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
             this.filterFields,
         );
         this.cloudStats.set(clStats);
+
+        const aiStats = this.inventoryUtilService.computeAiStats(
+            this.transformedInAiServices(),
+            this.footprintStore.filters(),
+            this.filterFields,
+        );
+        this.aiStats.set(aiStats);
     }
 
     initializeCriteriaMenu(footprint: Criterias, criteria: string) {
@@ -589,6 +651,27 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 }) as Impact,
         );
     }
+    transformInAiServices(inAiServices: InAiServiceViewRest[]): Impact[] {
+        return inAiServices.map(
+            (item) =>
+                ({
+                    country: this.digitalServiceStore.countryMap()[item.location ?? ""],
+                    entity: item.commonFilters?.[0] ?? null,
+                    equipment: this.translate.instant(
+                        "inventories-footprint.ai-services-category",
+                        {
+                            provider: (item.provider ?? "").toUpperCase(),
+                        },
+                    ),
+                    status: this.translate.instant(
+                        "inventories-footprint.not-specified-status",
+                    ),
+                    // The output tokens are carried by the quantity field
+                    quantity: item.outputTokens ?? 0,
+                }) as Impact,
+        );
+    }
+
     // Non-IT activities have no lifecycle step/location (impacts are summed across all
     // lifecycle steps backend-side), so acvStep/country are left empty. itemCategory is
     // resolved backend-side from the item_type reference (e.g. "Non_IT")
@@ -697,8 +780,11 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
             });
     }
 
-    handleFilters(event: { enableConsistency: boolean; unitType: string }) {
+    handleFilters(event: ConfigureViewFiltersResult) {
         this.selectedUnit = event.unitType;
+        if (event.keyIndicators) {
+            this.customKeyIndicators.set(event.keyIndicators);
+        }
         if (event.enableConsistency !== this.inventory().enableDataInconsistency) {
             // update
             this.globalStore.setLoading(true);
