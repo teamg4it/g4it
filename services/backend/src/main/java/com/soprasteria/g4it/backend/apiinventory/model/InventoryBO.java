@@ -51,6 +51,8 @@ public class InventoryBO {
 
     private Long aiServiceCount;
 
+    private Long nonItActivityCount;
+
     private Long outApplicationCount;
 
     private Long outVirtualCount;
@@ -58,6 +60,8 @@ public class InventoryBO {
     private Long outPhysicalCount;
 
     private Long outAiCount;
+
+    private Long outNonItCount;
 
     private List<String> criteria;
 

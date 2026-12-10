@@ -12,6 +12,38 @@ import { FootprintDataService } from "src/app/core/service/data/footprint-data.s
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { Constants } from "src/constants";
 
+// Test host component that wraps InventoryItemComponent in p-accordion
+@Component({
+    selector: "app-test-host",
+    standalone: true,
+    imports: [AccordionModule, InventoryItemComponent],
+    template: `
+        <p-accordion [multiple]="true">
+            <app-inventory-item
+                [inventory]="testInventory"
+                [inventoryIndex]="0"
+            ></app-inventory-item>
+        </p-accordion>
+    `,
+})
+class TestHostComponent {
+    testInventory: any = {
+        id: 1,
+        name: "Test Inventory",
+        type: "INFORMATION_SYSTEM",
+        creationDate: new Date("2024-01-01T12:00:00"),
+        lastUpdateDate: new Date("2024-01-01T12:00:00"),
+        dataCenterCount: 5,
+        physicalEquipmentCount: 10,
+        virtualEquipmentCount: 3,
+        applicationCount: 2,
+        note: null,
+        integrationReports: [],
+        lastTaskEvaluating: undefined,
+        tasks: [],
+    };
+}
+
 describe("InventoryItemComponent", () => {
     let component: InventoryItemComponent;
     let fixture: ComponentFixture<InventoryItemComponent>;
@@ -159,13 +191,74 @@ describe("InventoryItemComponent", () => {
         expect(component.isEstimationDisabled()).toBeFalse();
     });
 
-    it("should split tasks, show available inventory sections, and report running status", () => {
+    // The host binding does not feed the inputs, so the inventory signal is replaced directly.
+    const setInventory = (overrides: Record<string, unknown>) => {
+        const inventory = {
+            id: 1,
+            name: "Inventory 1",
+            creationDate: new Date("2024-01-01T12:00:00"),
+            lastUpdateDate: new Date("2024-01-01T12:00:00"),
+            physicalEquipmentCount: 0,
+            virtualEquipmentCount: 0,
+            applicationCount: 0,
+            lastTaskEvaluating: undefined,
+            tasks: [],
+            ...overrides,
+        };
+        component.inventory = (() => inventory) as any;
+    };
+
+    it("should enable estimation if only non-IT activities are present", () => {
+        setInventory({ aiServiceCount: 0, nonItActivityCount: 4 });
+
+        expect(component.isEstimationDisabled()).toBeFalse();
+    });
+
+    it("should disable estimation if there is no equipment, AI service or non-IT activity", () => {
+        setInventory({ aiServiceCount: 0, nonItActivityCount: 0 });
+
+        expect(component.isEstimationDisabled()).toBeTrue();
+    });
+
+    it("should show equipment and redirect to the footprint when only non-IT activities are present", () => {
         setInventory({
-            lastTaskEvaluating: { status: "IN_PROGRESS" },
-            physicalEquipmentCount: 1,
-            applicationCount: 1,
-            tasks: [{ type: "LOADING" }, { type: "EVALUATING" }, { type: "OTHER" }],
+            id: 7,
+            nonItActivityCount: 3,
+            lastTaskEvaluating: {
+                status: "COMPLETED",
+                creationDate: new Date("2024-01-01T12:00:00"),
+                criteria: ["A", "B"],
+            },
         });
+
+        expect(component.showEquipment()).toBeTrue();
+
+        component.redirectFootprint("equipment");
+
+        expect(router.navigate).toHaveBeenCalledWith(
+            [`7/footprint/${Constants.MUTLI_CRITERIA}`],
+            jasmine.anything(),
+        );
+    });
+
+    it("should not redirect to the equipment footprint when nothing was evaluated", () => {
+        setInventory({
+            id: 7,
+            nonItActivityCount: 0,
+            lastTaskEvaluating: {
+                status: "COMPLETED",
+                creationDate: new Date("2024-01-01T12:00:00"),
+                criteria: ["A", "B"],
+            },
+        });
+
+        component.redirectFootprint("equipment");
+
+        expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it("should emit upload sidebar event", () => {
+        spyOn(component.openSidebarForUploadInventory, "emit");
 
         expect(component.taskLoading()).toHaveSize(1);
         expect(component.taskEvaluating()).toHaveSize(1);
