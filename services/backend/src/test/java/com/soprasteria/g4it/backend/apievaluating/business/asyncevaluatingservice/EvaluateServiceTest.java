@@ -16,10 +16,7 @@ import com.soprasteria.g4it.backend.apiinout.modeldb.InApplication;
 import com.soprasteria.g4it.backend.apiinout.modeldb.InDatacenter;
 import com.soprasteria.g4it.backend.apiinout.modeldb.InPhysicalEquipment;
 import com.soprasteria.g4it.backend.apiinout.modeldb.InVirtualEquipment;
-import com.soprasteria.g4it.backend.apiinout.repository.InApplicationRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InDatacenterRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InPhysicalEquipmentRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InVirtualEquipmentRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.*;
 import com.soprasteria.g4it.backend.apiinventory.modeldb.Inventory;
 import com.soprasteria.g4it.backend.apiinventory.repository.InventoryRepository;
 import com.soprasteria.g4it.backend.apireferential.business.ReferentialGetService;
@@ -69,7 +66,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apiinout.modeldb.InAiService;
-import com.soprasteria.g4it.backend.apiinout.repository.InAiServiceRepository;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 @ExtendWith(MockitoExtension.class)
@@ -85,6 +81,8 @@ class EvaluateServiceTest {
     InApplicationRepository inApplicationRepository;
     @Mock
     InAiServiceRepository inAiServiceRepository;
+    @Mock
+    InNonItActivityRepository inNonItActivityRepository;
     @Mock
     AggregationToOutput aggregationToOutput;
     @Mock

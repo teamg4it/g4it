@@ -81,6 +81,9 @@ class LoadFileServiceTest {
     private LoadAiServiceService loadAiServiceService;
 
     @Mock
+    private LoadNonItActivityService loadNonItActivityService;
+
+    @Mock
     private CsvToInMapper csvToInMapper;
 
     @Mock
@@ -824,6 +827,9 @@ class LoadFileServiceTest {
         when(loadApplicationService.getApplicationCount(inventoryId))
                 .thenReturn(40L);
 
+        when(loadNonItActivityService.getNonItActivityCount(inventoryId))
+                .thenReturn(50L);
+
         loadFileService.setInventoryCounts(inventoryId);
 
         assertEquals(10L, inventory.getDataCenterCount());
@@ -831,6 +837,7 @@ class LoadFileServiceTest {
         assertEquals(30L, inventory.getVirtualEquipmentCount());
         assertEquals(15L, inventory.getCloudServiceCount());
         assertEquals(40L, inventory.getApplicationCount());
+        assertEquals(0L, inventory.getOutNonItCount());
 
         verify(inventoryRepository).save(inventory);
     }
