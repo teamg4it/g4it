@@ -164,8 +164,8 @@ export class InventoryItemComponent implements OnInit {
             (this.inventory().physicalEquipmentCount > 0 ||
                 this.inventory().virtualEquipmentCount > 0 ||
                 (this.inventory().aiServiceCount ?? 0) > 0 ||
-                (this.inventory().nonItActivityCount ?? 0) > 0) ||
-                (this.inventory().cloudServiceCount ?? 0) > 0
+                (this.inventory().nonItActivityCount ?? 0) > 0 ||
+                (this.inventory().cloudServiceCount ?? 0) > 0)
         );
     };
 
