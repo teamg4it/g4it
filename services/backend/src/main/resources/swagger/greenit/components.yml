@@ -411,10 +411,16 @@ components:
         virtualEquipmentCount:
           type: integer
           format: int64
+        cloudServiceCount:
+          type: integer
+          format: int64
         applicationCount:
           type: integer
           format: int64
         aiServiceCount:
+          type: integer
+          format: int64
+        nonItActivityCount:
           type: integer
           format: int64
         outApplicationCount:
@@ -427,6 +433,9 @@ components:
           type: integer
           format: int64
         outAiCount:
+          type: integer
+          format: int64
+        outNonItCount:
           type: integer
           format: int64
         criteria:

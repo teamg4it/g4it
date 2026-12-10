@@ -42,6 +42,7 @@ describe("InvMultiFileImportComponent", () => {
             { name: "endUser" },
             { name: "appServices" },
             { name: "externalServices" },
+            { name: "nonItActivities" },
         ];
         component.inventoryId = 42;
         component.selectedMenuIndex = 1;
@@ -92,6 +93,11 @@ describe("InvMultiFileImportComponent", () => {
             "EQUIPEMENT_VIRTUEL",
             "AI_SERVICE",
         ]);
+
+        component.selectedMenuIndex = 5;
+        component.ngOnChanges();
+        expect(component.fileTypes.map((t) => t.key)).toEqual(["NON_IT_ACTIVITIES"]);
+        expect(component.rows.map((r) => r.type.key)).toEqual(["NON_IT_ACTIVITIES"]);
     });
 
     it("should add a new row defaulting to the first allowed file type", () => {
