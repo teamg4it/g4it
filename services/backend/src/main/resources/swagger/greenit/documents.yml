@@ -1,0 +1,50 @@
+openapi: "3.0.3"
+info:
+  title: Swagger GreenIT - Open API 3.0 - Documents
+  description: This is a Inventory Server based on the OpenAPI 3.0 specification.
+  version: '1.0.0'
+
+tags:
+  - name: documents
+    description: Endpoints to download protected static documents
+
+paths:
+  /documents/declarations/{documentId}:
+    parameters:
+      - $ref: '#/components/parameters/declarationDocumentIdPathParam'
+    get:
+      summary: Download a declaration document.
+      description: Download a declaration document reserved to authenticated users.
+      operationId: getDeclarationDocument
+      tags:
+        - documents
+      responses:
+        '200':
+          description: Return the declaration document
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  parameters:
+    declarationDocumentIdPathParam:
+      in: path
+      name: documentId
+      schema:
+        type: string
+        enum: [ rgesn-en, rgesn-fr ]
+      required: true
+      description: The declaration document identifier.
+  contentTypes:
+    application/pdf:
+      schema:
+        type: string
+        format: binary
