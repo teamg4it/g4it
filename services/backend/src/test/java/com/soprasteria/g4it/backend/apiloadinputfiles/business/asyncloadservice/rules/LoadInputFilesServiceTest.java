@@ -377,6 +377,7 @@ class LoadInputFilesServiceTest {
                         null,
                         null,
                         null,
+                        null,
                         null
                 )
         );
@@ -468,6 +469,7 @@ class LoadInputFilesServiceTest {
                 null,
                 null,
                 null,
+                null,
                 null
         );
 
@@ -512,6 +514,7 @@ class LoadInputFilesServiceTest {
                 null,
                 null,
                 null,
+                null,
                 null
         );
 
@@ -542,7 +545,7 @@ class LoadInputFilesServiceTest {
         when(workspaceService.getWorkspaceById(1L)).thenReturn(workspace);
 
         assertThrows(ResponseStatusException.class, () -> loadInputFilesService.loadFiles(
-                "testOrganization", 1L, inventoryId, List.of(file), null, null, null, null));
+                "testOrganization", 1L, inventoryId, List.of(file), null, null, null, null, null));
         verify(file).getInputStream();
     }
 
@@ -628,7 +631,7 @@ class LoadInputFilesServiceTest {
                         null,
                         null,
                         null,
-                        null
+                        null, null
                 )
         );
 
@@ -652,7 +655,7 @@ class LoadInputFilesServiceTest {
                 null,
                 null,
                 null,
-                null
+                null,null
         );
 
         // Then
@@ -681,7 +684,7 @@ class LoadInputFilesServiceTest {
                 null,
                 null,
                 null,
-                null
+                null,null
         );
 
         // Then
