@@ -12,6 +12,7 @@ import { InventoryService } from "src/app/core/service/business/inventory.servic
 import { UserService } from "src/app/core/service/business/user.service";
 import { EvaluationDataService } from "src/app/core/service/data/evaluation-data.service";
 import { FootprintDataService } from "src/app/core/service/data/footprint-data.service";
+import { InAiServicesService } from "src/app/core/service/data/in-out/in-ai-services.service";
 import { InVirtualEquipmentsService } from "src/app/core/service/data/in-out/in-virtual-equipments.service";
 import { OutAiServicesService } from "src/app/core/service/data/in-out/out-ai-services.service";
 import { OutNonItActivitiesService } from "src/app/core/service/data/in-out/out-non-it-activities.service";
@@ -86,6 +87,8 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
         outAi.getByInventory.and.returnValue(of([]));
         const inVirtual = emptyList();
         inVirtual.getByInventory.and.returnValue(of([]));
+        const inAi = emptyList();
+        inAi.getByInventory.and.returnValue(of([]));
 
         await TestBed.configureTestingModule({
             imports: [InventoriesFootprintComponent],
@@ -97,6 +100,7 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
                 { provide: OutVirtualEquipmentsService, useValue: outVirtual },
                 { provide: OutAiServicesService, useValue: outAi },
                 { provide: InVirtualEquipmentsService, useValue: inVirtual },
+                { provide: InAiServicesService, useValue: inAi },
                 { provide: FootprintDataService, useValue: footprintDataService },
                 { provide: InventoryUtilService, useValue: inventoryUtilService },
                 {
