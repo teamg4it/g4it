@@ -1,5 +1,19 @@
 # G4IT
 
+## 3.16.0
+
+### Major Changes
+
+- 52 | Add a Non-IT activities step to the inventory creation journey
+- 55 | Integrate non-IT activities into inventory impact calculations and results
+- 66 | Add AI Services assessment to the digital services module
+
+### Minor Changes
+- 26 | Addition of the new key indicator: AI usage, and review of the key indicator display
+- 42 | Redesign equipment visualization using a sunburst chart
+- 54 | Add cloud services and AI services counters to the inventory list
+- 228 | Restore EcoMind AI module visibility and access rules
+
 ## 3.15.1
 
 ### Major Changes
