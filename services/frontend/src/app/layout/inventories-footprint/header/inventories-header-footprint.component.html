@@ -27,9 +27,7 @@
             <p-button
                 #noteButton
                 (onClick)="sidebarVisible = true"
-                styleClass="text-gray-900 header-button"
-                [text]="true"
-                [plain]="true"
+                styleClass="cancel-creation-button uppercase mx-2"
                 [label]="'common.note.add' | translate"
                 [ariaLabel]="'common.accessibility.addNote' | translate"
                 icon="pi pi-pen-to-square"
@@ -40,9 +38,7 @@
             <p-button
                 #noteButton
                 (onClick)="sidebarVisible = true"
-                styleClass="text-gray-900 header-button"
-                [text]="true"
-                [plain]="true"
+                styleClass="cancel-creation-button uppercase mx-2"
                 [ariaLabel]="'common.accessibility.attachedNote' | translate"
                 [label]="'common.note.attached' | translate"
                 icon="pi pi-clipboard"
@@ -52,7 +48,7 @@
         @if (userService.isAllowedInventoryRead$ | async) {
             <p-button
                 [ariaLabel]="'common.accessibility.download' | translate"
-                styleClass="header-blue-btn mr-3"
+                styleClass="header-blue-btn inventory-export-btn mr-3"
                 (onClick)="download($event)"
                 [disabled]="downloadInProgress"
                 id="export-inventory-button"

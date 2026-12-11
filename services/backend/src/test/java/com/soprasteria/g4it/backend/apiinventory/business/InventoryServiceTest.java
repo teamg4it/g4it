@@ -214,6 +214,8 @@ class InventoryServiceTest {
                 .outVirtualCount(0L)
                 .outPhysicalCount(0L)
                 .outAiCount(0L)
+                .nonItActivityCount(0L)
+                .outNonItCount(0L)
                 .tasks(List.of())
                 .aiServiceCount(0L)
                 .enableDataInconsistency(false)
