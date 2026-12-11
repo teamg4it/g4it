@@ -169,6 +169,73 @@ GET /organizations/{organization}/workspaces/{workspace}/inventories/{inventoryI
 
 The task_id field associates each AI Service result with the evaluation task that generated the indicators.
 
+#### Input AI services (key indicator: Ext. AI Usage - Output Tokens)
+
+To compute the new **"Ext. AI Usage (Output Tokens)"** key indicator of the Equipment View, a lightweight
+input endpoint is exposed:
+
+GET /organizations/{organization}/workspaces/{workspace}/inventories/{inventoryId}/inputs/ai-services
+
+The call is handled
+by [InAiServiceInventoryController](https://github.com/G4ITTeam/g4it/blob/main/services/backend/src/main/java/com/soprasteria/g4it/backend/apiinout/controller/InAiServiceInventoryController.java)
+and the business logic is handled
+by [InAiServiceService](https://github.com/G4ITTeam/g4it/blob/main/services/backend/src/main/java/com/soprasteria/g4it/backend/apiinout/business/InAiServiceService.java),
+which reads the `in_ai_service` table in batches of 50 000 rows (ordered by `id`, clearing the
+persistence context after each batch to limit memory usage) via
+[InAiServiceRepository](https://github.com/G4ITTeam/g4it/blob/main/services/backend/src/main/java/com/soprasteria/g4it/backend/apiinout/repository/InAiServiceRepository.java).
+
+Unlike the existing `InAiService` entity/REST model, the response only exposes the fields needed by the
+frontend to display and filter the indicator — `serviceName`, `provider`, `outputTokens`, `location` and
+`commonFilters` — via a dedicated `InAiServiceViewRest` DTO, mapped by
+[InAiServiceMapper](https://github.com/G4ITTeam/g4it/blob/main/services/backend/src/main/java/com/soprasteria/g4it/backend/apiinout/mapper/InAiServiceMapper.java)
+(`toViewRest`). The frontend sums the `outputTokens` of the returned rows to display the "Ext. AI Usage
+(Output Tokens)" key indicator, which is shown by default when External services are the inventory's
+highest impact contributor.
+
+#### Key indicators display and "Configure the view" (equipment view)
+
+The Equipment View key indicators area was redesigned on the frontend
+(no backend change involved, implemented entirely
+in InventoriesFootprintComponent and its child components) to support the following new features:
+
+- **Dynamic default indicators, based on the dominant impact contributor.** Instead of
+  always showing the same fixed set of indicators, the Equipment View now picks the
+  default key indicators to display according to which item category contributes the
+  most to the inventory's climate-change impact:
+    - a new utility,
+      [getItemCategoryKey(), normalizes each impact's `itemCategory` into `devices`, `infrastructure`,
+      `externalServices`, `nonIT` or `unclassified` (any impact carrying a
+      `sunburstServiceType`, i.e. a cloud or AI service, is always classified as
+      `externalServices`);
+    - `getDominantItemCategory(footprint)`
+      in InventoryUtilService sums the climate-change-criteria impact per category and returns the category with
+      the highest total;
+    - `getDefaultKeyIndicators(footprint)` looks up that dominant category in
+      `DEFAULT_KEY_INDICATORS_BY_CATEGORY`
+      (in indicator.interface.ts):
+      `infrastructure` → average lifespan, electricity consumption, low impact equipment,
+      average PUE; `devices` → number of equipments, average lifespan, electricity
+      consumption, low impact equipment; `externalServices` → number of cloud instances,
+      Ext. AI Usage (Output Tokens); any other/undetermined category falls back to the
+      `devices` set (`FALLBACK_KEY_INDICATORS`).
+- **"Configure the view" — key indicator selection.** The existing "Configure the view"
+  panel
+  (ConfigureViewFiltersComponent)
+  gains a third, optional accordion panel letting the user pick which key indicators are
+  displayed. `InventoriesFootprintComponent` builds the selectable
+  `keyIndicatorOptions` (one entry per possible `KeyIndicatorId`, with its translated
+  title) and passes them, together with the currently displayed indicators, to the panel.
+  On "Apply", the panel emits a `keyIndicators` field (on top of the existing unit/filter
+  selections) inside its `filtersApplied`/`ConfigureViewFiltersResult` output; the
+  component's `handleFilters()` handler stores the user's choice in a
+  `customKeyIndicators` signal. A `displayedKeyIndicatorIds` computed signal then shows
+  `customKeyIndicators` when set, or otherwise falls back to the dynamic
+  `getDefaultKeyIndicators()` result described above.
+  **This selection is currently kept in memory only** (component-level Angular signal):
+  it is reset to the dynamic defaults whenever the inventory view is reopened, and is
+  **not yet persisted to the database** per inventory — the backend sub-task for saving
+  it (G4IT-226) is still open/not started at the time of writing.
+
 ## API Call Processing for application view
 
 #### Application indicators
