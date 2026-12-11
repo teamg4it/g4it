@@ -13,7 +13,7 @@
 - 42 | Redesign equipment visualization using a sunburst chart
 - 54 | Add cloud services and AI services counters to the inventory list
 - 228 | Restore EcoMind AI module visibility and access rules
-
+- 182 | Update default private infrastructurereferences using stable reference IDs
 ## 3.15.1
 
 ### Major Changes
