@@ -264,7 +264,7 @@ export class InventoriesCritereFootprintComponent
             ).map((category) => {
                 const items = Object.groupBy(
                     allImpactsGroupedByCategory[category]!,
-                    (i: Impact) => i.sunburstServiceType || i.equipment || i.itemType!,
+                    (i: Impact) => i.sunburstServiceType || this.getSunburstItemName(i),
                 );
 
                 return {
@@ -563,6 +563,15 @@ export class InventoriesCritereFootprintComponent
     }
 
     /**
+     * Name of the second sunburst ring. Non-IT activities show their reference (their
+     * equipment is the activity name); other categories show the equipment first.
+     */
+    getSunburstItemName(impact: Impact): string {
+        const isNonIt = this.getSunburstCategoryKey(impact) === "nonIT";
+        return (isNonIt ? impact.reference : impact.equipment || impact.itemType) ?? "";
+    }
+
+    /**
      * Feeds the data consistency stack-bar chart in the Item view: one entry per
      * sunburst item (second ring), keeping only items with errors, worst first.
      */
@@ -573,7 +582,7 @@ export class InventoriesCritereFootprintComponent
                 ? this.translate.instant(
                       `inventories-footprint.sunburst-category.${impact.sunburstServiceType}`,
                   )
-                : impact.itemType || impact.equipment || Constants.EMPTY;
+                : this.getSunburstItemName(impact) || Constants.EMPTY;
             const status = statusByItem.get(name) ?? { ok: 0, error: 0, total: 0 };
             if (impact.statusIndicator === Constants.DATA_QUALITY_STATUS.ok) {
                 status.ok++;
@@ -602,9 +611,14 @@ export class InventoriesCritereFootprintComponent
             : this.unitOfCriteria();
         const pipe = isPeopleEq ? this.integerPipe : this.decimalsPipe;
 
+        // The first tree path entry is the virtual root, whose value is the total of the chart
+        const total = params.treePathInfo?.[0]?.value;
+        const percent =
+            total > 0 ? `${Number(((params.value / total) * 100).toFixed(1))}% - ` : "";
+
         return this.getTooltipItemHtml(
             params.name,
-            `${pipe.transform(params.value)} ${translatedUnit}`,
+            `${percent}${pipe.transform(params.value)} ${translatedUnit}`,
             params.color,
         );
     }

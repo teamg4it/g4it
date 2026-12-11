@@ -148,7 +148,7 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
     });
 
     describe("transformOutNonItActivities", () => {
-        it("should map the API fields and use the reference as item type", () => {
+        it("should map the API fields and expose the reference", () => {
             const [impact] = component.transformOutNonItActivities([activity()]);
 
             expect(impact).toEqual(
@@ -158,8 +158,7 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
                     country: "",
                     entity: "Entity A",
                     equipment: "Business trip",
-                    itemType: "plane-ref",
-                    itemCategory: "Non_IT",
+                    reference: "plane-ref",
                     status: "inventories-footprint.not-specified-status",
                     impact: 12.5,
                     sip: 0.3,
@@ -204,7 +203,7 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
             component.processFootprintData(footprint, [], [], [], [activity()]);
 
             expect(footprint["climate-change"].impacts).toHaveSize(1);
-            expect(footprint["climate-change"].impacts[0].itemType).toBe("plane-ref");
+            expect(footprint["climate-change"].impacts[0].reference).toBe("plane-ref");
         });
 
         it("should create the criterion when it is only present in non-IT activities", () => {

@@ -3,11 +3,11 @@
     [inventoryId]="inventoryId"
     [indicatorType]="'application'"
 >
-    <div headerActions class="flex align-items-center">
+    <div headerActions class="flex align-items-center gap-3">
         <p-button
             #configureButton
             (onClick)="filterSidebarVisible = true"
-            styleClass="uppercase mr-3"
+            styleClass="uppercase"
             id="filter"
             icon="pi pi-sliders-v"
             [label]="'digital-services.configure-view' | translate"

@@ -1510,9 +1510,17 @@ app-useful-information {
     border: 2px solid var(--blue-color);
 }
 
-// Same height as the default "Configure the view" button (no border, 0.714rem padding)
+// All header action buttons (note, export, configure view, filter) share the same height
+.inventory-header-actions .p-button {
+    height: 2.75rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-sizing: border-box;
+}
+
 .inventory-export-btn {
-    padding: calc(0.714rem - 2px) calc(1rem - 2px);
+    padding-left: calc(1rem - 2px);
+    padding-right: calc(1rem - 2px);
 
     &:enabled:hover {
         background-color: var(--blue-color);
