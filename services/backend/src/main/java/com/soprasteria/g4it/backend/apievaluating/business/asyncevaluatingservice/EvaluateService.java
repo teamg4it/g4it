@@ -12,15 +12,15 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.boaviztapi.EvaluateBoaviztapiService;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.numecoeval.EvaluateNumEcoEvalService;
+import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apievaluating.mapper.AggregationToOutput;
 import com.soprasteria.g4it.backend.apievaluating.mapper.ImpactToCsvRecord;
+import com.soprasteria.g4it.backend.apievaluating.mapper.AiServiceImpactToCsvRecord;
+import com.soprasteria.g4it.backend.apiinout.mapper.AiServiceToCsvRecord;
 import com.soprasteria.g4it.backend.apievaluating.mapper.InternalToNumEcoEvalImpact;
 import com.soprasteria.g4it.backend.apievaluating.model.*;
 import com.soprasteria.g4it.backend.apiinout.mapper.InputToCsvRecord;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InApplication;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InDatacenter;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InPhysicalEquipment;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InVirtualEquipment;
+import com.soprasteria.g4it.backend.apiinout.modeldb.*;
 import com.soprasteria.g4it.backend.apiinout.repository.*;
 import com.soprasteria.g4it.backend.apiinventory.modeldb.Inventory;
 import com.soprasteria.g4it.backend.apiinventory.repository.InventoryRepository;
@@ -61,6 +61,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.CLOUD_SERVICES;
+import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.AI_SERVICES;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apievaluating.mapper.AiServiceImpactToCsvRecord;
 import com.soprasteria.g4it.backend.apiinout.mapper.AiServiceToCsvRecord;
@@ -832,7 +833,8 @@ public class EvaluateService {
                                              int virtualSize, Double totalVcpuCoreNumber, Double totalStorage,
                                              VirtualEvalState state) throws IOException {
         boolean isCloudService = CLOUD_SERVICES.name().equals(virtualEquipment.getInfrastructureType());
-        VirtualImpactResult impactResult = computeVirtualEquipmentImpacts(ctx, virtualEquipment, isCloudService,
+        boolean isAiService = AI_SERVICES.name().equals(virtualEquipment.getInfrastructureType());
+        VirtualImpactResult impactResult = computeVirtualEquipmentImpacts(ctx, virtualEquipment, isCloudService, isAiService,
                 virtualSize, totalVcpuCoreNumber, totalStorage);
 
         String location = isCloudService ? ctx.codeToCountryMap().get(virtualEquipment.getLocation()) : virtualEquipment.getLocation();
@@ -854,8 +856,8 @@ public class EvaluateService {
     }
 
     private VirtualImpactResult computeVirtualEquipmentImpacts(VirtualEquipmentEvalContext ctx, InVirtualEquipment virtualEquipment,
-                                                                 boolean isCloudService, int virtualSize,
-                                                                 Double totalVcpuCoreNumber, Double totalStorage) {
+                                                               boolean isCloudService, boolean isAiService, int virtualSize,
+                                                               Double totalVcpuCoreNumber, Double totalStorage) {
         if (isCloudService) {
             List<ImpactBO> impactBOList = evaluateBoaviztapiService.evaluate(virtualEquipment, ctx.criteria(), ctx.lifecycleSteps());
             List<ImpactEquipementVirtuel> impactEquipementVirtuelList = internalToNumEcoEvalImpact.map(impactBOList);
@@ -863,6 +865,23 @@ public class EvaluateService {
             Double avgPowerW = boaviztapiService.extractAvgPowerW(response).orElse(null);
             Double cloudElectricityKwh = boaviztapiService.computeAnnualElectricityKwhRaw(avgPowerW, virtualEquipment.getDurationHour());
             return new VirtualImpactResult(impactEquipementVirtuelList, cloudElectricityKwh);
+        } else if (isAiService) {
+            // Convert the virtual equipment data to AI service so that it can then be processed by Ecologits
+            InAiService aiService = InAiService.builder()
+                    .serviceName(virtualEquipment.getName())
+                    .provider(virtualEquipment.getProvider())
+                    .model(virtualEquipment.getInstanceType())
+                    .outputTokens(virtualEquipment.getQuantity().longValue())
+                    .location(virtualEquipment.getLocation())
+                    .commonFilters(virtualEquipment.getCommonFilters())
+                    .build();
+
+            // Evaluate the impacts of AI using Ecologits API
+            List<ImpactBO> impacts = evaluateEcologitsService.evaluate(aiService, ctx.criteria(), ctx.lifecycleSteps(), countryNameToCodeMapCache);
+
+            // Convert back the data to virtual equipment
+            List<ImpactEquipementVirtuel> impactEquipementVirtuelList = internalToNumEcoEvalImpact.map(impacts);
+            return new VirtualImpactResult(impactEquipementVirtuelList, null);
         }
 
         List<ImpactEquipementVirtuel> impactEquipementVirtuelList = evaluateNumEcoEvalService.calculateVirtualEquipment(
