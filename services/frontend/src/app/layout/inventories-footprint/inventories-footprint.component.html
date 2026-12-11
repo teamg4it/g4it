@@ -24,19 +24,9 @@
             [infoText]="'inventories-footprint.global.key-indicators-info' | translate"
             [isApplication]="false"
         ></app-indicator-section>
-        @if (footprintStore.criteria() !== multiCriteria) {
-            <div class="flex justify-content-between align-items-center">
-                <h2
-                    class="pt-3 pl-4 pb-2 text-2xl line-height-1 my-3"
-                    attr.aria-label="{{
-                        'inventories-footprint.application.graph-title-global' | translate
-                    }}"
-                >
-                    {{ "inventories-footprint.critere.repartition" | translate }}
-                </h2>
-            </div>
-        }
-        <div class="mb-3 footprint-dashboard-container-app-criteria grid w-full">
+        <div
+            class="bg-white mt-1 mb-3 footprint-dashboard-container-app-criteria grid w-full"
+        >
             <div
                 class="bg-white"
                 [ngClass]="!isCollapsed ? 'col-12 xl:col-3' : 'col-fixed w-7rem'"
@@ -53,7 +43,7 @@
                 ></app-impact-sidebar>
             </div>
             <div
-                class="bg-gray-color mb-5 mt-2 flex-1 min-w-0"
+                class="bg-gray-color mt-2 mb-5 flex-1 min-w-0"
                 [ngClass]="!isCollapsed ? 'col-12 xl:col-9' : 'col'"
             >
                 <div class="bg-white m-3 pb-3">

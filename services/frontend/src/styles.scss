@@ -1510,6 +1510,16 @@ app-useful-information {
     border: 2px solid var(--blue-color);
 }
 
+// Same height as the default "Configure the view" button (no border, 0.714rem padding)
+.inventory-export-btn {
+    padding: calc(0.714rem - 2px) calc(1rem - 2px);
+
+    &:enabled:hover {
+        background-color: var(--blue-color);
+        color: #ffffff;
+    }
+}
+
 .manage-version-table {
     .p-checkbox.p-disabled .p-checkbox-box {
         background-color: #e0e0e0;
