@@ -47,7 +47,7 @@ import { FootprintService } from "src/app/core/service/business/footprint.servic
 import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { createSunburstChartConfig } from "src/app/core/service/mapper/sunburst-chart.mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
-import { ITEM_CATEGORY_KEYS, getItemCategoryKey } from "src/app/core/utils/item-category";
+import { getItemCategoryKey, ITEM_CATEGORY_KEYS } from "src/app/core/utils/item-category";
 import { getLifeCycleList, getLifeCycleMap } from "src/app/core/utils/lifecycle";
 import { Constants } from "src/constants";
 import { StackBarChartComponent } from "../../common/stack-bar-chart/stack-bar-chart.component";
@@ -264,7 +264,7 @@ export class InventoriesCritereFootprintComponent
             ).map((category) => {
                 const items = Object.groupBy(
                     allImpactsGroupedByCategory[category]!,
-                    (i: Impact) => i.sunburstServiceType || i.itemType || i.equipment!,
+                    (i: Impact) => i.sunburstServiceType || i.equipment || i.itemType!,
                 );
 
                 return {
