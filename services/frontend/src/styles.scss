@@ -1151,7 +1151,7 @@ app-inventory-item {
     gap: 24px;
     padding-top: 32px;
     padding-bottom: 32px;
-    margin-top: 16px;    
+    margin-top: 16px;
 }
 
 .resource-menu-title-div {
@@ -1176,6 +1176,7 @@ app-resource-button {
     width: 250px;
     height: 45px;
     opacity: 1;
+    margin: 4px 2px;
     letter-spacing: 2px;
 
     .resource-button {
@@ -1200,7 +1201,6 @@ app-resource-button {
     .p-button.resource-button:focus:not(:focus-visible) {
         outline: none;
     }
-
 
     .p-button.resource-button-selected {
         border-left: 4px solid var(--Branding-Olive, #008700);

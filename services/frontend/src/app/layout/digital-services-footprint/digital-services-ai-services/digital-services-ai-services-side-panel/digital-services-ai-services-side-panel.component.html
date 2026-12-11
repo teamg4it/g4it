@@ -2,23 +2,13 @@
     <p-scrollPanel [style]="{ width: '100%', height: 'calc(100vh - 120px)' }">
         <div class="lg-file-panel-margin">
             @if (isNew) {
-                <h2
-                    class="side-panel-title"
-                    aria-level="2"
-                    appAutofocus
-                    tabindex="-1"
-                >
+                <h2 class="side-panel-title" aria-level="2" appAutofocus tabindex="-1">
                     {{ "digital-services-ai-services.new" | translate }}
-            </h2>
+                </h2>
             } @else {
-                <h2
-                    class="side-panel-title"
-                    aria-level="2"
-                    appAutofocus
-                    tabindex="-1"
-                >
+                <h2 class="side-panel-title" aria-level="2" appAutofocus tabindex="-1">
                     {{ "digital-services-ai-services.edit" | translate }}
-            </h2>
+                </h2>
             }
 
             <div class="information-section my-3">
@@ -37,7 +27,8 @@
                     <label for="aiName">{{
                         "digital-services-ai-services.name" | translate
                     }}</label>
-                    <input label="aiName"
+                    <input
+                        label="aiName"
                         pInputText
                         formControlName="name"
                         [required]="true"
@@ -80,6 +71,7 @@
                         formControlName="aiProvider"
                         [required]="true"
                         [(ngModel)]="ai.aiProvider"
+                        (onChange)="onProviderChange()"
                         [filter]="true"
                         filterPlaceholder="Search"
                         name="aiProvider"
@@ -133,7 +125,10 @@
                     <p-inputNumber
                         formControlName="tokenQuantity"
                         [required]="true"
-                        [min]="1"
+                        [invalid]="
+                            !!aiForm.get('tokenQuantity')?.invalid &&
+                            !!aiForm.get('tokenQuantity')?.dirty
+                        "
                         [(ngModel)]="ai.tokenQuantity"
                         styleClass="w-full"
                         name="tokenQuantity"
@@ -148,6 +143,14 @@
                         <p class="error-text">
                             {{ "digital-services-ai-services.tokenQuantity" | translate }}
                             {{ "common.mandatory" | translate }}
+                        </p>
+                    }
+                    @if (aiForm.get("tokenQuantity")?.hasError("pattern")) {
+                        <p class="error-text">
+                            {{
+                                "digital-services-ai-services.error.token-positive-integer"
+                                    | translate
+                            }}
                         </p>
                     }
                 </div>

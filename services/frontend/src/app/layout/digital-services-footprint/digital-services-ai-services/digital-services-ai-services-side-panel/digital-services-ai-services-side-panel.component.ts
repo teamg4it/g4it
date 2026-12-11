@@ -127,6 +127,11 @@ export class DigitalServicesAIServicesSidePanelComponent implements OnInit {
         });
     }
 
+    // A model is specific to its provider: blank it so a previous value is never stored
+    onProviderChange() {
+        this.ai.aiModel = "";
+    }
+
     resetAIServices() {
         this.ai = {
             id: 0,
@@ -164,7 +169,10 @@ export class DigitalServicesAIServicesSidePanelComponent implements OnInit {
                 aiProvider: ["", Validators.required],
                 aiModel: ["", Validators.required],
                 location: ["", Validators.required],
-                tokenQuantity: ["0", Validators.required],
+                tokenQuantity: [
+                    "0",
+                    [Validators.required, Validators.pattern(/^[1-9]\d*$/)],
+                ],
             },
             {
                 validators: [xssFormGroupValidator()],

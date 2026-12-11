@@ -183,6 +183,23 @@ describe("DigitalServicesAIServicesSidePanelComponent", () => {
         expect(component.aiForm.get("name")?.dirty).toBeTrue();
     });
 
+    it("should only accept positive integers for the token quantity", () => {
+        component.initForm();
+        const control = component.aiForm.controls["tokenQuantity"];
+
+        for (const value of [1, 25, 1000000]) {
+            control.setValue(value);
+            expect(control.valid).withContext(`${value}`).toBeTrue();
+        }
+        for (const value of [0, -3, 1.5]) {
+            control.setValue(value);
+            expect(control.hasError("pattern")).withContext(`${value}`).toBeTrue();
+        }
+        control.setValue(null);
+        expect(control.hasError("required")).toBeTrue();
+        expect(control.hasError("pattern")).toBeFalse();
+    });
+
     it("should exclude current AI service name from existing names when not new", () => {
         component.aiServices = [
             { name: "AI Service 1" } as DigitalServiceAIServiceConfig,
@@ -293,5 +310,13 @@ describe("DigitalServicesAIServicesSidePanelComponent", () => {
         spyOn(component, "resetAIServices");
         await component.ngOnInit();
         expect(component.resetAIServices).not.toHaveBeenCalled();
+    });
+
+    it("should blank the AI model when the provider changes", () => {
+        component.ai = { aiProvider: "openai", aiModel: "claude-x" } as any;
+
+        component.onProviderChange();
+
+        expect(component.ai.aiModel).toBe("");
     });
 });

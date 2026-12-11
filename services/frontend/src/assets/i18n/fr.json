@@ -561,8 +561,8 @@
     "digital-services-resources": {
         "categories": {
             "label": "Tiers",
-            "collapse": "Réduire le bandeau",
-            "expand": "Développer le bandeau",
+            "collapse-resource": "Réduire le bandeau",
+            "expand-resource": "Développer le bandeau",
             "devices": "Terminaux",
             "networks": "Réseaux",
             "private-infrastructures": "Infrastructures privées",
@@ -613,8 +613,10 @@
         "edit": "Édition service IA",
         "ai-services": "Services IA",
         "ai-service": "Service IA",
+        "accessibility.ai-service": "Service IA",
         "configuration": "Paramètre du service IA",
         "error.service-already-exists": "Le service IA existe déjà",
+        "error.token-positive-integer": "Le nb de tokens doit être un entier positif.",
         "ai-description": "Configuration du service IA",
         "ai-description-text": "Configurez le service IA utilisé par votre service numérique. Le fournisseur, le modèle, le nombre de jetons et la localisation sont exigé par l'API EcoLogits afin de calculer les impacts environnementaux associé aux charges de travail d’inférence par IA."
     },
