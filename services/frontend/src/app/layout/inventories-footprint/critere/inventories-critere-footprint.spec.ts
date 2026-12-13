@@ -1,12 +1,27 @@
+// This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+// All content has been generated under the direct supervision of a named individual,
+// and under the AI.Backbone Orchestrator Compliance framework
+
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
+import {
+    type DefaultLabelFormatterCallbackParams,
+    EChartsOption,
+    SunburstSeriesOption,
+} from "echarts";
+import { Constants } from "src/constants";
 import { DecimalsPipe } from "src/app/core/pipes/decimal.pipe";
 import { IntegerPipe } from "src/app/core/pipes/integer.pipe";
+import {
+    CriteriaCalculated,
+    Impact,
+} from "src/app/core/interfaces/footprint.interface";
+import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
+import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
-import { Constants } from "src/constants";
 import { InventoriesFootprintComponent } from "../inventories-footprint.component";
 import { InventoriesCritereFootprintComponent } from "./inventories-critere-footprint.component";
 
@@ -17,6 +32,78 @@ describe("InventoriesCritereFootprintComponent", () => {
     let router: jasmine.SpyObj<Router>;
     let route: ActivatedRoute;
     let translateMock: any;
+
+    const emptyCriteriaCalculated = (): CriteriaCalculated => ({
+        footprints: [
+            {
+                data: "",
+                impacts: [],
+                total: { impact: 0, sip: 0 },
+                status: { ok: 0, error: 0, total: 0 },
+            },
+        ],
+        hasError: false,
+        total: { impact: 0, sip: 0 },
+    });
+
+    const testInventory = (enableDataInconsistency = false): Inventory => ({
+        id: 1,
+        name: "test",
+        creationDate: new Date(0),
+        lastUpdateDate: new Date(0),
+        workspace: "test",
+        dataCenterCount: 0,
+        physicalEquipmentCount: 0,
+        virtualEquipmentCount: 0,
+        applicationCount: 0,
+        enableDataInconsistency,
+        tasks: [],
+    });
+
+    const makeImpact = (
+        itemCategory: string | undefined,
+        itemType: string,
+        extra: Partial<Impact> = {},
+    ): Impact => ({
+        criteria: "Climate change",
+        sumSip: 1,
+        sumImpact: 1,
+        acvStep: "MANUFACTURING",
+        country: "",
+        entity: null,
+        equipment: itemType,
+        itemType,
+        itemCategory: itemCategory ?? "",
+        status: null,
+        impact: 1,
+        sip: 1,
+        statusIndicator: Constants.DATA_QUALITY_STATUS.ok,
+        countValue: 1,
+        ...extra,
+    });
+
+    const setCriteriaImpacts = (impacts: Impact[]) => {
+        component.criteriaFootprint = { label: "", unit: "kg", impacts };
+    };
+
+    const sunburstSeries = (
+        chart: EChartsOption,
+    ): SunburstSeriesOption | undefined => {
+        const seriesOptions = Array.isArray(chart.series)
+            ? chart.series
+            : chart.series
+              ? [chart.series]
+              : [];
+        return seriesOptions.find(
+            (series): series is SunburstSeriesOption => series.type === "sunburst",
+        );
+    };
+
+    const sunburstData = (
+        chart: EChartsOption,
+    ): NonNullable<SunburstSeriesOption["data"]> => {
+        return sunburstSeries(chart)?.data ?? [];
+    };
 
     beforeEach(async () => {
         footprintStore = {
@@ -217,6 +304,141 @@ describe("InventoriesCritereFootprintComponent", () => {
         ]);
     });
 
+    it("formats sunburst labels and tooltips for guarded and array callback data", () => {
+        footprintStore.filters = () => ({ country: [Constants.ALL] });
+        component.filterFields = ["country"];
+        setCriteriaImpacts([makeImpact("DEVICES", "Laptop")]);
+        const chart = component.renderChart(
+            emptyCriteriaCalculated(),
+            "equipment",
+            "kg",
+            testInventory(true),
+        );
+        const series = sunburstSeries(chart);
+        if (!series) throw new Error("Expected a sunburst series");
+        const labelOption = series.label;
+        const labelFormatter =
+            labelOption && typeof labelOption === "object"
+                ? labelOption.formatter
+                : undefined;
+        if (typeof labelFormatter !== "function") {
+            throw new Error("Expected a sunburst label formatter");
+        }
+        type LabelParams = Parameters<typeof labelFormatter>[0];
+        const labelParams = (
+            name: string,
+            data: LabelParams["data"],
+        ): LabelParams => ({
+            componentType: "series",
+            componentSubType: "sunburst",
+            componentIndex: 0,
+            name,
+            dataIndex: 0,
+            data,
+            value: 1,
+            $vars: [],
+            treePathInfo: [],
+        });
+
+        expect(
+            labelFormatter(
+                labelParams("Error item", {
+                    hasError: true,
+                } as LabelParams["data"]),
+            ),
+        ).toBe(
+            getLabelFormatter(true, true, "Error item"),
+        );
+        expect(
+            labelFormatter(
+                labelParams("No error", {
+                    hasError: false,
+                } as LabelParams["data"]),
+            ),
+        ).toBe(
+            "No error",
+        );
+        expect(labelFormatter(labelParams("No marker", {}))).toBe("No marker");
+        expect(
+            labelFormatter(
+                labelParams(
+                    "Null data",
+                    null as LabelParams["data"],
+                ),
+            ),
+        ).toBe("Null data");
+        expect(labelFormatter(labelParams("Primitive data", "value"))).toBe(
+            "Primitive data",
+        );
+
+        const disabledChart = component.renderChart(
+            emptyCriteriaCalculated(),
+            "equipment",
+            "kg",
+            testInventory(false),
+        );
+        const disabledSeries = sunburstSeries(disabledChart);
+        if (!disabledSeries) throw new Error("Expected a sunburst series");
+        const disabledLabelOption = disabledSeries.label;
+        const disabledLabelFormatter =
+            disabledLabelOption && typeof disabledLabelOption === "object"
+                ? disabledLabelOption.formatter
+                : undefined;
+        if (typeof disabledLabelFormatter !== "function") {
+            throw new Error("Expected a sunburst label formatter");
+        }
+        expect(
+            disabledLabelFormatter(
+                labelParams(
+                    "Disabled",
+                    { hasError: true } as LabelParams["data"],
+                ),
+            ),
+        ).toBe("Disabled");
+
+        const tooltipOption = Array.isArray(chart.tooltip)
+            ? chart.tooltip[0]
+            : chart.tooltip;
+        const tooltipFormatter = tooltipOption?.formatter;
+        if (typeof tooltipFormatter !== "function") {
+            throw new Error("Expected a sunburst tooltip formatter");
+        }
+        const tooltipParams = (
+            value: string | number,
+        ): DefaultLabelFormatterCallbackParams => ({
+            componentType: "series",
+            componentSubType: "sunburst",
+            componentIndex: 0,
+            seriesType: "sunburst",
+            seriesIndex: 0,
+            seriesName: "Sunburst",
+            name: "Laptop",
+            dataIndex: 0,
+            data: { name: "Laptop", value },
+            value,
+            color: "#123456",
+            $vars: [],
+        });
+
+        const arrayTooltip = String(
+            tooltipFormatter([tooltipParams("12.5")], ""),
+        );
+        expect(arrayTooltip).toContain("Laptop:");
+        expect(arrayTooltip).toContain("#123456");
+        expect(arrayTooltip).not.toContain("NaN");
+        expect(
+            String(tooltipFormatter(tooltipParams(12), "")),
+        ).toContain("Laptop:");
+        expect(String(tooltipFormatter([], ""))).toBe("");
+
+        const invalidTooltip = component.getSunburstTooltipHtml(
+            { name: "Laptop", value: "invalid" },
+            "kg",
+        );
+        expect(invalidTooltip).not.toContain("NaN");
+        expect(invalidTooltip).not.toContain("[object Object]");
+    });
+
     it("formats sunburst tooltips with the number format and unit of the selected view", () => {
         const kgTooltip = component.getSunburstTooltipHtml(
             { name: "Laptop", value: 1234.5678, color: "#123456" },
@@ -238,27 +460,23 @@ describe("InventoriesCritereFootprintComponent", () => {
     it("builds data consistency status per item in the Item view, worst first", () => {
         footprintStore.filters = () => ({ country: [Constants.ALL] });
         component.filterFields = ["country"];
-        component.criteriaFootprint = {
-            impacts: [
-                { itemCategory: "DEVICES", itemType: "Laptop", statusIndicator: "OK" },
-                { itemCategory: "DEVICES", itemType: "Laptop", statusIndicator: "ERROR" },
-                { itemCategory: "DEVICES", itemType: "Phone", statusIndicator: "ERREUR" },
-                { itemCategory: "DEVICES", itemType: "Screen", statusIndicator: "OK" },
-                {
-                    itemCategory: "EXTERNAL",
-                    equipment: "Cloud",
-                    sunburstServiceType: "cloud",
-                    sunburstProvider: "aws",
-                    statusIndicator: "ERROR",
-                },
-            ],
-        } as any;
+        setCriteriaImpacts([
+            makeImpact("DEVICES", "Laptop"),
+            makeImpact("DEVICES", "Laptop", { statusIndicator: "ERROR" }),
+            makeImpact("DEVICES", "Phone", { statusIndicator: "ERREUR" }),
+            makeImpact("DEVICES", "Screen"),
+            makeImpact("EXTERNAL", "Cloud", {
+                sunburstServiceType: "cloud",
+                sunburstProvider: "aws",
+                statusIndicator: "ERROR",
+            }),
+        ]);
 
         component.renderChart(
-            { footprints: [{} as any], hasError: true, total: { impact: 0, sip: 0 } },
+            emptyCriteriaCalculated(),
             "equipment",
             "kg",
-            {} as any,
+            testInventory(),
         );
 
         expect(component.xAxisInput).toEqual([
@@ -278,43 +496,34 @@ describe("InventoriesCritereFootprintComponent", () => {
     it("normalizes backend item categories and merges them with cloud/AI external services", () => {
         footprintStore.filters = () => ({ country: [Constants.ALL] });
         component.filterFields = ["country"];
-        const impact = (itemCategory: string | undefined, itemType: string, extra = {}) => ({
-            itemCategory,
-            itemType,
-            equipment: itemType,
-            impact: 1,
-            sip: 1,
-            ...extra,
-        });
-        component.criteriaFootprint = {
-            impacts: [
-                impact("Devices", "Laptop"),
-                impact("Infrastructure", "Server"),
-                impact("INFRASTRUCTURE", "Storage"),
-                impact("External Services", "SaaS"),
-                impact("Non_IT", "Vehicle"),
-                impact(undefined, "Mystery"),
-                impact("EXTERNAL", "Cloud", {
+        setCriteriaImpacts([
+            makeImpact("Devices", "Laptop"),
+            makeImpact("Infrastructure", "Server"),
+            makeImpact("INFRASTRUCTURE", "Storage"),
+            makeImpact("External Services", "SaaS"),
+            makeImpact("Non_IT", "Vehicle"),
+            makeImpact(undefined, "Mystery"),
+            makeImpact("EXTERNAL", "Cloud", {
                     sunburstServiceType: "cloud",
                     sunburstProvider: "aws",
                 }),
-                impact("EXTERNAL", "Cloud", {
+            makeImpact("EXTERNAL", "Cloud", {
                     sunburstServiceType: "cloud",
                     sunburstProvider: " AWS ",
                 }),
-            ],
-        } as any;
+        ]);
 
-        const chart: any = component.renderChart(
-            { footprints: [{} as any], hasError: false, total: { impact: 0, sip: 0 } },
+        const chart = component.renderChart(
+            emptyCriteriaCalculated(),
             "equipment",
             "kg",
-            {} as any,
+            testInventory(),
         );
-        const roots = chart.series[0].data;
-        const byName = (name: string) => roots.find((n: any) => n.name === name);
+        const roots = sunburstData(chart);
+        const byName = (name: string) =>
+            roots.find((node) => node.name === name);
 
-        expect(roots.map((n: any) => n.name)).toEqual([
+        expect(roots.map((node) => node.name)).toEqual([
             "inventories-footprint.sunburst-category.devices",
             "inventories-footprint.sunburst-category.infrastructure",
             "inventories-footprint.sunburst-category.externalServices",
@@ -322,17 +531,16 @@ describe("InventoriesCritereFootprintComponent", () => {
             "inventories-footprint.sunburst-category.unclassified",
         ]);
         expect(
-            byName("inventories-footprint.sunburst-category.infrastructure").children.map(
-                (c: any) => c.name,
-            ),
+            byName("inventories-footprint.sunburst-category.infrastructure")
+                ?.children?.map((node) => node.name),
         ).toEqual(["Server", "Storage"]);
 
         const external = byName("inventories-footprint.sunburst-category.externalServices");
-        expect(external.children.map((c: any) => c.name)).toEqual([
+        expect(external?.children?.map((node) => node.name)).toEqual([
             "SaaS",
             "inventories-footprint.sunburst-category.cloud",
         ]);
-        const providers = external.children[1].children;
+        const providers = external?.children?.[1].children;
         expect(providers).toEqual([jasmine.objectContaining({ name: "AWS", value: 2 })]);
     });
 
@@ -487,6 +695,75 @@ describe("InventoriesCritereFootprintComponent", () => {
                 percent: 33.333,
             }),
         ).toContain("{grey|");
+    });
+
+    function equipmentTree(impacts: any[], unit = Constants.PEOPLEEQ) {
+        component.criteriaFootprint = { impacts } as any;
+        const chart: any = component.renderChart(
+            { footprints: [{} as any], hasError: false, total: { impact: 1, sip: 1 } },
+            "equipment",
+            unit,
+            {} as any,
+        );
+        return chart.series[0].data;
+    }
+
+    it("groups mixed models under their type and retains blank/missing models as unclassified", () => {
+        const data = equipmentTree([
+            { itemCategory: "INFRASTRUCTURE", itemType: "Server", itemModel: " Model A ", sip: 2, impact: 20 },
+            { itemCategory: "INFRASTRUCTURE", itemType: "Server", itemModel: "", sip: 3, impact: 30 },
+            { itemCategory: "INFRASTRUCTURE", itemType: "Server", sip: 4, impact: 40 },
+        ]);
+
+        expect(data).toEqual([jasmine.objectContaining({
+            name: "inventories-footprint.sunburst-category.infrastructure",
+            children: [jasmine.objectContaining({
+                name: "Server",
+                children: [
+                    jasmine.objectContaining({ name: "Model A", value: 2 }),
+                    jasmine.objectContaining({ name: "inventories-footprint.sunburst-category.unclassified", value: 7 }),
+                ],
+            })],
+        })]);
+    });
+
+    it("uses service categories ahead of item category and groups absent providers without losing totals", () => {
+        const impacts = [
+            { itemCategory: "DEVICES", sunburstServiceType: "ai", equipment: "AI fallback", sip: 2, impact: 20 },
+            { itemCategory: "CUSTOM", sunburstServiceType: "ai", sunburstProvider: "", equipment: "AI fallback", sip: 3, impact: 30 },
+            { sunburstServiceType: "ai", sunburstProvider: " Azure ", sip: 4, impact: 40 },
+            { sunburstServiceType: "ai", sunburstProvider: "azure", sip: 5, impact: 50 },
+        ];
+        for (const [unit, multiplier] of [[Constants.PEOPLEEQ, 1], ["kg", 10]] as const) {
+            expect(equipmentTree(impacts, unit)).toEqual([jasmine.objectContaining({
+                name: "inventories-footprint.sunburst-category.externalServices",
+                children: [jasmine.objectContaining({
+                    name: "inventories-footprint.sunburst-category.ai",
+                    children: [
+                        jasmine.objectContaining({ name: "AI fallback", value: 5 * multiplier }),
+                        jasmine.objectContaining({ name: "Azure", value: 9 * multiplier }),
+                    ],
+                })],
+            })]);
+        }
+    });
+
+    it("matches empty values explicitly and excludes missing filter selections", () => {
+        component.filterFields = ["country"];
+        footprintStore.filters = () => ({ country: [Constants.EMPTY] });
+        const impacts = [
+            { itemCategory: "CUSTOM", equipment: "Unnamed type", country: "", sip: 2, impact: 20 },
+            { itemCategory: "CUSTOM", equipment: "Unnamed type", sip: 3, impact: 30 },
+            { itemCategory: "DEVICES", equipment: "Excluded", country: "France", sip: 100, impact: 100 },
+        ];
+        expect(equipmentTree(impacts)[0].children).toEqual([
+            jasmine.objectContaining({ name: "Unnamed type", value: 5 }),
+        ]);
+        expect(equipmentTree(impacts, "kg")[0].children).toEqual([
+            jasmine.objectContaining({ name: "Unnamed type", value: 50 }),
+        ]);
+        footprintStore.filters = () => ({});
+        expect(equipmentTree(impacts)).toEqual([]);
     });
 
     it("builds text and graph descriptions for lifecycle and top-three impacts", () => {

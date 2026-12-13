@@ -1,0 +1,24 @@
+
+# Persistent local installation diagnostics
+/.ai-sdlc/install-logs/
+
+# APM installer staging
+/.apm-dist/
+
+# Repo-graph local index
+/.mygraph/
+outputs/brownfield/*/knowledge-plane/
+
+# Backup and caches
+.state-backups/*
+.github/hooks/.cache/*
+
+
+# Temporary files
+tmp/
+/services/backend/e2e/work/
+services/backend/e2e/__pycache__/
+tools/repo-graph/__pycache__/
+
+# IDE settings
+.vscode/

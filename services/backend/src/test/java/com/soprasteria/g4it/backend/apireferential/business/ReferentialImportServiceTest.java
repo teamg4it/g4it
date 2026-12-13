@@ -255,6 +255,40 @@ class ReferentialImportServiceTest {
     }
 
     @Test
+    void shouldRejectMissingCategoryColumnWithoutPersistingOrClearingCache() throws IOException {
+        when(file.getBytes()).thenReturn("type\nLaptop\n".getBytes(StandardCharsets.UTF_8));
+        when(file.getOriginalFilename()).thenReturn("item-types.csv");
+
+        ImportReportRest report = referentialImportService.processItemTypeCsv(file, "org");
+
+        assertEquals(List.of("CSV column item_category is required"), report.getErrors());
+        verifyNoInteractions(referentialMapper, validator, persistenceService, cacheManager);
+    }
+
+    @ParameterizedTest
+    @MethodSource("missingItemCategories")
+    void shouldRejectInvalidCategoryWithoutPartiallySaving(String category) throws IOException {
+        when(file.getBytes()).thenReturn("type;item_category\nLaptop;DEVICES\n"
+                .getBytes(StandardCharsets.UTF_8));
+        when(file.getOriginalFilename()).thenReturn("item-types.csv");
+        ItemTypeRest rest = new ItemTypeRest();
+        rest.setItemCategory(category);
+        when(referentialMapper.csvItemTypeToRest(any())).thenReturn(rest);
+        when(validator.validate(rest)).thenReturn(Collections.emptySet());
+
+        ImportReportRest report = referentialImportService.processItemTypeCsv(file, "org");
+
+        assertEquals(1, report.getErrors().size());
+        assertTrue(report.getErrors().getFirst().contains("Invalid or missing item_category"));
+        verify(referentialMapper, never()).toItemTypeEntity(any());
+        verifyNoInteractions(persistenceService, cacheManager);
+    }
+
+    private static Stream<Arguments> missingItemCategories() {
+        return Stream.of(Arguments.of((String) null), Arguments.of(""), Arguments.of(" "));
+    }
+
+    @Test
     void testProcessMatchingItemCsv_Valid() throws IOException {
         String csv = "header1\nval1\n";
          when(file.getBytes()).thenReturn(csv.getBytes());
@@ -459,14 +493,14 @@ t;c;   ;com;1;true;s;ref;1
 
         String csv = """
     type;category;item_category;comment;default_lifespan;is_server;source;ref_default_item;version
-    t;c;Hardware;com;1;true;s;ref;1
+    t;c;Devices;com;1;true;s;ref;1
     """;
 
         when(file.getBytes()).thenReturn(csv.getBytes());
         when(file.getOriginalFilename()).thenReturn("test.csv");
 
         ItemTypeRest rest = new ItemTypeRest();
-        rest.setItemCategory("Hardware");
+        rest.setItemCategory("Devices");
         when(referentialMapper.csvItemTypeToRest(any())).thenReturn(rest);
 
         ConstraintViolation<ItemTypeRest> violation = mock(ConstraintViolation.class);
@@ -1067,12 +1101,12 @@ t;c;   ;com;1;true;s;ref;1
 
         String csv = """
             type;item_category
-            Laptop;Hardware
+            Laptop;Devices
             """;
 
         ItemTypeRest itemType = new ItemTypeRest();
         itemType.setOrganization("org");
-        itemType.setItemCategory("Hardware");
+        itemType.setItemCategory("Devices");
 
         @SuppressWarnings("unchecked")
         ConstraintViolation<ItemTypeRest> violation =
@@ -1721,11 +1755,11 @@ t;c;   ;com;1;true;s;ref;1
 
         String csv = """
             type;category;item_category;comment;default_lifespan;is_server;source;ref_default_item;version
-            Laptop;Device;Hardware;comment;5;false;ADEME;Default;1
+            Laptop;Device;Devices;comment;5;false;ADEME;Default;1
             """;
 
         ItemTypeRest item = new ItemTypeRest();
-        item.setItemCategory("Hardware");
+        item.setItemCategory("Devices");
 
         @SuppressWarnings("unchecked")
         ConstraintViolation<ItemTypeRest> violation =

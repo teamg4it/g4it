@@ -1,0 +1,175 @@
+workflow: feature-implementation
+feature: G4IT-48
+started: "2026-11-20T10:06:52Z"
+status: completed-with-skips
+trace_id: e6fa33d4-27cf-4d12-84a2-3c70d47d88da
+current_station: ""
+stations:
+  - id: constitution
+    status: passed
+    started: "2026-11-20T10:07:01Z"
+    completed: "2026-11-20T10:18:37Z"
+    gate: pass
+  - id: brownfield-context
+    status: passed
+    started: "2026-11-20T10:34:33Z"
+    completed: "2026-11-20T10:38:13Z"
+    gate: pass
+  - id: requirements-validation
+    status: passed
+    started: "2026-11-20T10:58:26Z"
+    completed: "2026-11-20T10:59:58Z"
+    gate: pass
+  - id: specification
+    status: passed
+    started: "2026-11-20T11:50:30Z"
+    completed: "2026-11-20T11:52:46Z"
+    gate: pass
+  - id: clarification
+    status: passed
+    started: "2026-11-20T12:05:51Z"
+    completed: "2026-11-20T12:14:31Z"
+    gate: pass
+  - id: architecture-review
+    status: passed
+    started: "2026-11-20T13:03:22Z"
+    completed: "2026-11-20T13:12:15Z"
+    gate: pass
+  - id: plan
+    status: passed
+    started: "2026-11-20T13:17:05Z"
+    completed: "2026-11-20T13:23:14Z"
+    gate: pass
+  - id: tasks
+    status: passed
+    started: "2026-11-20T13:57:41Z"
+    completed: "2026-11-20T14:01:11Z"
+    gate: pass
+  - id: implementation
+    status: passed
+    started: "2026-11-26T11:05:49Z"
+    completed: "2026-11-26T11:11:09Z"
+    gate: pass
+  - id: quality-validation
+    status: passed
+    started: "2026-11-26T11:13:40Z"
+    completed: "2026-11-27T13:42:25Z"
+    gate: pass
+  - id: quality-validation/lint-analysis
+    status: passed
+    started: "2026-11-26T13:55:03Z"
+    completed: "2026-11-26T17:33:49Z"
+    gate: warning
+    parent: quality-validation
+  - id: quality-validation/static-analysis
+    status: passed
+    started: "2026-11-26T15:28:56Z"
+    completed: "2026-11-26T17:21:59Z"
+    gate: warning
+    parent: quality-validation
+  - id: quality-validation/security-sast
+    status: passed
+    started: "2026-11-27T09:30:14Z"
+    completed: "2026-11-27T09:30:22Z"
+    gate: warning
+    parent: quality-validation
+  - id: quality-validation/dependency-audit
+    status: passed
+    started: "2026-11-27T11:04:29Z"
+    completed: "2026-11-27T11:08:30Z"
+    gate: warning
+    parent: quality-validation
+  - id: quality-validation/coverage
+    status: passed
+    started: "2026-11-27T13:02:40Z"
+    completed: "2026-11-27T13:27:17Z"
+    gate: pass
+    parent: quality-validation
+  - id: quality-validation/security-dast
+    status: skipped
+    started: "2026-11-27T12:07:28Z"
+    completed: "2026-11-27T12:07:28Z"
+    gate: skipped-by-user
+    parent: quality-validation
+  - id: quality-validation/quality-report
+    status: passed
+    started: "2026-11-27T13:36:05Z"
+    completed: "2026-11-27T13:42:25Z"
+    gate: warning
+    parent: quality-validation
+  - id: pr-validation
+    status: passed
+    started: "2026-11-27T13:51:21Z"
+    completed: "2026-11-27T16:30:07Z"
+    gate: pass
+  - id: pr-validation/validate-pr-auto
+    status: passed
+    started: "2026-11-27T13:51:21Z"
+    completed: "2026-11-27T13:53:08Z"
+    gate: warning
+    parent: pr-validation
+  - id: pr-validation/validate-yaml-workflows
+    status: passed
+    started: "2026-11-27T14:49:58Z"
+    completed: "2026-11-27T14:50:04Z"
+    gate: pass
+    parent: pr-validation
+  - id: pr-validation/validate-test-gaps
+    status: passed
+    started: "2026-11-27T14:50:47Z"
+    completed: "2026-11-27T14:51:26Z"
+    gate: pass
+    parent: pr-validation
+  - id: pr-validation/a0-intake
+    status: passed
+    started: "2026-11-27T14:57:22Z"
+    completed: "2026-11-27T14:58:19Z"
+    gate: pass
+    parent: pr-validation
+  - id: pr-validation/a1-policy-validation
+    status: passed
+    started: "2026-11-27T15:04:37Z"
+    completed: "2026-11-27T15:05:05Z"
+    gate: pass
+    parent: pr-validation
+  - id: pr-validation/a2-security-static
+    status: passed
+    started: "2026-11-27T15:06:04Z"
+    completed: "2026-11-27T15:22:11Z"
+    gate: warning
+    parent: pr-validation
+  - id: pr-validation/a3-prompt-injection
+    status: passed
+    started: "2026-11-27T15:49:45Z"
+    completed: "2026-11-27T15:51:22Z"
+    gate: pass
+    parent: pr-validation
+  - id: pr-validation/a4-red-team
+    status: passed
+    started: "2026-11-27T15:54:52Z"
+    completed: "2026-11-27T15:55:36Z"
+    gate: warning
+    parent: pr-validation
+  - id: pr-validation/a5-sandbox-simulation
+    status: passed
+    started: "2026-11-27T15:57:36Z"
+    completed: "2026-11-27T15:58:48Z"
+    gate: pass
+    parent: pr-validation
+  - id: pr-validation/a6-policy-gate
+    status: passed
+    started: "2026-11-27T16:02:39Z"
+    completed: "2026-11-27T16:07:13Z"
+    gate: warning
+    parent: pr-validation
+  - id: pr-validation/a7-update
+    status: passed
+    started: "2026-11-27T16:21:40Z"
+    completed: "2026-11-27T16:30:07Z"
+    gate: pass
+    parent: pr-validation
+  - id: quality-gate
+    status: passed
+    started: "2026-11-27T16:41:45Z"
+    completed: "2026-11-27T16:44:16Z"
+    gate: warning

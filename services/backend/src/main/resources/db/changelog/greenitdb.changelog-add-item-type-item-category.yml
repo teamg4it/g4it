@@ -1,3 +1,7 @@
+# This file has been created (totally or partially) with the assistance of artificial intelligence tools.
+# All content has been generated under the direct supervision of a named individual,
+# and under the AI.Backbone Orchestrator Compliance framework
+
 databaseChangeLog:
   - changeSet:
       id: add-item-type-item-category
@@ -24,6 +28,14 @@ databaseChangeLog:
             sql: >
               UPDATE ref_item_type
               SET item_category = CASE
+                  WHEN LOWER(TRIM(type)) IN (
+                      'terminal', 'smartphone', 'mobile phone', 'laptop', 'desktop', 'monitor', 'printer'
+                  ) THEN 'Devices'
+                  WHEN LOWER(TRIM(type)) IN (
+                      'cloud', 'cloud service', 'cloud services', 'cloud_services',
+                      'ai', 'ai service', 'ai services', 'ai_service', 'ai_services',
+                      'arcelor microsoft cloud'
+                  ) THEN 'External Services'
                   WHEN type = ANY (ARRAY[
                       'MAIN_Printer',
                       'SOPRA-STERIA-GROUP_PC de bureau',
@@ -206,12 +218,9 @@ databaseChangeLog:
                       'Technical room'
                   ]) THEN 'Non_IT'
 
-                  WHEN type = 'Arcelor Microsoft Cloud'
-                      THEN 'External Services'
-
-                  ELSE item_category
+                  ELSE 'Infrastructure'
               END
-              WHERE item_category IS NULL 
+              WHERE item_category IS NULL
 
   - changeSet:
       id: require-item-type-item-category
