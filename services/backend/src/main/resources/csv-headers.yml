@@ -379,6 +379,8 @@ filesystem.config.headers:
       optional: false
     - name: "batchName"
       optional: false
+    - name: "acvStep"
+      optional: true
     - name: "criteria"
       optional: false
     - name: "category"

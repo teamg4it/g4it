@@ -289,8 +289,8 @@ public class ReferentialGetService {
     }
 
     /**
-     * Get the referential item impacts for a Non-IT activity reference and criterion, summed across
-     * all lifecycle steps (e.g. TRANSPORTATION, MANUFACTURING, END_OF_LIFE) found in ref_item_impact.
+     * Get the referential item impacts for a Non-IT activity reference and criterion, one row per
+     * lifecycle step (e.g. TRANSPORTATION, MANUFACTURING, END_OF_LIFE) found in ref_item_impact.
      * Tries the workspace-specific entries first, then falls back to the global (non workspace-specific) entries.
      *
      * @param reference   the activity reference code (matched against ItemImpact.name)

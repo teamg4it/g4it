@@ -592,7 +592,7 @@ public class EvaluateService {
             }
 
             List<OutNonItActivity> outNonItActivities = new ArrayList<>(
-                    nonItActivities.size() * Math.max(criteriaSetup.criteriaCodes().size(), 1));
+                    nonItActivities.size() * Math.max(criteriaSetup.criteriaCodes().size(), 1) * Math.max(runCtx.lifecycleSteps().size(), 1));
             for (InNonItActivity nonItActivity : nonItActivities) {
                 processOneNonItActivity(runCtx, state, nonItActivity, outNonItActivities);
             }
@@ -619,13 +619,18 @@ public class EvaluateService {
             List<ItemImpact> refImpacts = referentialGetService.getNonItActivityItemImpacts(
                     nonItActivity.getReference(), criterion, workspaceId);
 
-            OutNonItActivity outNonItActivity = toOutNonItActivity(runCtx.taskId(), nonItActivity, criterion, refImpacts,
-                    criteriaSetup.criteriaUnitMap(), criteriaSetup.refSip());
-            outNonItActivities.add(outNonItActivity);
-            if (evaluateReportBO.isExport()) {
-                printers.nonItActivity().printRecord(nonItActivityImpactToCsvRecord.toCsv(runCtx.context(), runCtx.taskId(), runCtx.inventoryName(), nonItActivity, outNonItActivity));
+            // emit one output row per lifecycle step found in ref_item_impact, mirroring equipment's pattern;
+            // when no impact factor is found, emit a single NOK row with no lifecycle step
+            List<ItemImpact> impactsToProcess = refImpacts.isEmpty() ? Collections.singletonList(null) : refImpacts;
+            for (ItemImpact refImpact : impactsToProcess) {
+                OutNonItActivity outNonItActivity = toOutNonItActivity(runCtx.taskId(), nonItActivity, criterion, refImpact,
+                        criteriaSetup.criteriaUnitMap(), criteriaSetup.refSip());
+                outNonItActivities.add(outNonItActivity);
+                if (evaluateReportBO.isExport()) {
+                    printers.nonItActivity().printRecord(nonItActivityImpactToCsvRecord.toCsv(runCtx.context(), runCtx.taskId(), runCtx.inventoryName(), nonItActivity, outNonItActivity));
+                }
+                evaluateReportBO.setNbNonItActivityLines(evaluateReportBO.getNbNonItActivityLines() + 1);
             }
-            evaluateReportBO.setNbNonItActivityLines(evaluateReportBO.getNbNonItActivityLines() + 1);
         }
 
         state.processed++;
@@ -1152,31 +1157,27 @@ public class EvaluateService {
     private OutNonItActivity toOutNonItActivity(final Long taskId,
                                                  final InNonItActivity nonItActivity,
                                                  final String criterion,
-                                                 final List<ItemImpact> refImpacts,
+                                                 final ItemImpact refImpact,
                                                  final Map<String, String> criteriaUnitMap,
                                                  final Map<String, Double> refSip) {
         final Long quantity = nonItActivity.getQuantity();
-        final boolean isOk = !refImpacts.isEmpty();
-        // sum the impact value across all lifecycle steps found in ref_item_impact for this name/criterion
-        final double totalValue = refImpacts.stream()
-                .map(ItemImpact::getValue)
-                .filter(Objects::nonNull)
-                .mapToDouble(Double::doubleValue)
-                .sum();
-        final Double unitImpact = isOk ? quantity * totalValue : 0d;
+        final boolean isOk = refImpact != null && refImpact.getValue() != null;
+        final double value = isOk ? refImpact.getValue() : 0d;
+        final Double unitImpact = isOk ? quantity * value : 0d;
         final Double sipValue = refSip.get(criterion);
         final Double peopleEqImpact = isOk && sipValue != null && sipValue != 0 ? unitImpact / sipValue : 0d;
         final Set<String> errors = isOk ? null :
                 Set.of(String.format("No impact factor found for reference '%s' and criterion '%s'", nonItActivity.getReference(), criterion));
-        final String category = refImpacts.stream().map(ItemImpact::getCategory).filter(Objects::nonNull).findFirst().orElse(null);
-        final String unit = refImpacts.stream().map(ItemImpact::getUnit).filter(Objects::nonNull).findFirst()
-                .orElseGet(() -> criteriaUnitMap.get(criterion));
+        final String category = refImpact == null ? null : refImpact.getCategory();
+        final String lifecycleStep = refImpact == null ? null : refImpact.getLifecycleStep();
+        final String unit = refImpact != null && refImpact.getUnit() != null ? refImpact.getUnit() : criteriaUnitMap.get(criterion);
         final List<String> commonFilters = nonItActivity.getEntity() == null ? List.of() : List.of(nonItActivity.getEntity());
 
         return OutNonItActivity.builder()
                 .taskId(taskId)
                 .name(nonItActivity.getActivityName())
                 .criterion(criterion)
+                .lifecycleStep(lifecycleStep)
                 .category(category)
                 .reference(nonItActivity.getReference())
                 .statusIndicator(isOk ? "OK" : "NOK")

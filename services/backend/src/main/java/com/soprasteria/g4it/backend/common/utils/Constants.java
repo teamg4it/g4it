@@ -149,4 +149,11 @@ public final class Constants {
             "Non_IT"
     );
 
+    /**
+     * Macro category for Non-IT activities (travel, consumables, rooms...). Every
+     * OutNonItActivity row belongs to this category by definition, independently of any
+     * ref_item_type match.
+     */
+    public static final String NON_IT_ITEM_CATEGORY = "Non_IT";
+
 }

@@ -54,8 +54,8 @@ public class OutNonItActivityService {
     }
 
     /**
-     * Enrich non-IT activities with item type and item category, resolved from the reference,
-     * mirroring InventoryIndicatorService#getEquipmentIndicators.
+     * every OutNonItActivity row is a Non-IT activity by definition, so the macro category is always
+     * {@link Constants#NON_IT_ITEM_CATEGORY}.
      *
      * @param nonItActivities the non-IT activities to enrich.
      * @param organization    the organization.
@@ -67,7 +67,6 @@ public class OutNonItActivityService {
                 .findByWorkspaceIdOrWorkspaceIdIsNull(workspaceId).stream()
                 .filter(itemType -> itemType.getOrganization() == null
                         || Objects.equals(itemType.getOrganization(), organization))
-                .filter(itemType -> itemType.getItemCategory() != null)
                 .sorted(Comparator
                         .comparing((ItemType itemType) -> !Objects.equals(itemType.getWorkspaceId(), workspaceId))
                         .thenComparing(itemType -> !Objects.equals(itemType.getOrganization(), organization)))
@@ -91,7 +90,7 @@ public class OutNonItActivityService {
                 itemType = itemTypesByType.get(nonItActivity.getReference());
             }
             nonItActivity.setItemType(itemType == null ? nonItActivity.getReference() : itemType.getType());
-            nonItActivity.setItemCategory(itemType == null ? "INFRASTRUCTURE" : itemType.getItemCategory());
+            nonItActivity.setItemCategory(Constants.NON_IT_ITEM_CATEGORY);
         });
     }
 
