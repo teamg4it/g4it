@@ -25,6 +25,7 @@ public interface NonItActivityImpactToCsvRecord {
                 now.format(Constants.LOCAL_DATE_TIME_FORMATTER_MS),
                 now.toLocalDate().toString(),
                 taskId.toString(),
+                print(outNonItActivity.getLifecycleStep()),
                 CriteriaUtils.transformCriteriaKeyToCriteriaName(StringUtils.snakeToKebabCase(outNonItActivity.getCriterion())),
                 print(outNonItActivity.getCategory()),
                 print(outNonItActivity.getSubcategory()),

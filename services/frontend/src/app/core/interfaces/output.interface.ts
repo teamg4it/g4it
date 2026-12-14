@@ -85,6 +85,7 @@ export interface OutApplicationsRest {
 export interface OutNonItActivityRest {
     name: string;
     criterion: string;
+    lifecycleStep?: string;
     category?: string;
     subcategory?: string;
     reference: string;

@@ -733,6 +733,8 @@ components:
           type: string
         criterion:
           type: string
+        lifecycleStep:
+          type: string
         category:
           type: string
         subcategory:

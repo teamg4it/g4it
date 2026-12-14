@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-out-nonitactivities-lifecycle-step
+      author: G4IT Dev Team
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: out_nonitactivities
+                columnName: lifecycle_step
+      changes:
+        - addColumn:
+            tableName: out_nonitactivities
+            columns:
+              - column:
+                  name: lifecycle_step
+                  type: varchar(255)
+      rollback:
+        - dropColumn:
+            tableName: out_nonitactivities
+            columnName: lifecycle_step

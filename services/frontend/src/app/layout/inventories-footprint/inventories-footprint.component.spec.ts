@@ -170,6 +170,14 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
             );
         });
 
+        it("should map the backend lifecycle step to the translated acvStep", () => {
+            const [impact] = component.transformOutNonItActivities([
+                activity({ lifecycleStep: "MANUFACTURING" }),
+            ]);
+
+            expect(impact.acvStep).toBe("FABRICATION");
+        });
+
         it("should not use the descriptive category column as item category", () => {
             const [impact] = component.transformOutNonItActivities([
                 activity({ category: "Architecture", itemCategory: undefined }),

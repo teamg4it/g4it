@@ -37,6 +37,8 @@ public class OutNonItActivity {
 
     private String criterion;
 
+    private String lifecycleStep;
+
     private String category;
 
     private String subcategory;
