@@ -139,14 +139,17 @@ export class PanelServerParametersComponent {
 
     private defaultHostForType(type: string | undefined, serverTypes: Host[]): Host {
         let hostName: string;
-        if (type === "Compute") {
+        const normalizedType = type?.toLowerCase();
+        if (normalizedType === "compute") {
             hostName = "Server Compute M";
-        } else if (type === "Storage") {
+        } else if (normalizedType === "storage") {
             hostName = "Server Storage M";
         } else {
-            hostName = "Medium AI Server";
+            hostName = "AI Server M";
         }
-        return serverTypes[serverTypes.findIndex((x) => x.value === hostName)];
+        // The reference value may carry a suffix after the default name, so match its start (case-insensitive)
+        const prefix = hostName.toLowerCase();
+        return serverTypes.find((x) => x.value?.toLowerCase().startsWith(prefix))!;
     }
 
     private applyDefaultCharacteristics(srv: DigitalServiceServerConfig) {
@@ -209,7 +212,7 @@ export class PanelServerParametersComponent {
         private readonly router: Router,
         private readonly route: ActivatedRoute,
         public userService: UserService,
-    ) { }
+    ) {}
 
     setDefaultForm(type: string) {
         if (!this.current?.host?.code) return;
