@@ -17,6 +17,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceL
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceRepository;
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceVersionRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InDatacenterRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.InAiServiceRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InPhysicalEquipmentRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InVirtualEquipmentRepository;
 import com.soprasteria.g4it.backend.apiparameterai.repository.InAiParameterRepository;
@@ -77,6 +78,8 @@ public class DigitalServiceService {
     private InAiParameterRepository inAiParameterRepository;
     @Autowired
     private InAiInfrastructureRepository inAiInfrastructureRepository;
+    @Autowired
+    private InAiServiceRepository inAiServiceRepository;
     @Autowired
     private DigitalServiceLinkRepository digitalServiceLinkRepository;
     @Value("${batch.local.working.folder.base.path:}")
@@ -153,6 +156,7 @@ public class DigitalServiceService {
         inDatacenterRepository.deleteByDigitalServiceUid(digitalServiceUid);
         inAiParameterRepository.deleteByDigitalServiceUid(digitalServiceUid);
         inAiInfrastructureRepository.deleteByDigitalServiceUid(digitalServiceUid);
+        inAiServiceRepository.deleteByDigitalServiceUid(digitalServiceUid);
         digitalServiceRepository.deleteByUidNative(digitalServiceUid);
     }
 

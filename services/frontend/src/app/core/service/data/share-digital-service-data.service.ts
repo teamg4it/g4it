@@ -11,6 +11,7 @@ import { Observable } from "rxjs";
 import { Constants } from "src/constants";
 import { DigitalService } from "../../interfaces/digital-service.interfaces";
 import {
+    InAiServiceRest,
     InDatacenterRest,
     InPhysicalEquipmentRest,
     InVirtualEquipmentRest,
@@ -44,6 +45,15 @@ export class ShareDigitalServiceDataService {
     ): Observable<InVirtualEquipmentRest[]> {
         return this.http.get<InVirtualEquipmentRest[]>(
             `${endpoint}/${shareToken}/${endpointDs}/${uid}/inputs/virtual-equipments`,
+        );
+    }
+
+    getSharedAiServices(
+        uid: string | null,
+        shareToken: string,
+    ): Observable<InAiServiceRest[]> {
+        return this.http.get<InAiServiceRest[]>(
+            `${endpoint}/${shareToken}/${endpointDs}/${uid}/inputs/ai-services`,
         );
     }
     getReferentialData(uid: string, shareToken: string): Observable<unknown> {

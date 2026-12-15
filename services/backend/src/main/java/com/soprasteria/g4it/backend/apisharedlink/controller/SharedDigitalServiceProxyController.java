@@ -37,6 +37,7 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
     private InPhysicalEquipmentService inPhysicalEquipmentService;
     private InDatacenterService inDatacenterService;
     private InVirtualEquipmentService inVirtualEquipmentService;
+    private InAiServiceService inAiServiceService;
     private DigitalServiceReferentialService digitalServiceReferentialService;
     private DigitalServiceReferentialRestMapper digitalServiceReferentialRestMapper;
     private DigitalServiceVersionService digitalServiceVersionService;
@@ -75,6 +76,12 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
     public ResponseEntity<List<InVirtualEquipmentRest>> getSharedDigitalServiceInputsVirtualEquipmentsRest(String digitalServiceVersionUid,
                                                                                                            String shareId) {
         return ResponseEntity.ok().body(inVirtualEquipmentService.getByDigitalServiceVersion(digitalServiceVersionUid));
+    }
+
+    @Override
+    public ResponseEntity<List<InAiServiceRest>> getSharedDigitalServiceInputsAiServicesRest(String digitalServiceVersionUid,
+                                                                                             String shareId) {
+        return ResponseEntity.ok().body(inAiServiceService.getByDigitalServiceVersion(digitalServiceVersionUid));
     }
 
     @Override

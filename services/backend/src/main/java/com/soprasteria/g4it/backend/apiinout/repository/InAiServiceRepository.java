@@ -11,6 +11,8 @@ import com.soprasteria.g4it.backend.apiinout.modeldb.InAiService;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -91,6 +93,15 @@ public interface InAiServiceRepository extends JpaRepository<InAiService, Long> 
     void deleteByDigitalServiceVersionUid(String digitalServiceVersionUid);
 
     /**
+     * Delete AI services of one digital service
+     *
+     * @param digitalServiceUid digital service Identifier
+     */
+    @Transactional
+    @Modifying
+    void deleteByDigitalServiceUid(String digitalServiceUid);
+
+    /**
      * Delete AI services of one digital service version matching the given service names.
      *
      * @param digitalServiceVersionUid digital service version Identifier
@@ -107,4 +118,25 @@ public interface InAiServiceRepository extends JpaRepository<InAiService, Long> 
      * @return count
      */
     long countByDigitalServiceVersionUid(String digitalServiceVersionUid);
+
+    /**
+     * Copy all AI services of one digital service version into a new digital service version.
+     *
+     * @param oldUid the digital service version uid to copy from
+     * @param newUid the digital service version uid to copy to
+     */
+    @Modifying
+    @Transactional
+    @Query(value = """
+            INSERT INTO in_aiservices (
+                service_name, inventory_id, digital_service_uid, provider, model, output_tokens,
+                location, common_filters, source, creation_date, last_update_date, digital_service_version_uid
+            )
+            SELECT
+                service_name, inventory_id, digital_service_uid, provider, model, output_tokens,
+                location, common_filters, source, NOW(), NOW(), :newUid
+            FROM in_aiservices
+            WHERE digital_service_version_uid = :oldUid
+            """, nativeQuery = true)
+    void copyForVersion(@Param("oldUid") String oldUid, @Param("newUid") String newUid);
 }
