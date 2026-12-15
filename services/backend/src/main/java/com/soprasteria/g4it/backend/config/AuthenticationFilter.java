@@ -48,7 +48,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             "\\/referential\\/boaviztapi\\/.*",
             "\\/referential\\/ecologits\\/.*",
             "\\/ecomindai\\/aiModelConfig\\/.*",
-            "\\/shared\\/.*"
+            "\\/shared\\/.*",
+            "\\/documents\\/declarations\\/.*"
     };
 
     /**
