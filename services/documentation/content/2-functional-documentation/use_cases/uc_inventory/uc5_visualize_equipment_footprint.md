@@ -93,7 +93,7 @@ Step5-->|New filters selected|Step6[View is updated according to the filters]
 | Reference | Group                      | Elements               | Sub-Elements              | Type   | Description                                                                                                                                                                                        |
 | --------- | -------------------------- | ---------------------- | ------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |           | Global Vision (People eq.) |                        |                           | group  |                                                                                                                                                                                                    |
-| 1         |                            | Filters                |                           | list   | <li><u>_initialization rules_</u>: The possible values are 'Lifecycle', 'Country', 'Entity', 'Equipment' and 'Status'. By default, 'Lifecycle' is selected.                                        |
+| 1         |                            | Filters                |                           | list   | <li><u>_initialization rules_</u>: The possible values are 'Lifecycle', 'Item', 'Country', 'Entity' and 'Status'. By default, 'Lifecycle' is selected.                                        |
 | 2         |                            | Graph                  |                           | radar  | <li><u>_initialization rules_</u>:The axes of the radar correspond of the criteria selected for inventory for the last estimate. Value based on the selected filters.                              |
 | 3         |                            | Legend                 |                           | list   | <li><u>_initialization rules_</u>: Items are the values available for the selected filter for the inventory. <br>Each item is clickable and filter the graph. Value based on the selected filters. |
 | 4         |                            | Data consistency       |                           | button | <li><u>_action rules_</u>: Click to view graph of data consistency for all criteria. See [Global concepts/ Data consistency](../../global_concepts/uc1_dataconsistency.md)</li>                    |
@@ -144,13 +144,43 @@ Step5-->|New filters selected|Step6[View is updated according to the filters]
 | Reference | Group                      | Elements                            | Sub-Elements            | Type   | Description                                                                                                                                                                                        |
 | --------- | -------------------------- | ----------------------------------- | ----------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |           | Global Vision (People eq.) |                                     |                         | group  |                                                                                                                                                                                                    |
-| 1         |                            | Filters                             |                         | list   | <li><u>_initialization rules_</u>: The possible values are 'Lifecycle', 'Country', 'Entity', 'Equipment' and 'Status'. By default, 'Lifecycle' is selected.                                        |
+| 1         |                            | Filters                             |                         | list   | <li><u>_initialization rules_</u>: The possible values are 'Lifecycle', 'Item', 'Country', 'Entity' and 'Status'. By default, 'Lifecycle' is selected.                                        |
 | 2         |                            | Graph                               |                         | radar  | <li><u>_initialization rules_</u>:The axes of the radar correspond of the criteria selected for inventory for the last estimate. Value based on the selected filters.                              |
 | 3         |                            | Legend                              |                         | list   | <li><u>_initialization rules_</u>: Items are the values available for the selected filter for the inventory. <br>Each item is clickable and filter the graph. Value based on the selected filters. |
 | 4         |                            | Data consistency                    |                         | button | <li><u>_action rules_</u>: Click to view graph of data consistency for the selected criteria. See [Global concepts/ Data consistency](../../global_concepts/uc1_dataconsistency.md)</li>           |
 | 5         |                            | Back to Multi Criteria View         | Particulate matter      | button  | <li><u>_initialization rules_</u>: On Click of this button multi-criteria view will be visible.                                                                         |
 
 {{% /expand %}}
+
+#### Item view: sunburst chart
+![uc5_visualize_equipment_footprint_sunburst.png](../images/uc5_visualize_equipment_footprint_sunburst.png)
+When a single criterion is selected and the **Item** filter (formerly *Equipment*) is chosen in the filter list, the semi-donut chart is replaced by a **sunburst chart**. It lets the user explore the contribution of each item to the impact through up to three hierarchical levels:
+
+| Level | Content                                                                                                 | Examples                                                |
+| ----- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1     | **Item category**                                                                                       | Devices, Infrastructure, Ext. services, Non-IT          |
+| 2     | **Item**: the equipment type, the service type (cloud / AI) or the Non-IT activity reference            | Laptop, Compute Server, Cloud services, AI services     |
+| 3     | Detailed breakdown, when available: the equipment name, or the provider for cloud and AI services       | A laptop name, AWS, Azure, OpenAI, MistralAI            |
+
+**Behavior**
+
+-   The 'Item' label is the second entry of the filter list (Lifecycle, Item, Country, Entity, Status).
+-   The **item category** comes from the `item_category` column of the `Item Type` reference data (see [Referential formats](../uc_administration/uc_administration_update_referential/csv_formats.md)). Allowed values are `Devices`, `External Services`, `Infrastructure` and `Non_IT`.
+-   For a physical equipment, the item type is found first from the equipment reference (`ref_default_item`), then from the equipment type. When no item type matches, the equipment is classified under **Infrastructure**.
+-   **Cloud services** and **AI services** do not use the item type / item category mapping: they are always classified under **Ext. services**, then **Cloud services** or **AI services** at the second level, and by provider (upper case) at the third level. When the provider is empty, the equipment name is displayed instead.
+-   **Non-IT activities** are always classified under **Non-IT**; the second level is the activity reference and there is no third level.
+-   When some equipment of an item has no name, it is grouped under **Unclassified** at the third level.
+-   The chart values follow the selected unit (people eq. or the unit of the criterion) and the active filters; the tooltip shows the name and the value of the hovered segment.
+-   The data consistency graph lists only the items (second level) having inconsistent data, the worst first. When data consistency is enabled on the inventory, segments with errors are flagged in the chart.
+
+**Classification rules summary**
+
+| Source             | Classification                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| Physical equipment | Item category (from item type: reference, then equipment type) → Equipment type → Equipment name |
+| Cloud services     | Ext. services → Cloud services → Provider                                                        |
+| AI services        | Ext. services → AI services → Provider                                                           |
+| Non-IT activities  | Non-IT → Activity reference                                                                      |
 
 ### View dedicated for data consistency
 
