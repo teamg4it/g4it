@@ -15,9 +15,10 @@ import {
     SimpleChanges,
 } from "@angular/core";
 import { EChartsOption } from "echarts";
+import { NgxEchartsDirective } from "ngx-echarts";
 import {
-    DigitalServiceCloudImpact,
     DigitalServiceAiImpact,
+    DigitalServiceCloudImpact,
     DigitalServiceNetworksImpact,
     DigitalServiceServersImpact,
     DigitalServiceTerminalsImpact,
@@ -36,10 +37,9 @@ import * as LifeCycleUtils from "src/app/core/utils/lifecycle";
 import { AbstractDashboard } from "src/app/layout/inventories-footprint/abstract-dashboard";
 import { Constants } from "src/constants";
 import { StackBarChartComponent } from "../../../common/stack-bar-chart/stack-bar-chart.component";
-import { NgxEchartsDirective } from "ngx-echarts";
 
-import { RadioButtonModule } from "primeng/radiobutton";
 import { FormsModule } from "@angular/forms";
+import { RadioButtonModule } from "primeng/radiobutton";
 
 @Component({
     selector: "app-bar-chart",
@@ -49,7 +49,7 @@ import { FormsModule } from "@angular/forms";
         StackBarChartComponent,
         NgxEchartsDirective,
         RadioButtonModule,
-        FormsModule
+        FormsModule,
     ],
 })
 export class BarChartComponent extends AbstractDashboard implements OnChanges {
@@ -76,7 +76,7 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
 
     criteriaMap: StatusCountMap = {};
     xAxisInput: string[] = [];
-    
+
     terminalsOptions = [
         {
             key: "type",
@@ -132,7 +132,6 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes) {
-
             switch (this.selectedParam) {
                 case Constants.NETWORK:
                     this.options = this.loadStackBarOptionNetwork(this.networkData);
@@ -147,7 +146,9 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
                     this.options = this.loadStackBarOptionAi(this.aiData);
                     break;
                 case Constants.SERVER:
-                    this.options = this.barChartChild ? this.loadStackBarOptionServerChild(this.serverData) : this.loadStackBarOptionServer(this.serverData);
+                    this.options = this.barChartChild
+                        ? this.loadStackBarOptionServerChild(this.serverData)
+                        : this.loadStackBarOptionServer(this.serverData);
                     break;
             }
         }
@@ -205,10 +206,7 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
                         focus: "series",
                     },
                     itemStyle: {
-                        color: createStackBarGradientColor(
-                            index,
-                            impact.items.length,
-                        ),
+                        color: createStackBarGradientColor(index, impact.items.length),
                     },
                 });
             }
@@ -330,7 +328,7 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
 
         this.xAxisInput = xAxis;
         this.criteriaMap = okMap;
-        return this.createChartOption(xAxis, yAxis, okMap, isTerminal);
+        return this.createChartOption(xAxis, yAxis, okMap, isTerminal, isAiService);
     }
 
     private createChartOption(
@@ -338,11 +336,12 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
         yAxis: any[],
         okMap: StatusCountMap,
         isTerminal: boolean,
+        isAiService: boolean = false,
     ): EChartsOption {
         return {
             tooltip: {
                 show: true,
-                formatter: this.createTooltipFormatter(isTerminal),
+                formatter: this.createTooltipFormatter(isTerminal, isAiService),
             },
             grid: {
                 left: "3%",
@@ -393,7 +392,10 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
         } as any;
     }
 
-    private createTooltipFormatter(isTerminal: boolean): (params: any) => string {
+    private createTooltipFormatter(
+        isTerminal: boolean,
+        isAiService: boolean = false,
+    ): (params: any) => string {
         return (params: any) => {
             if (
                 this.barChartChild
@@ -417,8 +419,8 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
             `;
 
             let otherHtml = "";
-
-            if (!this.barChartChild) {
+            // AI Service output tokens to be added
+            if (!this.barChartChild && !isAiService) {
                 otherHtml = `
                     <div>
                         ${this.translate.instant(
@@ -743,10 +745,7 @@ export class BarChartComponent extends AbstractDashboard implements OnChanges {
                         focus: "series",
                     },
                     itemStyle: {
-                        color: createStackBarGradientColor(
-                            index,
-                            impact.servers.length,
-                        ),
+                        color: createStackBarGradientColor(index, impact.servers.length),
                     },
                 });
             }
