@@ -5,17 +5,17 @@
  * This product includes software developed by
  * French Ecological Ministery (https://gitlab-forge.din.developpement-durable.gouv.fr/pub/numeco/m4g/numecoeval)
  */
-import { Component, computed, inject, input, OnInit, signal } from "@angular/core";
+import { Component, computed, inject, input, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
 import { MessageService } from "primeng/api";
 import { DrawerModule } from "primeng/drawer";
-import { firstValueFrom, lastValueFrom } from "rxjs";
+import { firstValueFrom } from "rxjs";
 import { DigitalServiceAIServiceConfig } from "src/app/core/interfaces/digital-service.interfaces";
 import { MapString } from "src/app/core/interfaces/generic.interfaces";
-import { InVirtualEquipmentRest } from "src/app/core/interfaces/input.interface";
+import { InAiServiceRest } from "src/app/core/interfaces/input.interface";
 import { UserService } from "src/app/core/service/business/user.service";
-import { InVirtualEquipmentsService } from "src/app/core/service/data/in-out/in-virtual-equipments.service";
+import { InAiServicesService } from "src/app/core/service/data/in-out/in-ai-services.service";
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { DigitalServiceTableComponent } from "../../common/digital-service-table/digital-service-table.component";
 import { DigitalServicesAIServicesSidePanelComponent } from "./digital-services-ai-services-side-panel/digital-services-ai-services-side-panel.component";
@@ -33,7 +33,7 @@ import { DigitalServicesAIServicesSidePanelComponent } from "./digital-services-
     ],
 })
 export class DigitalServicesAIServicesComponent implements OnInit {
-    private readonly inVirtualEquipmentsService = inject(InVirtualEquipmentsService);
+    private readonly inAiServicesService = inject(InAiServicesService);
     protected digitalServiceStore = inject(DigitalServiceStoreService);
 
     dsVersionUid = input("");
@@ -43,15 +43,12 @@ export class DigitalServicesAIServicesComponent implements OnInit {
     ai: DigitalServiceAIServiceConfig = {} as DigitalServiceAIServiceConfig;
     digitalServiceUid = "";
 
-    virtualEquipments = signal<InVirtualEquipmentRest[]>([]);
-
     aiServices = computed(() => {
         return this.digitalServiceStore
-            .inVirtualEquipments()
-            .filter((server) => server.infrastructureType === "AI_SERVICES")
-            .map((server: InVirtualEquipmentRest) =>
+            .inAiServices()
+            .map((aiService: InAiServiceRest) =>
                 this.toDigitalServiceAIServiceConfig(
-                    server,
+                    aiService,
                     this.digitalServiceStore.countryMap(),
                 ),
             );
@@ -70,7 +67,7 @@ export class DigitalServicesAIServicesComponent implements OnInit {
     }
 
     async getAIServices() {
-        await this.digitalServiceStore.initInVirtualEquipments(this.digitalServiceUid);
+        await this.digitalServiceStore.initInAiServices(this.dsVersionUid());
     }
 
     changeSidebar(event: boolean) {
@@ -86,9 +83,7 @@ export class DigitalServicesAIServicesComponent implements OnInit {
     }
 
     async deleteItem(event: DigitalServiceAIServiceConfig) {
-        await firstValueFrom(
-            this.inVirtualEquipmentsService.delete(event.id, this.dsVersionUid()),
-        );
+        await firstValueFrom(this.inAiServicesService.delete(event.id, this.dsVersionUid()));
         await this.getAIServices();
         this.digitalServiceStore.setEnableCalcul(true);
     }
@@ -104,13 +99,9 @@ export class DigitalServicesAIServicesComponent implements OnInit {
 
     async updateAIServices(ai: DigitalServiceAIServiceConfig) {
         if (ai.id) {
-            await firstValueFrom(
-                this.inVirtualEquipmentsService.update(this.toInVirtualEquipmentRest(ai)),
-            );
+            await firstValueFrom(this.inAiServicesService.update(this.toInAiServiceRest(ai)));
         } else {
-            await firstValueFrom(
-                this.inVirtualEquipmentsService.create(this.toInVirtualEquipmentRest(ai)),
-            );
+            await firstValueFrom(this.inAiServicesService.create(this.toInAiServiceRest(ai)));
         }
         await this.getAIServices();
         this.digitalServiceStore.setEnableCalcul(true);
@@ -118,44 +109,43 @@ export class DigitalServicesAIServicesComponent implements OnInit {
 
     async deleteAIServices(ai: DigitalServiceAIServiceConfig) {
         this.ai.digitalServiceUid = this.digitalServiceUid;
-        await lastValueFrom(
-            this.inVirtualEquipmentsService.delete(ai.id, ai.digitalServiceUid),
+        await firstValueFrom(
+            this.inAiServicesService.delete(ai.id, this.dsVersionUid()),
         );
         await this.getAIServices();
         this.digitalServiceStore.setEnableCalcul(true);
     }
 
     //mapper
-    toInVirtualEquipmentRest(ai: DigitalServiceAIServiceConfig): InVirtualEquipmentRest {
+    toInAiServiceRest(ai: DigitalServiceAIServiceConfig): InAiServiceRest {
         return {
             id: ai.id,
             digitalServiceUid: ai.digitalServiceUid,
             digitalServiceVersionUid: this.dsVersionUid(),
-            name: ai.name,
-            infrastructureType: "AI_SERVICES",
-            quantity: ai.tokenQuantity,
+            serviceName: ai.name,
+            outputTokens: ai.tokenQuantity,
             provider: ai.aiProvider,
-            instanceType: ai.aiModel,
+            model: ai.aiModel,
             location: ai.location.code,
         };
     }
 
     toDigitalServiceAIServiceConfig(
-        virtualEq: InVirtualEquipmentRest,
+        aiService: InAiServiceRest,
         countryMap: MapString,
     ): DigitalServiceAIServiceConfig {
         return {
-            id: virtualEq.id,
-            digitalServiceUid: virtualEq.digitalServiceUid!,
-            name: virtualEq.name,
-            tokenQuantity: virtualEq.quantity,
-            aiProvider: virtualEq.provider!,
-            aiModel: virtualEq.instanceType!,
+            id: aiService.id!,
+            digitalServiceUid: aiService.digitalServiceUid!,
+            name: aiService.serviceName,
+            tokenQuantity: aiService.outputTokens!,
+            aiProvider: aiService.provider!,
+            aiModel: aiService.model!,
             location: {
-                code: virtualEq.location,
-                name: countryMap[virtualEq.location] || virtualEq.location,
+                code: aiService.location,
+                name: countryMap[aiService.location] || aiService.location,
             },
-            locationValue: countryMap[virtualEq.location] || virtualEq.location,
+            locationValue: countryMap[aiService.location] || aiService.location,
         };
     }
 
@@ -168,3 +158,4 @@ export class DigitalServicesAIServicesComponent implements OnInit {
         }, 400);
     }
 }
+

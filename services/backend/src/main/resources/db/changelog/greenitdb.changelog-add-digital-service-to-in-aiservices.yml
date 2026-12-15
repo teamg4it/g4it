@@ -1,0 +1,96 @@
+databaseChangeLog:
+  - changeSet:
+      id: make-inventory-id-nullable-in-aiservices
+      author: G4IT Dev Team
+      changes:
+        - dropNotNullConstraint:
+            tableName: in_aiservices
+            columnName: inventory_id
+            columnDataType: bigint
+
+  - changeSet:
+      id: add-digital-service-uid-in-aiservices
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: in_aiservices
+            columns:
+              - column:
+                  name: digital_service_uid
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+                    foreignKeyName: aiservices_digital_service_fk
+                    references: digital_service(uid)
+                    onDelete: CASCADE
+
+  - changeSet:
+      id: add-digital-service-version-uid-in-aiservices
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: in_aiservices
+            columns:
+              - column:
+                  name: digital_service_version_uid
+                  type: varchar(255)
+                  remarks: "Foreign key to the Digital Service Version"
+
+  - changeSet:
+      id: add-index-digital-service-uid-in-aiservices
+      author: G4IT Dev Team
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - indexExists:
+                tableName: in_aiservices
+                indexName: idx_in_aiservices_digital_service_uid
+      changes:
+        - createIndex:
+            tableName: in_aiservices
+            indexName: idx_in_aiservices_digital_service_uid
+            columns:
+              - column:
+                  name: digital_service_uid
+
+  - changeSet:
+      id: add-index-digital-service-version-uid-in-aiservices
+      author: G4IT Dev Team
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - indexExists:
+                tableName: in_aiservices
+                indexName: idx_in_aiservices_digital_service_version_uid
+      changes:
+        - createIndex:
+            tableName: in_aiservices
+            indexName: idx_in_aiservices_digital_service_version_uid
+            columns:
+              - column:
+                  name: digital_service_version_uid
+
+  # Migrate legacy AI service rows that were incorrectly stored as AI_SERVICES
+  # virtual equipments (Digital Service flow only, inventoryId is null) into
+  # their own in_aiservices rows, so they use the dedicated AI services table
+  # like every other Digital Service input type.
+  - changeSet:
+      id: migrate-ai-services-from-virtual-equipment
+      author: G4IT Dev Team
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO in_aiservices (service_name, provider, model, output_tokens, location,
+              common_filters, source, digital_service_uid, digital_service_version_uid,
+              creation_date, last_update_date)
+              SELECT name, provider, instance_type, CAST(quantity AS bigint), location,
+              common_filters, 'DIGITAL_SERVICE', digital_service_uid, digital_service_version_uid,
+              creation_date, last_update_date
+              FROM in_virtual_equipment
+              WHERE infrastructure_type = 'AI_SERVICES'
+              AND inventory_id IS NULL;
+        - sql:
+            sql: >-
+              DELETE FROM in_virtual_equipment
+              WHERE infrastructure_type = 'AI_SERVICES'
+              AND inventory_id IS NULL;

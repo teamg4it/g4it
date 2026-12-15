@@ -53,6 +53,11 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
      */
     private OutVirtualEquipmentService outVirtualEquipmentService;
 
+    /**
+     * Service to access AI service output data.
+     */
+    private OutAiServiceService outAiServiceService;
+
 
     @Override
     public ResponseEntity<List<InDatacenterRest>> getSharedDigitalServiceInputsDatacentersRest(String digitalServiceUid,
@@ -82,6 +87,12 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
     public ResponseEntity<List<OutVirtualEquipmentRest>> getSharedDigitalServiceOutputsVirtualEquipmentsRest(String digitalServiceVersionUid,
                                                                                                              String shareId) {
         return ResponseEntity.ok().body(outVirtualEquipmentService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
+    }
+
+    @Override
+    public ResponseEntity<List<OutAiServiceRest>> getSharedDigitalServiceOutputsAiServicesRest(String digitalServiceVersionUid,
+                                                                                               String shareId) {
+        return ResponseEntity.ok().body(outAiServiceService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
     }
 
 

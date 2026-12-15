@@ -5,6 +5,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceV
 import com.soprasteria.g4it.backend.common.task.modeldb.Task;
 import com.soprasteria.g4it.backend.common.task.repository.TaskRepository;
 import com.soprasteria.g4it.backend.server.gen.api.dto.DigitalServiceVersionComparison;
+import com.soprasteria.g4it.backend.server.gen.api.dto.OutAiServiceRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutPhysicalEquipmentRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutVirtualEquipmentRest;
 import lombok.AllArgsConstructor;
@@ -20,6 +21,7 @@ public class OutDigitalServiceComparisonService {
 
     private final OutPhysicalEquipmentService outPhysicalEquipmentService;
     private final OutVirtualEquipmentService outVirtualEquipmentService;
+    private final OutAiServiceService outAiServiceService;
     private final DigitalServiceVersionRepository digitalServiceVersionRepository;
     private final TaskRepository taskRepository;
 
@@ -37,11 +39,15 @@ public class OutDigitalServiceComparisonService {
         List<OutVirtualEquipmentRest> virtualA =
                 taskA.isEmpty() ? List.of() : outVirtualEquipmentService.getByDigitalServiceVersionUid(versionAUid);
 
+        List<OutAiServiceRest> aiServiceA =
+                taskA.isEmpty() ? List.of() : outAiServiceService.getByDigitalServiceVersionUid(versionAUid);
+
         DigitalServiceVersionComparison itemA = DigitalServiceVersionComparison.builder()
                 .versionId(versionAUid)
                 .versionName(digitalServiceVersionA.getDescription())
                 .physicalEquipment(physicalA)
                 .virtualEquipment(virtualA)
+                .aiService(aiServiceA)
                 .build();
 
 
@@ -57,11 +63,15 @@ public class OutDigitalServiceComparisonService {
         List<OutVirtualEquipmentRest> virtualB =
                 taskB.isEmpty() ? List.of() : outVirtualEquipmentService.getByDigitalServiceVersionUid(versionBUid);
 
+        List<OutAiServiceRest> aiServiceB =
+                taskB.isEmpty() ? List.of() : outAiServiceService.getByDigitalServiceVersionUid(versionBUid);
+
         DigitalServiceVersionComparison itemB = DigitalServiceVersionComparison.builder()
                 .versionId(versionBUid)
                 .versionName(digitalServiceVersionB.getDescription())
                 .physicalEquipment(physicalB)
                 .virtualEquipment(virtualB)
+                .aiService(aiServiceB)
                 .build();
 
 

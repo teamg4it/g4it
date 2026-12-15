@@ -55,7 +55,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.AI_SERVICES;
 import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.CLOUD_SERVICES;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -1185,7 +1184,7 @@ class EvaluateServiceTest {
     }
 
     @Test
-    void shouldProcessAiVirtualEquipmentUsingEcologits() throws Exception {
+    void shouldProcessAiServiceUsingEcologits() throws Exception {
         Context context = mockBaseContext(true, false);
         Task task = mockTask(401L);
         mockReferential();
@@ -1193,19 +1192,17 @@ class EvaluateServiceTest {
         CSVPrinter printer = mock(CSVPrinter.class);
         when(csvFileService.getPrinter(any(), any())).thenReturn(printer);
 
-        InVirtualEquipment aiEquipment = InVirtualEquipment.builder()
-                .name("AI_SERVICE")
-                .infrastructureType(AI_SERVICES.name())
+        InAiService aiService = InAiService.builder()
+                .serviceName("AI_SERVICE")
                 .provider("openai")
-                .instanceType("gpt-4o-mini")
-                .quantity(123d)
+                .model("gpt-4o-mini")
+                .outputTokens(123L)
                 .location("France")
                 .commonFilters(List.of("filter"))
                 .build();
 
-        when(inVirtualEquipmentRepository
-                .findByInventoryIdAndPhysicalEquipmentName(eq(1L), isNull(), any()))
-                .thenReturn(new ArrayList<>(List.of(aiEquipment)))
+        when(inAiServiceRepository.findByInventoryIdOrderByIdAsc(eq(1L), any()))
+                .thenReturn(new ArrayList<>(List.of(aiService)))
                 .thenReturn(new ArrayList<>());
 
         List<ImpactBO> impacts = List.of(ImpactBO.builder()
@@ -1242,7 +1239,7 @@ class EvaluateServiceTest {
 
         verify(evaluateNumEcoEvalService, never())
                 .calculateVirtualEquipment(any(), any(), anyInt(), any(), any(), any(), any());
-        verify(saveService).saveOutVirtualEquipments(anyMap(), eq(401L), any());
+        verify(saveService).saveOutAiServices(anyList());
     }
 
 }

@@ -102,6 +102,25 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/OutVirtualEquipmentRest"
+  /shared/{shareId}/dsv/{digitalServiceVersionUid}/outputs/ai-services:
+    parameters:
+      - $ref: '#/components/parameters/digitalServiceVersionUidPathParam'
+      - $ref: '#/components/parameters/shareidPathParam'
+    get:
+      tags:
+        - shared-link-digital-service-items
+      summary: Get AI services from one digital service for shared link
+      operationId: getSharedDigitalServiceOutputsAiServicesRest
+      security: []
+      responses:
+        '200':
+          description: return digital service out AI services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OutAiServiceRest"
   /shared/{shareId}/dsv/{digitalServiceVersionUid}/outputs/physical-equipments:
     parameters:
       - $ref: '#/components/parameters/digitalServiceVersionUidPathParam'

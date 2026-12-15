@@ -16,6 +16,7 @@ import {
     InVirtualEquipmentRest,
 } from "../../interfaces/input.interface";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "../../interfaces/output.interface";
@@ -75,6 +76,15 @@ export class ShareDigitalServiceDataService {
     ): Observable<OutVirtualEquipmentRest[]> {
         return this.http.get<OutVirtualEquipmentRest[]>(
             `${endpoint}/${shareToken}/${endpointDs}/${uid}/outputs/virtual-equipments`,
+        );
+    }
+
+    getOutSharedAiServices(
+        uid: DigitalService["uid"],
+        shareToken: string,
+    ): Observable<OutAiServiceRest[]> {
+        return this.http.get<OutAiServiceRest[]>(
+            `${endpoint}/${shareToken}/${endpointDs}/${uid}/outputs/ai-services`,
         );
     }
 }

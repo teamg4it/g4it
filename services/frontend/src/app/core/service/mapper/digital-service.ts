@@ -1,4 +1,4 @@
-import { Constants } from "src/constants";
+﻿import { Constants } from "src/constants";
 import {
     CloudImpactGroup,
     CloudImpactTypeLocation,
@@ -27,6 +27,7 @@ import {
 import { Impact } from "../../interfaces/footprint.interface";
 import { MapString } from "../../interfaces/generic.interfaces";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "../../interfaces/output.interface";
@@ -41,6 +42,7 @@ import {
 export const convertToGlobalVision = (
     physicalEquipments: OutPhysicalEquipmentRest[],
     virtualEquipments: OutVirtualEquipmentRest[],
+    aiServices: OutAiServiceRest[] = [],
 ): DigitalServiceFootprint[] => {
     const globalVision: DigitalServiceFootprint[] = [];
     for (const tier of ["Terminal", "Network"]) {
@@ -77,9 +79,7 @@ export const convertToGlobalVision = (
         });
     }
 
-    const aiData = virtualEquipments.filter(
-        (ve) => ve.infrastructureType === "AI_SERVICES",
-    );
+    const aiData = aiServices;
 
     if (aiData.length > 0) {
         globalVision.push({
@@ -265,15 +265,11 @@ export const transformOutVirtualEquipmentsToCloudData = (
     return results;
 };
 
-export const transformOutVirtualEquipmentsToAiData = (
-    virtualEquipments: OutVirtualEquipmentRest[],
+export const transformOutAiServicesToAiData = (
+    aiServices: OutAiServiceRest[],
     countryMap: MapString,
 ): DigitalServiceAiImpact[] => {
-    const ai = virtualEquipments.filter(
-        (pe) => pe.infrastructureType === "AI_SERVICES",
-    );
-
-    const aiByCriterion = groupByCriterion(ai);
+    const aiByCriterion = groupByCriterion(aiServices);
 
     const results: DigitalServiceAiImpact[] = [];
     for (const criterion in aiByCriterion) {
@@ -281,7 +277,7 @@ export const transformOutVirtualEquipmentsToAiData = (
         results.push({
             criteria: criterion,
             impactLocation: getImpactsForAi(impacts, "location", countryMap),
-            impactModel: getImpactsForAi(impacts, "instanceType"),
+            impactModel: getImpactsForAi(impacts, "model"),
         });
     }
 
@@ -548,7 +544,7 @@ const getImpactsForCloud = (
 };
 
 const getImpactsForAi = (
-    data: OutVirtualEquipmentRest[],
+    data: OutAiServiceRest[],
     projection: string,
     countryMap: MapString = {},
 ) => {
@@ -605,7 +601,7 @@ const getImpactsForAi = (
             );
 
             const filteredImpacts = data.filter(
-                (d) => d[projection as keyof OutVirtualEquipmentRest] === name,
+                (d) => d[projection as keyof OutAiServiceRest] === name,
             );
 
             const status = filteredImpacts.reduce(

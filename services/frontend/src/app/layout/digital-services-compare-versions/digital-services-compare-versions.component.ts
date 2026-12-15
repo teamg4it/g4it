@@ -94,6 +94,7 @@ export class DigitalServicesCompareVersionsComponent implements OnInit {
             convertToChartData: convertToGlobalVision(
                 version.physicalEquipment,
                 version.virtualEquipment,
+                version.aiService,
             ),
         }));
     }
