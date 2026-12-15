@@ -99,7 +99,7 @@ erDiagram
 |**id**|int8||
 |type|varchar||
 |category|varchar||
-|item_category|varchar|Mandatory. Category used by the Item sunburst chart of the inventory results.|
+|item_category|varchar|Mandatory. One of Devices, External Services, Infrastructure, Non_IT. Used by the Item sunburst chart of the inventory results.|
 |comment|varchar||
 |default_lifespan|float8||
 |is_server|bool||
