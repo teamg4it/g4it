@@ -55,7 +55,7 @@ describe("DigitalServicesAIServicesComponent", () => {
         ]);
         inAiServicesService.create.and.returnValue(of({} as InAiServiceRest));
         inAiServicesService.update.and.returnValue(of({} as InAiServiceRest));
-        inAiServicesService.delete.and.returnValue(of());
+        inAiServicesService.delete.and.returnValue(of(undefined));
         const router = jasmine.createSpyObj<Router>("Router", [], {
             url: "/organizations/org1/workspaces/ws1/digital-services/ds1/footprint/123",
         });
