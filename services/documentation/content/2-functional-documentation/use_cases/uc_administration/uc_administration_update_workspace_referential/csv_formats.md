@@ -14,6 +14,7 @@ When updating referential data, the CSV files must follow a specific structure w
 | ------------------ | ------------------------------------------------------------- |
 | `type`             | Type of equipment (e.g., Server, Laptop).                     |
 | `category`         | Higher-level category.                                        |
+| `item_category`    | **Mandatory.** Item category used as the first level of the Item sunburst chart in inventory results (e.g., Devices, Infrastructure, External Services, Non_IT). See [Visualize equipment footprint](../../uc_inventory/uc5_visualize_equipment_footprint.md). |
 | `comment`          | Additional comments.                                          |
 | `default_lifespan` | Default lifespan in years.                                    |
 | `is_server`        | Boolean indicating if it's a server.                          |
