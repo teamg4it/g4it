@@ -167,7 +167,6 @@ When a single criterion is selected and the **Item** filter (formerly *Equipment
 -   The 'Item' label is the second entry of the filter list (Lifecycle, Item, Country, Entity, Status).
 -   Each item type is linked to an **item category** (`item_category` column of the reference data `Item Type`, see [Referential formats](../uc_administration/uc_administration_update_referential/csv_formats.md)). The category of a physical equipment is the category of its item type.
 -   **Cloud services** and **AI services** do not use the item type / item category mapping: they are always classified under **Ext. services**, then **Cloud services** or **AI services** at the second level, and by provider at the third level when the provider is known.
--   An item whose category is missing is displayed under **Unclassified**. A custom category that is not a standard one is displayed with its raw name.
 -   The chart values follow the selected unit (people eq. or the unit of the criterion) and the active filters; the tooltip shows the name and the value of the hovered segment.
 -   The data consistency button and graph are available for this view. The graph lists the items (second level) having inconsistent data, and segments with errors are flagged in the chart when data consistency is enabled on the inventory.
 
@@ -175,9 +174,10 @@ When a single criterion is selected and the **Item** filter (formerly *Equipment
 
 | Source             | Classification                                                                  |
 | ------------------ | ------------------------------------------------------------------------------- |
-| Physical equipment | Item type → Item category (level 1 = category, level 2 = type, level 3 = model) |
+| Physical equipment | Item category → Item type                                                       |
 | Cloud services     | Ext. services → Cloud services → provider                                       |
 | AI services        | Ext. services → AI services → provider                                          |
+| Non-IT             | Non-It -> reference                                                             |
 
 ### View dedicated for data consistency
 
