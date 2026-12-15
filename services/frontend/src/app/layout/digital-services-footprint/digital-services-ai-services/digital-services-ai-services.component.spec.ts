@@ -5,8 +5,8 @@
  * This product includes software developed by
  * French Ecological Ministery (https://gitlab-forge.din.developpement-durable.gouv.fr/pub/numeco/m4g/numecoeval)
  */
-import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { signal } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { of } from "rxjs";
 import { DigitalServiceAIServiceConfig } from "src/app/core/interfaces/digital-service.interfaces";
@@ -16,9 +16,7 @@ import { InAiServicesService } from "src/app/core/service/data/in-out/in-ai-serv
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { DigitalServicesAIServicesComponent } from "./digital-services-ai-services.component";
 
-const createAiService = (
-    overrides: Partial<InAiServiceRest> = {},
-): InAiServiceRest => ({
+const createAiService = (overrides: Partial<InAiServiceRest> = {}): InAiServiceRest => ({
     id: 1,
     serviceName: "AI service",
     outputTokens: 1000,
@@ -57,7 +55,7 @@ describe("DigitalServicesAIServicesComponent", () => {
         ]);
         inAiServicesService.create.and.returnValue(of({} as InAiServiceRest));
         inAiServicesService.update.and.returnValue(of({} as InAiServiceRest));
-        inAiServicesService.delete.and.returnValue(of({} as InAiServiceRest));
+        inAiServicesService.delete.and.returnValue(of());
         const router = jasmine.createSpyObj<Router>("Router", [], {
             url: "/organizations/org1/workspaces/ws1/digital-services/ds1/footprint/123",
         });
