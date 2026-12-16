@@ -13,6 +13,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceV
 import com.soprasteria.g4it.backend.common.task.modeldb.Task;
 import com.soprasteria.g4it.backend.common.task.repository.TaskRepository;
 import com.soprasteria.g4it.backend.server.gen.api.dto.DigitalServiceVersionComparison;
+import com.soprasteria.g4it.backend.server.gen.api.dto.OutAiServiceRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutPhysicalEquipmentRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutVirtualEquipmentRest;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class OutDigitalServiceComparisonServiceTest {
 
     @Mock
     private OutVirtualEquipmentService outVirtualEquipmentService;
+
+    @Mock
+    private OutAiServiceService outAiServiceService;
 
     @Mock
     private DigitalServiceVersionRepository digitalServiceVersionRepository;
@@ -111,16 +115,22 @@ class OutDigitalServiceComparisonServiceTest {
         OutVirtualEquipmentRest virtualA = mock(OutVirtualEquipmentRest.class);
         OutPhysicalEquipmentRest physicalB = mock(OutPhysicalEquipmentRest.class);
         OutVirtualEquipmentRest virtualB = mock(OutVirtualEquipmentRest.class);
+        OutAiServiceRest aiServiceA = mock(OutAiServiceRest.class);
+        OutAiServiceRest aiServiceB = mock(OutAiServiceRest.class);
 
         when(outPhysicalEquipmentService.getByDigitalServiceVersionUid(versionAUid))
                 .thenReturn(List.of(physicalA));
         when(outVirtualEquipmentService.getByDigitalServiceVersionUid(versionAUid))
                 .thenReturn(List.of(virtualA));
+        when(outAiServiceService.getByDigitalServiceVersionUid(versionAUid))
+                .thenReturn(List.of(aiServiceA));
 
         when(outPhysicalEquipmentService.getByDigitalServiceVersionUid(versionBUid))
                 .thenReturn(List.of(physicalB));
         when(outVirtualEquipmentService.getByDigitalServiceVersionUid(versionBUid))
                 .thenReturn(List.of(virtualB));
+        when(outAiServiceService.getByDigitalServiceVersionUid(versionBUid))
+                .thenReturn(List.of(aiServiceB));
 
         List<DigitalServiceVersionComparison> result =
                 outDigitalServiceComparisonService.compareDigitalServiceVersions(versionAUid, versionBUid);
@@ -130,11 +140,15 @@ class OutDigitalServiceComparisonServiceTest {
         assertFalse(result.get(0).getVirtualEquipment().isEmpty());
         assertFalse(result.get(1).getPhysicalEquipment().isEmpty());
         assertFalse(result.get(1).getVirtualEquipment().isEmpty());
+        assertFalse(result.get(0).getAiService().isEmpty());
+        assertFalse(result.get(1).getAiService().isEmpty());
 
         verify(outPhysicalEquipmentService).getByDigitalServiceVersionUid(versionAUid);
         verify(outVirtualEquipmentService).getByDigitalServiceVersionUid(versionAUid);
+        verify(outAiServiceService).getByDigitalServiceVersionUid(versionAUid);
         verify(outPhysicalEquipmentService).getByDigitalServiceVersionUid(versionBUid);
         verify(outVirtualEquipmentService).getByDigitalServiceVersionUid(versionBUid);
+        verify(outAiServiceService).getByDigitalServiceVersionUid(versionBUid);
     }
 
     // -------------------------------------------------------------------------
