@@ -146,8 +146,7 @@ services.
 ### Default Private Infrastructure References
 
 -   Updated the default Compute, Storage, and AI Server references.
--   Changed default reference selection to use stable reference
-    identifiers instead of display names.
+-   Changed default reference selection to use updated identifiers.
 
 ------------------------------------------------------------------------
 
