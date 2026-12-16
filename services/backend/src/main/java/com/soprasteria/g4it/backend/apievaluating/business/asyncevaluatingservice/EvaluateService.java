@@ -61,7 +61,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.CLOUD_SERVICES;
-import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.AI_SERVICES;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apievaluating.mapper.AiServiceImpactToCsvRecord;
 import com.soprasteria.g4it.backend.apiinout.mapper.AiServiceToCsvRecord;
@@ -235,8 +234,9 @@ public class EvaluateService {
 
             processPhysicalEquipmentPages(runContext, state);
 
+            processAiServicePages(runContext, state);
+
             if (context.getInventoryId() != null) {
-                processAiServicePages(runContext, state);
                 processNonItActivityPages(runContext, state);
             }
 
@@ -345,7 +345,9 @@ public class EvaluateService {
                 inVirtualEquipmentRepository.countByDigitalServiceVersionUidAndInfrastructureType(context.getDigitalServiceVersionUid(), CLOUD_SERVICES.name()) :
                 inVirtualEquipmentRepository.countByInventoryIdAndInfrastructureType(context.getInventoryId(), CLOUD_SERVICES.name());
 
-        long totalAiServices = context.getInventoryId() == null ? 0L : inAiServiceRepository.countByInventoryId(context.getInventoryId());
+        long totalAiServices = context.getInventoryId() == null ?
+                inAiServiceRepository.countByDigitalServiceVersionUid(context.getDigitalServiceVersionUid()) :
+                inAiServiceRepository.countByInventoryId(context.getInventoryId());
         long totalNonItActivities = context.getInventoryId() == null ? 0L : inNonItActivityRepository.countByInventoryId(context.getInventoryId());
         long totalEquipments = totalPhysicalEquipments + totalCloudVirtualEquipments + totalAiServices + totalNonItActivities;
         FileType physicalEquipmentIndicator = context.getDigitalServiceVersionUid() == null ? FileType.PHYSICAL_EQUIPMENT_INDICATOR :
@@ -533,7 +535,9 @@ public class EvaluateService {
         int aiPageNumber = 0;
         while (true) {
             Pageable page = PageRequest.of(aiPageNumber, Constants.BATCH_SIZE, sortById);
-            List<InAiService> aiServices = inAiServiceRepository.findByInventoryIdOrderByIdAsc(context.getInventoryId(), page);
+            List<InAiService> aiServices = context.getInventoryId() == null ?
+                    inAiServiceRepository.findByDigitalServiceVersionUidOrderByIdAsc(context.getDigitalServiceVersionUid(), page) :
+                    inAiServiceRepository.findByInventoryIdOrderByIdAsc(context.getInventoryId(), page);
             if (aiServices.isEmpty()) {
                 break;
             }
@@ -838,8 +842,7 @@ public class EvaluateService {
                                              int virtualSize, Double totalVcpuCoreNumber, Double totalStorage,
                                              VirtualEvalState state) throws IOException {
         boolean isCloudService = CLOUD_SERVICES.name().equals(virtualEquipment.getInfrastructureType());
-        boolean isAiService = AI_SERVICES.name().equals(virtualEquipment.getInfrastructureType());
-        VirtualImpactResult impactResult = computeVirtualEquipmentImpacts(ctx, virtualEquipment, isCloudService, isAiService,
+        VirtualImpactResult impactResult = computeVirtualEquipmentImpacts(ctx, virtualEquipment, isCloudService,
                 virtualSize, totalVcpuCoreNumber, totalStorage);
 
         String location = isCloudService ? ctx.codeToCountryMap().get(virtualEquipment.getLocation()) : virtualEquipment.getLocation();
@@ -861,7 +864,7 @@ public class EvaluateService {
     }
 
     private VirtualImpactResult computeVirtualEquipmentImpacts(VirtualEquipmentEvalContext ctx, InVirtualEquipment virtualEquipment,
-                                                               boolean isCloudService, boolean isAiService, int virtualSize,
+                                                               boolean isCloudService, int virtualSize,
                                                                Double totalVcpuCoreNumber, Double totalStorage) {
         if (isCloudService) {
             List<ImpactBO> impactBOList = evaluateBoaviztapiService.evaluate(virtualEquipment, ctx.criteria(), ctx.lifecycleSteps());
@@ -870,23 +873,6 @@ public class EvaluateService {
             Double avgPowerW = boaviztapiService.extractAvgPowerW(response).orElse(null);
             Double cloudElectricityKwh = boaviztapiService.computeAnnualElectricityKwhRaw(avgPowerW, virtualEquipment.getDurationHour());
             return new VirtualImpactResult(impactEquipementVirtuelList, cloudElectricityKwh);
-        } else if (isAiService) {
-            // Convert the virtual equipment data to AI service so that it can then be processed by Ecologits
-            InAiService aiService = InAiService.builder()
-                    .serviceName(virtualEquipment.getName())
-                    .provider(virtualEquipment.getProvider())
-                    .model(virtualEquipment.getInstanceType())
-                    .outputTokens(virtualEquipment.getQuantity().longValue())
-                    .location(virtualEquipment.getLocation())
-                    .commonFilters(virtualEquipment.getCommonFilters())
-                    .build();
-
-            // Evaluate the impacts of AI using Ecologits API
-            List<ImpactBO> impacts = evaluateEcologitsService.evaluate(aiService, ctx.criteria(), ctx.lifecycleSteps(), countryNameToCodeMapCache);
-
-            // Convert back the data to virtual equipment
-            List<ImpactEquipementVirtuel> impactEquipementVirtuelList = internalToNumEcoEvalImpact.map(impacts);
-            return new VirtualImpactResult(impactEquipementVirtuelList, null);
         }
 
         List<ImpactEquipementVirtuel> impactEquipementVirtuelList = evaluateNumEcoEvalService.calculateVirtualEquipment(

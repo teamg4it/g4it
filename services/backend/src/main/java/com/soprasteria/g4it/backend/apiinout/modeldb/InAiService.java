@@ -38,9 +38,20 @@ public class InAiService {
     /**
      * Linked Inventory
      */
-    @NotNull
     @Column(name = "inventory_id")
     private Long inventoryId;
+
+    /**
+     * Linked Digital Service
+     */
+    @Column(name = "digital_service_uid")
+    private String digitalServiceUid;
+
+    /**
+     * Linked Digital Service Version UID
+     */
+    @Column(name = "digital_service_version_uid")
+    private String digitalServiceVersionUid;
 
     @NotNull
     @Column(name = "provider")

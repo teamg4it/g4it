@@ -1,5 +1,9 @@
 import { DigitalServiceFootprint } from "./digital-service.interfaces";
-import { OutPhysicalEquipmentRest, OutVirtualEquipmentRest } from "./output.interface";
+import {
+    OutAiServiceRest,
+    OutPhysicalEquipmentRest,
+    OutVirtualEquipmentRest,
+} from "./output.interface";
 
 export interface DigitalServiceVersionRequestBody {
     dsName: string;
@@ -32,5 +36,6 @@ export interface CompareVersion {
     versionName: string;
     physicalEquipment: OutPhysicalEquipmentRest[];
     virtualEquipment: OutVirtualEquipmentRest[];
+    aiService: OutAiServiceRest[];
     convertToChartData?: DigitalServiceFootprint[];
 }

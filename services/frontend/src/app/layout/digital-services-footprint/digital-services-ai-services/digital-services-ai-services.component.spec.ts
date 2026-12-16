@@ -5,24 +5,21 @@
  * This product includes software developed by
  * French Ecological Ministery (https://gitlab-forge.din.developpement-durable.gouv.fr/pub/numeco/m4g/numecoeval)
  */
-import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { signal } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { of } from "rxjs";
 import { DigitalServiceAIServiceConfig } from "src/app/core/interfaces/digital-service.interfaces";
-import { InVirtualEquipmentRest } from "src/app/core/interfaces/input.interface";
+import { InAiServiceRest } from "src/app/core/interfaces/input.interface";
 import { UserService } from "src/app/core/service/business/user.service";
-import { InVirtualEquipmentsService } from "src/app/core/service/data/in-out/in-virtual-equipments.service";
+import { InAiServicesService } from "src/app/core/service/data/in-out/in-ai-services.service";
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { DigitalServicesAIServicesComponent } from "./digital-services-ai-services.component";
 
-const createVirtualEquipment = (
-    overrides: Partial<InVirtualEquipmentRest> = {},
-): InVirtualEquipmentRest => ({
+const createAiService = (overrides: Partial<InAiServiceRest> = {}): InAiServiceRest => ({
     id: 1,
-    name: "AI service",
-    quantity: 1000,
-    infrastructureType: "AI_SERVICES",
+    serviceName: "AI service",
+    outputTokens: 1000,
     location: "FR",
     ...overrides,
 });
@@ -30,41 +27,35 @@ const createVirtualEquipment = (
 describe("DigitalServicesAIServicesComponent", () => {
     let component: DigitalServicesAIServicesComponent;
     let fixture: ComponentFixture<DigitalServicesAIServicesComponent>;
-    let inVirtualEquipmentsService: jasmine.SpyObj<InVirtualEquipmentsService>;
+    let inAiServicesService: jasmine.SpyObj<InAiServicesService>;
     let digitalServiceStore: {
-        inVirtualEquipments: () => InVirtualEquipmentRest[];
+        inAiServices: () => InAiServiceRest[];
         countryMap: () => Record<string, string>;
-        initInVirtualEquipments: jasmine.Spy;
+        initInAiServices: jasmine.Spy;
         setEnableCalcul: jasmine.Spy;
     };
-    let virtualEquipments: ReturnType<typeof signal<InVirtualEquipmentRest[]>>;
+    let aiServices: ReturnType<typeof signal<InAiServiceRest[]>>;
     let countries: ReturnType<typeof signal<Record<string, string>>>;
 
     beforeEach(async () => {
-        virtualEquipments = signal<InVirtualEquipmentRest[]>([]);
+        aiServices = signal<InAiServiceRest[]>([]);
         countries = signal<Record<string, string>>({ FR: "France" });
         digitalServiceStore = {
-            inVirtualEquipments: () => virtualEquipments(),
+            inAiServices: () => aiServices(),
             countryMap: () => countries(),
-            initInVirtualEquipments: jasmine
-                .createSpy("initInVirtualEquipments")
+            initInAiServices: jasmine
+                .createSpy("initInAiServices")
                 .and.resolveTo(undefined),
             setEnableCalcul: jasmine.createSpy("setEnableCalcul"),
         };
-        inVirtualEquipmentsService = jasmine.createSpyObj("InVirtualEquipmentsService", [
+        inAiServicesService = jasmine.createSpyObj("InAiServicesService", [
             "create",
             "update",
             "delete",
         ]);
-        inVirtualEquipmentsService.create.and.returnValue(
-            of({} as InVirtualEquipmentRest),
-        );
-        inVirtualEquipmentsService.update.and.returnValue(
-            of({} as InVirtualEquipmentRest),
-        );
-        inVirtualEquipmentsService.delete.and.returnValue(
-            of({} as InVirtualEquipmentRest),
-        );
+        inAiServicesService.create.and.returnValue(of({} as InAiServiceRest));
+        inAiServicesService.update.and.returnValue(of({} as InAiServiceRest));
+        inAiServicesService.delete.and.returnValue(of(undefined));
         const router = jasmine.createSpyObj<Router>("Router", [], {
             url: "/organizations/org1/workspaces/ws1/digital-services/ds1/footprint/123",
         });
@@ -73,8 +64,8 @@ describe("DigitalServicesAIServicesComponent", () => {
             imports: [DigitalServicesAIServicesComponent],
             providers: [
                 {
-                    provide: InVirtualEquipmentsService,
-                    useValue: inVirtualEquipmentsService,
+                    provide: InAiServicesService,
+                    useValue: inAiServicesService,
                 },
                 { provide: DigitalServiceStoreService, useValue: digitalServiceStore },
                 { provide: UserService, useValue: {} },
@@ -95,33 +86,28 @@ describe("DigitalServicesAIServicesComponent", () => {
         expect(component).toBeTruthy();
     });
 
-    it("should load virtual equipment for the digital service on init", () => {
+    it("should load ai services for the digital service on init", () => {
         fixture.detectChanges();
 
         expect(component.digitalServiceUid).toBe("ds1");
-        expect(digitalServiceStore.initInVirtualEquipments).toHaveBeenCalledWith("ds1");
+        expect(digitalServiceStore.initInAiServices).toHaveBeenCalledWith("version-1");
     });
 
-    it("should return only AI services, mapped with country names", () => {
-        virtualEquipments.set([
-            createVirtualEquipment({
+    it("should return all AI services, mapped with country names", () => {
+        aiServices.set([
+            createAiService({
                 id: 10,
-                name: "AI model",
                 digitalServiceUid: "ds1",
+                serviceName: "AI model",
                 provider: "OpenAI",
-                instanceType: "model-1",
+                model: "model-1",
             }),
-            createVirtualEquipment({
-                id: 11,
-                name: "Cloud instance",
-                infrastructureType: "CLOUD_SERVICES",
-            }),
-            createVirtualEquipment({
+            createAiService({
                 id: 12,
-                name: "AI model with unknown location",
+                serviceName: "AI model with unknown location",
                 location: "ZZ",
                 provider: "Provider",
-                instanceType: "model-2",
+                model: "model-2",
             }),
         ]);
 
@@ -149,12 +135,12 @@ describe("DigitalServicesAIServicesComponent", () => {
         expect(component.aiServices()[1].digitalServiceUid).toBeUndefined();
     });
 
-    it("should refresh virtual equipments for the current digital service", async () => {
+    it("should refresh ai services for the current digital service", async () => {
         component.digitalServiceUid = "ds1";
 
         await component.getAIServices();
 
-        expect(digitalServiceStore.initInVirtualEquipments).toHaveBeenCalledWith("ds1");
+        expect(digitalServiceStore.initInAiServices).toHaveBeenCalledWith("version-1");
     });
 
     it("should update sidebar visibility", () => {
@@ -191,7 +177,7 @@ describe("DigitalServicesAIServicesComponent", () => {
         expect(Object.keys(component.ai)).toHaveSize(0);
     });
 
-    it("should map AI service configuration to virtual equipment input", () => {
+    it("should map AI service configuration to in ai service input", () => {
         const ai = {
             id: 4,
             digitalServiceUid: "ds1",
@@ -202,15 +188,14 @@ describe("DigitalServicesAIServicesComponent", () => {
             location: { code: "FR", name: "France" },
         } as DigitalServiceAIServiceConfig;
 
-        expect(component.toInVirtualEquipmentRest(ai)).toEqual({
+        expect(component.toInAiServiceRest(ai)).toEqual({
             id: 4,
             digitalServiceUid: "ds1",
             digitalServiceVersionUid: "version-1",
-            name: "AI model",
-            infrastructureType: "AI_SERVICES",
-            quantity: 500,
+            serviceName: "AI model",
+            outputTokens: 500,
             provider: "OpenAI",
-            instanceType: "model-1",
+            model: "model-1",
             location: "FR",
         });
     });
@@ -229,11 +214,11 @@ describe("DigitalServicesAIServicesComponent", () => {
 
         await component.updateAIServices(ai);
 
-        expect(inVirtualEquipmentsService.create).toHaveBeenCalledWith(
-            component.toInVirtualEquipmentRest(ai),
+        expect(inAiServicesService.create).toHaveBeenCalledWith(
+            component.toInAiServiceRest(ai),
         );
-        expect(inVirtualEquipmentsService.update).not.toHaveBeenCalled();
-        expect(digitalServiceStore.initInVirtualEquipments).toHaveBeenCalledWith("ds1");
+        expect(inAiServicesService.update).not.toHaveBeenCalled();
+        expect(digitalServiceStore.initInAiServices).toHaveBeenCalledWith("version-1");
         expect(digitalServiceStore.setEnableCalcul).toHaveBeenCalledWith(true);
     });
 
@@ -251,11 +236,11 @@ describe("DigitalServicesAIServicesComponent", () => {
 
         await component.updateAIServices(ai);
 
-        expect(inVirtualEquipmentsService.update).toHaveBeenCalledWith(
-            component.toInVirtualEquipmentRest(ai),
+        expect(inAiServicesService.update).toHaveBeenCalledWith(
+            component.toInAiServiceRest(ai),
         );
-        expect(inVirtualEquipmentsService.create).not.toHaveBeenCalled();
-        expect(digitalServiceStore.initInVirtualEquipments).toHaveBeenCalledWith("ds1");
+        expect(inAiServicesService.create).not.toHaveBeenCalled();
+        expect(digitalServiceStore.initInAiServices).toHaveBeenCalledWith("version-1");
         expect(digitalServiceStore.setEnableCalcul).toHaveBeenCalledWith(true);
     });
 
@@ -264,8 +249,8 @@ describe("DigitalServicesAIServicesComponent", () => {
 
         await component.deleteItem(ai);
 
-        expect(inVirtualEquipmentsService.delete).toHaveBeenCalledWith(4, "version-1");
-        expect(digitalServiceStore.initInVirtualEquipments).toHaveBeenCalledWith("");
+        expect(inAiServicesService.delete).toHaveBeenCalledWith(4, "version-1");
+        expect(digitalServiceStore.initInAiServices).toHaveBeenCalledWith("version-1");
         expect(digitalServiceStore.setEnableCalcul).toHaveBeenCalledWith(true);
     });
 
@@ -279,8 +264,8 @@ describe("DigitalServicesAIServicesComponent", () => {
 
         await component.deleteAIServices(ai);
 
-        expect(inVirtualEquipmentsService.delete).toHaveBeenCalledWith(4, "ds1");
-        expect(digitalServiceStore.initInVirtualEquipments).toHaveBeenCalledWith("ds1");
+        expect(inAiServicesService.delete).toHaveBeenCalledWith(4, "version-1");
+        expect(digitalServiceStore.initInAiServices).toHaveBeenCalledWith("version-1");
         expect(digitalServiceStore.setEnableCalcul).toHaveBeenCalledWith(true);
     });
 });

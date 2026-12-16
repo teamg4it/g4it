@@ -39,6 +39,7 @@ import {
     GraphDescriptionContent,
 } from "src/app/core/interfaces/digital-service.interfaces";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "src/app/core/interfaces/output.interface";
@@ -50,6 +51,7 @@ import { UserService } from "src/app/core/service/business/user.service";
 import { DigitalServicesAiDataService } from "src/app/core/service/data/digital-services-ai-data.service";
 import { DigitalServicesDataService } from "src/app/core/service/data/digital-services-data.service";
 import { OutPhysicalEquipmentsService } from "src/app/core/service/data/in-out/out-physical-equipments.service";
+import { OutAiServicesService } from "src/app/core/service/data/in-out/out-ai-services.service";
 import { OutVirtualEquipmentsService } from "src/app/core/service/data/in-out/out-virtual-equipments.service";
 import { ShareDigitalServiceDataService } from "src/app/core/service/data/share-digital-service-data.service";
 import {
@@ -58,7 +60,7 @@ import {
     transformOutPhysicalEquipmentstoServerData,
     transformOutPhysicalEquipmentsToTerminalData,
     transformOutVirtualEquipmentsToCloudData,
-    transformOutVirtualEquipmentsToAiData
+    transformOutAiServicesToAiData
 } from "src/app/core/service/mapper/digital-service";
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
@@ -101,6 +103,7 @@ export class DigitalServicesFootprintDashboardComponent
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
     private readonly outPhysicalEquipmentsService = inject(OutPhysicalEquipmentsService);
     private readonly outVirtualEquipmentsService = inject(OutVirtualEquipmentsService);
+    private readonly outAiServicesService = inject(OutAiServicesService);
     private readonly digitalServicesAiData = inject(DigitalServicesAiDataService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly shareDigitalService = inject(ShareDigitalServiceDataService);
@@ -136,6 +139,7 @@ export class DigitalServicesFootprintDashboardComponent
 
     outPhysicalEquipments: OutPhysicalEquipmentRest[] = [];
     outVirtualEquipments: OutVirtualEquipmentRest[] = [];
+    outAiServices: OutAiServiceRest[] = [];
     onlyOneCriteria = false;
     displayCriteriaPopup = false;
     workspace: WorkspaceWithOrganization = {} as WorkspaceWithOrganization;
@@ -164,9 +168,9 @@ export class DigitalServicesFootprintDashboardComponent
     });
 
     aiData = computed(() => {
-        if (this.outVirtualEquipments === undefined) return [];
-        return transformOutVirtualEquipmentsToAiData(
-            this.outVirtualEquipments,
+        if (this.outAiServices === undefined) return [];
+        return transformOutAiServicesToAiData(
+            this.outAiServices,
             this.digitalServiceStore.countryMap(),
         );
     });
@@ -303,17 +307,30 @@ export class DigitalServicesFootprintDashboardComponent
                   sharedToken,
               )
             : this.outVirtualEquipmentsService.getByDigitalService(dsVersionUid);
+        const aiServices$ = isShared
+            ? this.shareDigitalService.getOutSharedAiServices(
+                  this.digitalService.uid,
+                  sharedToken,
+              )
+            : this.outAiServicesService.getByDigitalService(dsVersionUid);
 
-        const [outPhysicalEquipments, outVirtualEquipments] = await Promise.all([
-            firstValueFrom(physicalEquipments$),
-            firstValueFrom(virtualEquipments$),
-        ]);
+        const [outPhysicalEquipments, outVirtualEquipments, outAiServices] =
+            await Promise.all([
+                firstValueFrom(physicalEquipments$),
+                firstValueFrom(virtualEquipments$),
+                firstValueFrom(aiServices$),
+            ]);
         this.outPhysicalEquipments = outPhysicalEquipments;
         this.outVirtualEquipments = outVirtualEquipments;
+        this.outAiServices = outAiServices;
 
         this.sourceValue.set([
             ...new Set(
-                [...this.outPhysicalEquipments, ...this.outVirtualEquipments]
+                [
+                    ...this.outPhysicalEquipments,
+                    ...this.outVirtualEquipments,
+                    ...this.outAiServices,
+                ]
                     .map((item) => item?.source)
                     .filter(
                         (val): val is string =>
@@ -349,6 +366,7 @@ export class DigitalServicesFootprintDashboardComponent
         this.globalVisionChartData = convertToGlobalVision(
             this.outPhysicalEquipments,
             this.outVirtualEquipments,
+            this.outAiServices,
         );
         this.showInconsitencyBtn = this.globalVisionChartData
             .flatMap((footprint) => footprint?.impacts)

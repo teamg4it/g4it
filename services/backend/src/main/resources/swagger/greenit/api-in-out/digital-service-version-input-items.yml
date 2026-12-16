@@ -11,6 +11,8 @@ tags:
     description: Endpoint for digital service version inputs - physical-equipment
   - name: digital-service-version-inputs-virtual-equipment
     description: Endpoint for digital service version inputs - virtual-equipment
+  - name: digital-service-version-inputs-ai-service
+    description: Endpoint for digital service version inputs - ai-service
 
 paths:
   /organizations/{organization}/workspaces/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/datacenters:
@@ -386,3 +388,117 @@ paths:
           $ref: '#/components/responses/UnauthorizedError'
         '500':
           $ref: "#/components/responses/InternalServerError"
+
+  /organizations/{organization}/workspaces/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/ai-services:
+    parameters:
+      - $ref: '#/components/parameters/organizationPathParam'
+      - $ref: '#/components/parameters/workspacePathParam'
+      - $ref: '#/components/parameters/digitalServiceVersionUidPathParam'
+    get:
+      tags:
+        - digital-service-version-inputs-ai-service
+      summary: Get AI services from one digital service version
+      x-custom-role: "hasRole('DIGITAL_SERVICE_READ')"
+      operationId: getDigitalServiceVersionInputsAiServicesRest
+      responses:
+        '200':
+          description: return digital service version in ai services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InAiServiceRest"
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags:
+        - digital-service-version-inputs-ai-service
+      summary: Post AI service from one digital service version
+      x-custom-role: "hasRole('DIGITAL_SERVICE_WRITE')"
+      operationId: postDigitalServiceVersionInputsAiServicesRest
+      requestBody:
+        description: ai service
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InAiServiceRest"
+      responses:
+        '200':
+          description: return ai service created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InAiServiceRest"
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: "#/components/responses/InternalServerError"
+  /organizations/{organization}/workspaces/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/ai-services/{id}:
+    parameters:
+      - $ref: '#/components/parameters/organizationPathParam'
+      - $ref: '#/components/parameters/workspacePathParam'
+      - $ref: '#/components/parameters/digitalServiceVersionUidPathParam'
+      - $ref: '#/components/parameters/idPathParam'
+    get:
+      tags:
+        - digital-service-version-inputs-ai-service
+      summary: Get AI service from one digital service version
+      x-custom-role: "hasRole('DIGITAL_SERVICE_READ')"
+      operationId: getDigitalServiceVersionInputsAiServiceRest
+      responses:
+        '200':
+          description: return digital service version in ai service with id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InAiServiceRest"
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: "#/components/responses/InternalServerError"
+    put:
+      tags:
+        - digital-service-version-inputs-ai-service
+      summary: Update the AI service from one digital service version
+      x-custom-role: "hasRole('DIGITAL_SERVICE_WRITE')"
+      operationId: putDigitalServiceVersionInputsAiServiceRest
+      requestBody:
+        description: ai service
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InAiServiceRest"
+      responses:
+        '200':
+          description: return digital service version in ai service with id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InAiServiceRest"
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: "#/components/responses/InternalServerError"
+    delete:
+      tags:
+        - digital-service-version-inputs-ai-service
+      summary: delete AI service from one digital service version
+      x-custom-role: "hasRole('DIGITAL_SERVICE_WRITE')"
+      operationId: deleteDigitalServiceVersionInputsAiServiceRest
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: "#/components/responses/InternalServerError"
+

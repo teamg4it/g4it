@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: make-inventory-id-nullable-in-aiservices
+      author: G4IT Dev Team
+      changes:
+        - dropNotNullConstraint:
+            tableName: in_aiservices
+            columnName: inventory_id
+            columnDataType: bigint
+
+  - changeSet:
+      id: add-digital-service-uid-in-aiservices
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: in_aiservices
+            columns:
+              - column:
+                  name: digital_service_uid
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+                    foreignKeyName: aiservices_digital_service_fk
+                    references: digital_service(uid)
+                    onDelete: CASCADE
+
+  - changeSet:
+      id: add-digital-service-version-uid-in-aiservices
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: in_aiservices
+            columns:
+              - column:
+                  name: digital_service_version_uid
+                  type: varchar(255)
+                  remarks: "Foreign key to the Digital Service Version"
+
+  - changeSet:
+      id: add-index-digital-service-uid-in-aiservices
+      author: G4IT Dev Team
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - indexExists:
+                tableName: in_aiservices
+                indexName: idx_in_aiservices_digital_service_uid
+      changes:
+        - createIndex:
+            tableName: in_aiservices
+            indexName: idx_in_aiservices_digital_service_uid
+            columns:
+              - column:
+                  name: digital_service_uid
+
+  - changeSet:
+      id: add-index-digital-service-version-uid-in-aiservices
+      author: G4IT Dev Team
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - indexExists:
+                tableName: in_aiservices
+                indexName: idx_in_aiservices_digital_service_version_uid
+      changes:
+        - createIndex:
+            tableName: in_aiservices
+            indexName: idx_in_aiservices_digital_service_version_uid
+            columns:
+              - column:
+                  name: digital_service_version_uid

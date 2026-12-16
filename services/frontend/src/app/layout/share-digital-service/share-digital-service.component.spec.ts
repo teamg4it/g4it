@@ -55,6 +55,9 @@ describe("ShareDigitalServiceComponent", () => {
         getInSharedDataCenters: jasmine
             .createSpy("getInSharedDataCenters")
             .and.returnValue(of([{ id: 3 }] as any)),
+        getSharedAiServices: jasmine
+            .createSpy("getSharedAiServices")
+            .and.returnValue(of([{ id: 4 }] as any)),
         getReferentialData: jasmine.createSpy("getReferentialData").and.returnValue(
             of({
                 networkTypes: [{ code: "NT1" }],
@@ -70,6 +73,7 @@ describe("ShareDigitalServiceComponent", () => {
     const mockStore = {
         setInPhysicalEquipments: jasmine.createSpy("setInPhysicalEquipments"),
         setInVirtualEquipments: jasmine.createSpy("setInVirtualEquipments"),
+        setInAiServices: jasmine.createSpy("setInAiServices"),
         setInDatacenters: jasmine.createSpy("setInDatacenters"),
         setNetworkTypes: jasmine.createSpy("setNetworkTypes"),
         setTerminalDeviceTypes: jasmine.createSpy("setTerminalDeviceTypes"),
@@ -129,6 +133,11 @@ describe("ShareDigitalServiceComponent", () => {
             mockShareDigitalServiceDataService.getSharedVirtualEquipments,
         ).toHaveBeenCalledWith(uid, shareToken);
         expect(mockStore.setInVirtualEquipments).toHaveBeenCalled();
+
+        expect(
+            mockShareDigitalServiceDataService.getSharedAiServices,
+        ).toHaveBeenCalledWith(uid, shareToken);
+        expect(mockStore.setInAiServices).toHaveBeenCalled();
 
         expect(
             mockShareDigitalServiceDataService.getInSharedDataCenters,

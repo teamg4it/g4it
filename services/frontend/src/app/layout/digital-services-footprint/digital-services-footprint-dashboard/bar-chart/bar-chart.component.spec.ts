@@ -22,7 +22,7 @@ import {
 import { DigitalServiceBusinessService } from "src/app/core/service/business/digital-services.service";
 import {
     transformOutPhysicalEquipmentsToTerminalData,
-    transformOutVirtualEquipmentsToAiData,
+    transformOutAiServicesToAiData,
     transformOutVirtualEquipmentsToCloudData,
 } from "src/app/core/service/mapper/digital-service";
 import {
@@ -304,19 +304,14 @@ describe("BarChartComponent", () => {
     });
 
     it("should generate valid EChartsOption for AI Services", () => {
-        const barChartData = transformOutVirtualEquipmentsToAiData(
+        const barChartData = transformOutAiServicesToAiData(
             [
                 {
                     name: "AI service 1",
                     criterion: "CLIMATE_CHANGE",
                     lifecycleStep: "USING",
-                    datacenterName: "",
-                    physicalEquipmentName: "",
-                    infrastructureType: "AI_SERVICES",
-                    instanceType: "Model 1",
-                    type: "",
                     provider: "OpenAI",
-                    equipmentType: "",
+                    model: "Model 1",
                     location: "FR",
                     engineName: "",
                     engineVersion: "",
@@ -326,10 +321,7 @@ describe("BarChartComponent", () => {
                     quantity: 100,
                     unitImpact: 10,
                     peopleEqImpact: 0.1,
-                    electricityConsumption: 0,
                     unit: "kWh",
-                    usageDuration: 8760,
-                    workload: 1,
                 },
             ] as any[],
             { EEE: "Europe" },

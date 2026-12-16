@@ -17,6 +17,12 @@ components:
         inventoryId:
           type: integer
           format: int64
+        digitalServiceUid:
+          type: string
+          maxLength: 255
+        digitalServiceVersionUid:
+          type: string
+          maxLength: 255
         serviceName:
           type: string
           maxLength: 255
@@ -649,6 +655,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OutVirtualEquipmentRest"
+        aiService:
+          type: array
+          items:
+            $ref: "#/components/schemas/OutAiServiceRest"
 
     DigitalServiceVersionComparisonRest:
       type: array

@@ -5,6 +5,7 @@ import {
 import { TestBed } from "@angular/core/testing";
 import { Constants } from "src/constants";
 import {
+    InAiServiceRest,
     InDatacenterRest,
     InPhysicalEquipmentRest,
     InVirtualEquipmentRest,
@@ -58,6 +59,19 @@ describe("ShareDigitalServiceDataService", () => {
 
         const req = httpMock.expectOne(
             `${sharedEndpoint}/${token}/${dsSegment}/${uid}/inputs/virtual-equipments`,
+        );
+        expect(req.request.method).toBe("GET");
+        req.flush(mockResp);
+    });
+
+    it("getSharedAiServices should call correct URL", () => {
+        const mockResp: InAiServiceRest[] = [{ id: 3 } as any];
+        service.getSharedAiServices(uid, token).subscribe((res) => {
+            expect(res).toEqual(mockResp);
+        });
+
+        const req = httpMock.expectOne(
+            `${sharedEndpoint}/${token}/${dsSegment}/${uid}/inputs/ai-services`,
         );
         expect(req.request.method).toBe("GET");
         req.flush(mockResp);

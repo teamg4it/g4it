@@ -17,4 +17,10 @@ export class OutAiServicesService {
             `${Constants.ENDPOINTS.inventories}/${inventoryId}/outputs/${this.API}`,
         );
     }
+
+    getByDigitalService(digitalServiceVersionUid: string): Observable<OutAiServiceRest[]> {
+        return this.http.get<OutAiServiceRest[]>(
+            `${Constants.ENDPOINTS.digitalServicesVersions}/${digitalServiceVersionUid}/outputs/${this.API}`,
+        );
+    }
 }

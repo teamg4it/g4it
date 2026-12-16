@@ -1,5 +1,20 @@
 import { init, reportA11yViolations, save, setPage } from "../utilsCypress";
 
+type ResourceCategory =
+    | "devices"
+    | "networks"
+    | "private-infrastructures"
+    | "external-services";
+
+// Resources are displayed one category at a time, selected from the left navigation panel
+const selectResourceCategory = (category: ResourceCategory) => {
+    cy.get(`app-resource-sidebar [id="${category}"] button`).click();
+    cy.get(`app-resource-sidebar [id="${category}"] button`).should(
+        "have.class",
+        "resource-button-selected",
+    );
+};
+
 describe("Digital Service", () => {
     before(() => {
         cy.visit("/");
@@ -47,8 +62,9 @@ describe("Digital Service", () => {
         cy.get("p-editor").type("test");
         cy.get('[id="save-note"]').click();
 
-        // add a terminal
+        // add a terminal (resources sidebar: "devices" is selected by default)
         cy.log("### Terminals ###");
+        selectResourceCategory("devices");
         cy.get('[id="add-terminals"]').click();
         // test the sidebar
         cy.then(() => setPage("Add terminal component"));
@@ -73,6 +89,7 @@ describe("Digital Service", () => {
 
         // add a networks
         cy.log("### Networks ###");
+        selectResourceCategory("networks");
         cy.get('[id="add-networks"]').click();
         // test the sidebar
         cy.then(() => setPage("Add network component"));
@@ -97,6 +114,7 @@ describe("Digital Service", () => {
 
         // add a servers
         cy.log("### Servers ###");
+        selectResourceCategory("private-infrastructures");
         cy.get('[id="add-servers"]').click();
         // test the sidebar
         cy.then(() => setPage("Add server previous component"));
@@ -134,6 +152,7 @@ describe("Digital Service", () => {
 
         // cloud
         cy.log("### Cloud Servers ###");
+        selectResourceCategory("external-services");
         cy.get('[id="add-cloud"]').click();
         // test the sidebar
         cy.then(() => setPage("Add cloud component"));
@@ -149,6 +168,31 @@ describe("Digital Service", () => {
             );
         });
         cy.get('[id="cloud-cancel"]').click();
+
+        // AI services
+        cy.log("### AI Services ###");
+        cy.get('[id="add-ai"]').click();
+        // test the sidebar
+        cy.then(() => setPage("Add AI service component"));
+        cy.get('[role="complementary"]').then((el) => {
+            cy.checkA11y(
+                {
+                    include: [el.get(0)],
+                    exclude: [[".p-scrollpanel-bar"]],
+                },
+                undefined,
+                reportA11yViolations,
+                true,
+            );
+        });
+        cy.get('p-select[id="aiProvider"]').click({ force: true });
+        cy.get(".p-select-overlay .p-select-option").first().click({ force: true });
+        cy.get('p-select[id="aiModel"]').click({ force: true });
+        cy.get(".p-select-overlay .p-select-option").first().click({ force: true });
+        cy.get('[id="tokenQuantity"] input').clear().type("1000");
+        cy.get('p-select[id="location"]').click({ force: true });
+        cy.get(".p-select-overlay .p-select-option").first().click({ force: true });
+        cy.get('[id="submit-ai"] button').click();
 
         cy.get('[id="calculate"]').click();
 

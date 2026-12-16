@@ -8,6 +8,8 @@
 
 package com.soprasteria.g4it.backend.apiinout.business;
 
+import com.soprasteria.g4it.backend.apidigitalservice.modeldb.DigitalServiceVersion;
+import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceVersionRepository;
 import com.soprasteria.g4it.backend.apiinout.mapper.OutAiServiceMapper;
 import com.soprasteria.g4it.backend.apiinout.modeldb.OutAiService;
 import com.soprasteria.g4it.backend.apiinout.repository.OutAiServiceRepository;
@@ -38,6 +40,7 @@ public class OutAiServiceService {
     private final TaskRepository taskRepository;
     private final OutAiServiceMapper outAiServiceMapper;
     private final EntityManager entityManager;
+    private final DigitalServiceVersionRepository digitalServiceVersionRepository;
 
     @Transactional(readOnly = true)
     public List<OutAiServiceRest> getByInventory(final Inventory inventory) {
@@ -45,6 +48,22 @@ public class OutAiServiceService {
         return task.map(t -> getAiServicesByTaskId(t.getId())).orElse(List.of());
     }
 
+    /**
+     * Get AI services by digital service version uid
+     * Find by last task
+     *
+     * @param digitalServiceVersionUid the digital service version uid
+     * @return list of aggregated AI services
+     */
+    @Transactional(readOnly = true)
+    public List<OutAiServiceRest> getByDigitalServiceVersionUid(final String digitalServiceVersionUid) {
+        DigitalServiceVersion digitalServiceVersion =
+                digitalServiceVersionRepository.findById(digitalServiceVersionUid).orElseThrow();
+
+        Optional<Task> task = taskRepository.findTopByDigitalServiceVersionOrderByIdDesc(digitalServiceVersion);
+
+        return task.map(t -> getAiServicesByTaskId(t.getId())).orElse(List.of());
+    }
 
     public List<OutAiServiceRest> getAiServicesByTaskId(final Long taskId) {
         int pageNumber = 0;

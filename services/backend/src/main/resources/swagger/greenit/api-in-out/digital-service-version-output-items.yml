@@ -84,6 +84,31 @@ paths:
         '500':
           $ref: "#/components/responses/InternalServerError"
 
+  /organizations/{organization}/workspaces/{workspace}/digital-service-version/{digitalServiceVersionUid}/outputs/ai-services:
+    parameters:
+      - $ref: '#/components/parameters/organizationPathParam'
+      - $ref: '#/components/parameters/workspacePathParam'
+      - $ref: '#/components/parameters/digitalServiceVersionUidPathParam'
+    get:
+      tags:
+        - digital-service-version-outputs
+      summary: Get AI services from one digital service version
+      x-custom-role: "hasRole('DIGITAL_SERVICE_READ')"
+      operationId: getDigitalServiceVersionOutputsAiServicesRest
+      responses:
+        '200':
+          description: return digital service version output AI services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OutAiServiceRest"
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: "#/components/responses/InternalServerError"
+
   /organizations/{organization}/workspaces/{workspace}/digital-service-version/compare-versions:
     parameters:
       - $ref: "#/components/parameters/organizationPathParam"

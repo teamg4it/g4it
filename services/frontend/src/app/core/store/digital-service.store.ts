@@ -9,10 +9,12 @@ import {
 } from "../interfaces/digital-service.interfaces";
 import { MapString } from "../interfaces/generic.interfaces";
 import {
+    InAiServiceRest,
     InDatacenterRest,
     InPhysicalEquipmentRest,
     InVirtualEquipmentRest,
 } from "../interfaces/input.interface";
+import { InAiServicesService } from "../service/data/in-out/in-ai-services.service";
 import { InPhysicalEquipmentsService } from "../service/data/in-out/in-physical-equipments.service";
 import { InVirtualEquipmentsService } from "../service/data/in-out/in-virtual-equipments.service";
 
@@ -28,6 +30,7 @@ interface DigitalServiceState {
     inDatacenters: InDatacenterRest[];
     inPhysicalEquipments: InPhysicalEquipmentRest[];
     inVirtualEquipments: InVirtualEquipmentRest[];
+    inAiServices: InAiServiceRest[];
     refresh: number;
     isSharedDs: boolean;
 }
@@ -44,6 +47,7 @@ const initialState: DigitalServiceState = {
     inDatacenters: [] as InDatacenterRest[],
     inPhysicalEquipments: [] as InPhysicalEquipmentRest[],
     inVirtualEquipments: [] as InVirtualEquipmentRest[],
+    inAiServices: [] as InAiServiceRest[],
     refresh: 0,
     isSharedDs: false,
 };
@@ -54,6 +58,7 @@ const initialState: DigitalServiceState = {
 export class DigitalServiceStoreService {
     private readonly inPhysicalEquipmentsService = inject(InPhysicalEquipmentsService);
     private readonly inVirtualEquipmentsService = inject(InVirtualEquipmentsService);
+    private readonly inAiServicesService = inject(InAiServicesService);
     private readonly _store = signal(initialState);
 
     readonly enableCalcul = computed(() => this._store().enableCalcul);
@@ -127,6 +132,17 @@ export class DigitalServiceStoreService {
             this.inVirtualEquipmentsService.getByDigitalService(uid),
         );
         this._store.update((s) => ({ ...s, inVirtualEquipments }));
+    }
+
+    readonly inAiServices = computed(() => this._store().inAiServices);
+    setInAiServices(inAiServices: InAiServiceRest[]) {
+        this._store.update((s) => ({ ...s, inAiServices }));
+    }
+    async initInAiServices(uid: string) {
+        const inAiServices = await firstValueFrom(
+            this.inAiServicesService.getByDigitalServiceVersion(uid),
+        );
+        this._store.update((s) => ({ ...s, inAiServices }));
     }
 
     readonly refresh = computed(() => this._store().refresh);

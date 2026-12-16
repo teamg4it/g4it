@@ -8,11 +8,13 @@
 package com.soprasteria.g4it.backend.apiinout.controller;
 
 import com.soprasteria.g4it.backend.apiinout.business.OutApplicationService;
+import com.soprasteria.g4it.backend.apiinout.business.OutAiServiceService;
 import com.soprasteria.g4it.backend.apiinout.business.OutDigitalServiceComparisonService;
 import com.soprasteria.g4it.backend.apiinout.business.OutPhysicalEquipmentService;
 import com.soprasteria.g4it.backend.apiinout.business.OutVirtualEquipmentService;
 import com.soprasteria.g4it.backend.server.gen.api.DigitalServiceVersionOutputsApiDelegate;
 import com.soprasteria.g4it.backend.server.gen.api.dto.DigitalServiceVersionComparison;
+import com.soprasteria.g4it.backend.server.gen.api.dto.OutAiServiceRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutApplicationRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutPhysicalEquipmentRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.OutVirtualEquipmentRest;
@@ -46,6 +48,11 @@ public class OutDigitalServiceVersionController implements DigitalServiceVersion
      */
     private OutApplicationService outApplicationService;
 
+    /**
+     * Service to access AI service output data.
+     */
+    private OutAiServiceService outAiServiceService;
+
     private OutDigitalServiceComparisonService comparisonService;
 
     /**
@@ -76,6 +83,16 @@ public class OutDigitalServiceVersionController implements DigitalServiceVersion
                                                                                                     Long workspace,
                                                                                                     String digitalServiceVersionUid) {
         return ResponseEntity.ok().body(outApplicationService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ResponseEntity<List<OutAiServiceRest>> getDigitalServiceVersionOutputsAiServicesRest(String organization,
+                                                                                                Long workspace,
+                                                                                                String digitalServiceVersionUid) {
+        return ResponseEntity.ok().body(outAiServiceService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
     }
 
     @Override
