@@ -73,7 +73,11 @@ back ->> front: List of network types
 RND ->> front: Click on 'Add' button in Private Infrastructures
 front ->> back: GET /api/{organization}/{workspace}/digital-services/server-host
 back ->> front: List of hosts
-
+RND ->> front: Click on 'Add' button in Ai Services
+front ->> back: GET /api/referential/ecologits/ai/models
+back ->> front: List of Ai models cached at backend
+front ->> back: GET /api/referential/ecologits/ai/providers
+back ->> front: List of Ai providers cached at backend
 RND ->> front: Click on 'Add' button in Public Cloud - IaaS table
 front ->> BoaviztApi: GET /api/referential/boaviztapi/countries
 BoaviztApi ->> front: List of countries in Boaviztapi
