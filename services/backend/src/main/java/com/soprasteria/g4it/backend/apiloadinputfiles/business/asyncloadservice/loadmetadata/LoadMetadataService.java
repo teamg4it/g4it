@@ -50,8 +50,8 @@ public class LoadMetadataService {
      */
     public void loadMetadataFile(FileToLoad fileToLoad, Context context) {
 
-        // AI Services do not require the unicity/coherence staging pipeline used by the other file types.
-        if (fileToLoad.getFileType() == FileType.AI_SERVICE) {
+        // AI Services and Non-IT activities do not require the unicity/coherence staging pipeline used by the other file types.
+        if (fileToLoad.getFileType() == FileType.AI_SERVICE || fileToLoad.getFileType() == FileType.NON_IT_ACTIVITIES) {
             return;
         }
 
