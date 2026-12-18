@@ -424,6 +424,18 @@ public class EvaluateService {
                 runCtx.organization(), criteriaSetup.activeCriteria(), runCtx.lifecycleSteps(), criteriaSetup.hypothesisRestList(),
                 context.getWorkspaceId(), runCtx.countItemImpactWorkspace());
 
+        if (physicalEquipment.getInternalUsageLifespan() == null
+                && physicalEquipment.getDatePurchase() != null
+                && physicalEquipment.getDateWithdrawal() != null) {
+
+            double lifespan = java.time.temporal.ChronoUnit.DAYS.between(
+                    physicalEquipment.getDatePurchase(),
+                    physicalEquipment.getDateWithdrawal()
+            ) / 365.25;
+
+            physicalEquipment.setInternalUsageLifespan(lifespan);
+        }
+
         boolean hasNonCloudVM = hasNonCloudVirtualMachines(runCtx.vmsByPhysical(), physicalEquipment);
 
         if (evaluateReportBO.isExport()) {

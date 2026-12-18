@@ -930,6 +930,12 @@ components:
         ageMoyen:
           type: number
           format: double
+        upstreamLifespanAvg:
+          type: number
+          format: double
+        downstreamLifespanAvg:
+          type: number
+          format: double
         level:
           type: string
           description: Equipment level from referential (e.g. 2-Equipement, 3-System)

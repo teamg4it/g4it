@@ -31,7 +31,10 @@ public class CsvFileMapperInfo implements FileMapperInfo {
     );
 
     private List<Header> equipementPhysique = List.of(
-            Header.builder().name("nomEquipementPhysique").optional(false).build()
+            Header.builder().name("nomEquipementPhysique").optional(false).build(),
+            Header.builder().name("dureeUsageInterne").optional(true).build(),
+            Header.builder().name("dureeVieAmont").optional(true).build(),
+            Header.builder().name("dureeVieAval").optional(true).build()
     );
 
     private List<Header> equipementVirtuel = List.of(

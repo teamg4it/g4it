@@ -85,7 +85,10 @@ public interface InputToCsvRecord {
                 print(physicalEquipment.getSizeMemoryGb()),
                 print(physicalEquipment.getCpuType()), // processor type
                 print(physicalEquipment.getDurationHour()),
-                print(physicalEquipment.getNumberOfUsers())
+                print(physicalEquipment.getNumberOfUsers()),
+                print(physicalEquipment.getInternalUsageLifespan()),
+                print(physicalEquipment.getUpstreamLifespan()),
+                print(physicalEquipment.getDownstreamLifespan())
         );
     }
 

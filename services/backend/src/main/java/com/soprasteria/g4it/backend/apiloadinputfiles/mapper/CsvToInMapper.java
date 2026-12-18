@@ -52,6 +52,9 @@ public interface CsvToInMapper {
     default InPhysicalEquipmentRest csvInPhysicalEquipmentToRest(CSVRecord csvRecord, final Long inventoryId, String digitalServiceVersionUid) {
         final String quantityValue = read(csvRecord, "quantite");
         final String consoElecAnnulledValue = read(csvRecord, "consoElecAnnuelle");
+        final String internalLifespanValue = read(csvRecord, "dureeUsageInterne");
+        final String upstreamLifespanValue = read(csvRecord, "dureeVieAmont");
+        final String downstreamLifespanValue = read(csvRecord, "dureeVieAval");
         if ((quantityValue != null && quantityValue.contains(",")) || (consoElecAnnulledValue != null && consoElecAnnulledValue.contains(",")) ) {
             throw new AsyncTaskException(ErrorConstants.INVALID_DECIMAL_NUMBER_FORMAT);
         }
@@ -67,6 +70,9 @@ public interface CsvToInMapper {
                 .durationHour(readDouble(csvRecord, "dureeUtilisation"))
                 .datePurchase(readLocalDate(csvRecord, "dateAchat"))
                 .dateWithdrawal(readLocalDate(csvRecord, "dateRetrait"))
+                .internalUsageLifespan(parseLifespan(internalLifespanValue))
+                .upstreamLifespan(parseLifespan(upstreamLifespanValue))
+                .downstreamLifespan(parseLifespan(downstreamLifespanValue))
                 .source(read(csvRecord, "nomSourceDonnee"))
                 .cpuCoreNumber(readDouble(csvRecord, "nbCoeur"))
                 .sizeDiskGb(readDouble(csvRecord, "tailleDuDisque"))
@@ -183,5 +189,24 @@ public interface CsvToInMapper {
                 .creationDate(LocalDateTime.now())
                 .lastUpdateDate(LocalDateTime.now())
                 .build();
+    }
+
+    default Double parseLifespan(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        String trimmedValue = value.trim();
+
+        if (!trimmedValue.matches("\\d+(\\.\\d+)?")) {
+            return null;
+        }
+
+        return Double.valueOf(trimmedValue);
+    }
+
+    default boolean isValidLifespan(String value) {
+        return value == null || value.isBlank()
+                || value.trim().matches("\\d+(\\.\\d+)?");
     }
 }

@@ -64,6 +64,15 @@ public class OutPhysicalEquipment {
     private Double lifespan;
 
     @Min(0)
+    private Double internalUsageLifespan;
+
+    @Min(0)
+    private Double upstreamLifespan;
+
+    @Min(0)
+    private Double downstreamLifespan;
+
+    @Min(0)
     private Long countValue;
 
     @Min(0)

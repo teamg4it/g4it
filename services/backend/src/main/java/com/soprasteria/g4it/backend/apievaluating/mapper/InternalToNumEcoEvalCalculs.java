@@ -38,6 +38,9 @@ public interface InternalToNumEcoEvalCalculs {
     @Mapping(target = "dateRetrait", source = "dateWithdrawal")
     @Mapping(target = "quantite", source = "quantity")
     @Mapping(target = "nbCoeur", source = "cpuCoreNumber")
+    @Mapping(target = "dureeUsageInterne", source = "internalUsageLifespan")
+    @Mapping(target = "dureeUsageAmont", source = "upstreamLifespan")
+    @Mapping(target = "dureeUsageAval", source = "downstreamLifespan")
     EquipementPhysique map(InPhysicalEquipment inPhysicalEquipment);
 
     @AfterMapping
@@ -47,6 +50,24 @@ public interface InternalToNumEcoEvalCalculs {
 
         if (equipementPhysique.getDataCenter() == null) {
             equipementPhysique.setDataCenter(DataCenter.builder().build());
+        }
+        if (equipementPhysique.getDureeUsageAmont() == null) {
+            equipementPhysique.setDureeUsageAmont(0.0);
+        }
+
+        if (equipementPhysique.getDureeUsageAval() == null) {
+            equipementPhysique.setDureeUsageAval(0.0);
+        }
+        if (equipementPhysique.getDureeUsageInterne() == null
+                && source.getDatePurchase() != null
+                && source.getDateWithdrawal() != null) {
+
+            double lifespan = java.time.temporal.ChronoUnit.DAYS.between(
+                    source.getDatePurchase(),
+                    source.getDateWithdrawal()
+            ) / 365.25;
+
+            equipementPhysique.setDureeUsageInterne(lifespan);
         }
     }
 

@@ -290,7 +290,35 @@ public class LoadFileService {
         List<InPhysicalEquipmentRest> objects = new ArrayList<>(Constants.BATCH_SIZE);
 
         for (CSVRecord csvRecord : records) {
-            objects.add(csvToInMapper.csvInPhysicalEquipmentToRest(csvRecord, context.getInventoryId(), context.getDigitalServiceVersionUid()));
+            boolean validRecord = true;
+
+            List<String> lifespanColumns = List.of(
+                    "dureeUsageInterne",
+                    "dureeVieAmont",
+                    "dureeVieAval"
+            );
+
+            for (String column : lifespanColumns) {
+                String value = csvRecord.isMapped(column) ? csvRecord.get(column) : null;
+                if (!csvToInMapper.isValidLifespan(value)) {
+                    errors.add(new LineError(
+                            fileToLoad.getOriginalFileName(),
+                            (int) csvRecord.getRecordNumber() + 1,
+                            String.format(
+                                    "Invalid value for column '%s'. Expected a number greater than or equal to 0, using '.' as decimal separator.",
+                                    column
+                            )
+                    ));
+                    validRecord = false;
+                }
+            }
+            if (validRecord) {
+                objects.add(csvToInMapper.csvInPhysicalEquipmentToRest(
+                        csvRecord,
+                        context.getInventoryId(),
+                        context.getDigitalServiceVersionUid()
+                ));
+            }
             if (row >= Constants.BATCH_SIZE) {
                 errors.addAll(loadPhysicalEquipmentService.execute(context, fileToLoad, pageNumber, objects));
                 objects.clear();
@@ -303,7 +331,6 @@ public class LoadFileService {
 
         errors.addAll(loadPhysicalEquipmentService.execute(context, fileToLoad, pageNumber, objects));
         objects.clear();
-
         return errors;
     }
 

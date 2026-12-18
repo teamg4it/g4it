@@ -74,6 +74,12 @@ filesystem.config.headers:
       optional: true
     - name: "nombreUtilisateur"
       optional: true
+    - name: "dureeUsageInterne"
+      optional: true
+    - name: "dureeVieAmont"
+      optional: true
+    - name: "dureeVieAval"
+      optional: true
   equipementVirtuel:
     - name: "nomEquipementVirtuel"
       optional: false

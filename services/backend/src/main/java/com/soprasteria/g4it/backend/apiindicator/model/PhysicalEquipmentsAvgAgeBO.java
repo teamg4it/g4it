@@ -38,4 +38,8 @@ public class PhysicalEquipmentsAvgAgeBO {
 
     private String impactUnit;
 
+    private Double upstreamLifespanAvg;
+
+    private Double downstreamLifespanAvg;
+
 }

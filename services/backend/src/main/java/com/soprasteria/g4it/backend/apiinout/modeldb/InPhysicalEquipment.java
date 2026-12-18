@@ -69,6 +69,15 @@ public class InPhysicalEquipment {
     private LocalDate datePurchase;
     private LocalDate dateWithdrawal;
 
+    @Min(0)
+    private Double internalUsageLifespan;
+
+    @Min(0)
+    private Double upstreamLifespan;
+
+    @Min(0)
+    private Double downstreamLifespan;
+
     private String cpuType;
     @Min(0)
     private Double cpuCoreNumber;

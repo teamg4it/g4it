@@ -50,4 +50,24 @@ public class RulePhysicalEquipmentService {
         return Optional.empty();
     }
 
+    public Optional<LineError> checkLifespan(
+            Locale locale,
+            String filename,
+            int line,
+            Double lifespan,
+            String fieldName) {
+
+        if (lifespan != null && (Double.isNaN(lifespan)
+                || Double.isInfinite(lifespan)
+                || lifespan < 0)) {
+            return Optional.of(new LineError(
+                    filename,
+                    line,
+                    fieldName + " must be a numeric value greater than or equal to 0."
+            ));
+        }
+
+        return Optional.empty();
+    }
+
 }

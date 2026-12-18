@@ -136,6 +136,11 @@ public class EvaluateNumEcoEvalService {
                 }
 
                 EquipementPhysique equipementPhysique = internalToNumEcoEvalCalculs.map(physicalEquipment);
+                log.info("Physical equipment lifespans: name={}, internal={}, upstream={}, downstream={}",
+                        equipementPhysique.getNomEquipementPhysique(),
+                        equipementPhysique.getDureeUsageInterne(),
+                        equipementPhysique.getDureeUsageAmont(),
+                        equipementPhysique.getDureeUsageAval());
                 if (datacenter != null) {
                     equipementPhysique.setDataCenter(internalToNumEcoEvalCalculs.map(datacenter));
                 }
@@ -157,13 +162,13 @@ public class EvaluateNumEcoEvalService {
                                         .map(h -> internalToNumEcoEvalCalculs.map(h)).toList())
                                 .facteurCaracterisations(itemImpacts.stream()
                                         .map(impact -> internalToNumEcoEvalCalculs.map(impact)).toList())
-                                .optionsCalcul(new OptionsCalcul("REEL"))
+                                .optionsCalcul(new OptionsCalcul("FIXE"))
                                 .build();
 
                 ImpactEquipementPhysique impactEquipementPhysique =
                         calculImpactEquipementPhysiqueService.calculerImpactEquipementPhysique(demandeCalculImpactEquipementPhysique);
                 String refName = firstImpact != null ? firstImpact.getName() : null;
-                updateTraceForImpact(impactEquipementPhysique, lifecycleStep, isModelMatched,refName,hideValue, objectMapper);
+                updateTraceForImpact(impactEquipementPhysique, lifecycleStep, isModelMatched,refName,hideValue, objectMapper, equipementPhysique);
                 result.add(impactEquipementPhysique);
             }
         }
@@ -236,7 +241,8 @@ public class EvaluateNumEcoEvalService {
                                       boolean isModelMatched,
                                       String refName,
                                       boolean hideValue,
-                                      ObjectMapper objectMapper) {
+                                      ObjectMapper objectMapper,
+                                      EquipementPhysique equipementPhysique) {
 
         String trace = impactEquipementPhysique.getTrace();
         if (StringUtils.isEmpty(trace) || trace.contains("erreur")) {
@@ -244,9 +250,21 @@ public class EvaluateNumEcoEvalService {
         }
         try {
             Map<String, Object> traceMap = objectMapper.readValue(trace, new TypeReference<>() {});
+            Double internal = equipementPhysique.getDureeUsageInterne();
+            Double upstream = equipementPhysique.getDureeUsageAmont();
+            Double downstream = equipementPhysique.getDureeUsageAval();
 
-            boolean modified = handleUsingStage(traceMap, lifecycleStep, refName, hideValue, objectMapper)
-                    || handleReferenceFactor(traceMap, isModelMatched, refName, hideValue);
+            traceMap.put("upstreamLifespan", upstream);
+            traceMap.put("downstreamLifespan", downstream);
+            traceMap.put("totalLifespan",
+                    internal == null ? null : internal
+                            + (upstream == null ? 0.0 : upstream)
+                            + (downstream == null ? 0.0 : downstream));
+
+            boolean modified = true;
+
+            modified |= handleUsingStage(traceMap, lifecycleStep, refName, hideValue, objectMapper);
+            modified |= handleReferenceFactor(traceMap, isModelMatched, refName, hideValue);
 
             if (modified) {
                 impactEquipementPhysique.setTrace(objectMapper.writeValueAsString(traceMap));

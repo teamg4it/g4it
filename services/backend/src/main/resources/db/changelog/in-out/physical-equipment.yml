@@ -373,3 +373,44 @@ databaseChangeLog:
               - column:
                   name: impact_unit
 
+  - changeSet:
+      id: add-lifespans-to-in-physical-equipment
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: in_physical_equipment
+            columns:
+              - column:
+                  name: internal_usage_lifespan
+                  type: float
+              - column:
+                  name: upstream_lifespan
+                  type: float
+              - column:
+                  name: downstream_lifespan
+                  type: float
+
+  - changeSet:
+      id: add-upstream-downstream-lifespan-to-out-physical-equipment
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: out_physical_equipment
+            columns:
+              - column:
+                  name: upstream_lifespan
+                  type: float
+              - column:
+                  name: downstream_lifespan
+                  type: float
+
+  - changeSet:
+      id: add-internal-usage-lifespan-to-out-physical-equipment
+      author: G4IT Dev Team
+      changes:
+        - addColumn:
+            tableName: out_physical_equipment
+            columns:
+              - column:
+                  name: internal_usage_lifespan
+                  type: float

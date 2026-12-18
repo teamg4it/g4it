@@ -199,6 +199,18 @@ components:
         dateWithdrawal:
           type: string
           format: date
+        internalUsageLifespan:
+          type: number
+          format: double
+          minimum: 0
+        upstreamLifespan:
+          type: number
+          format: double
+          minimum: 0
+        downstreamLifespan:
+          type: number
+          format: double
+          minimum: 0
         cpuType:
           type: string
           maxLength: 255

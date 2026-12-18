@@ -59,7 +59,10 @@ public interface AggregationToOutput {
                 hostingEfficiency,
                 String.join(";", physicalEquipment.getCommonFilters() == null ? List.of("") : physicalEquipment.getCommonFilters()),
                 String.join(";", physicalEquipment.getFilters() == null ? List.of("") : physicalEquipment.getFilters()),
-                impact.getSource()
+                impact.getSource(),
+                Objects.toString(physicalEquipment.getUpstreamLifespan(), ""),
+                Objects.toString(physicalEquipment.getDownstreamLifespan(), ""),
+                Objects.toString(physicalEquipment.getInternalUsageLifespan(), "")
         );
     }
 
@@ -101,6 +104,9 @@ public interface AggregationToOutput {
                 .peopleEqImpact(agg.getPeopleEqImpact())
                 .unit(refShortcutBO.unitMap().get(criterion))
                 .errors(agg.getErrors().isEmpty() ? null : agg.getErrors())
+                .upstreamLifespan(parseNullableDouble(values[12]))
+                .downstreamLifespan(parseNullableDouble(values[13]))
+                .internalUsageLifespan(parseNullableDouble(values[14]))
                 .build();
     }
 
@@ -277,6 +283,12 @@ public interface AggregationToOutput {
                 .engineVersion(BoaviztapiService.BOAVIZTAPI_VERSION)
                 .referentialVersion(Constants.REFERENTIAL_VERSION_CLOUD)
                 .build();
+    }
+
+    private static Double parseNullableDouble(String value) {
+        return value == null || value.isBlank() || "null".equalsIgnoreCase(value)
+                ? null
+                : Double.valueOf(value);
     }
 
 }
