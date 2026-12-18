@@ -6,7 +6,7 @@
  * French Ecological Ministery (https://gitlab-forge.din.developpement-durable.gouv.fr/pub/numeco/m4g/numecoeval)
  */
 import { CommonModule } from "@angular/common";
-import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from "@angular/core";
+import { Component, computed, DestroyRef, inject, OnInit, signal, ViewChild } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router, RouterModule } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
@@ -41,8 +41,15 @@ export class WelcomePageComponent implements OnInit {
     isAllowedInventory = signal(false);
     isAllowedDigitalService: boolean = false;
     isAllowedEcoMindAi = signal(false);
-    isEcoMindEnabledForCurrentOrganization: boolean = false;
-    isEcoMindModuleEnabled: boolean = environment.isEcomindEnabled;
+    isEcoMindEnabledForCurrentOrganization = signal(false);
+    isEcoMindModuleEnabled = signal(environment.isEcomindEnabled);
+    isEcoMindCardVisible = computed(
+        () =>
+            this.isEcoMindEnabledForCurrentOrganization() && this.isEcoMindModuleEnabled(),
+    );
+    moduleCardColClass = computed(() =>
+        this.isEcoMindCardVisible() ? "lg:col-4" : "lg:col-6",
+    );
 
     private readonly destroyRef = inject(DestroyRef);
     public userService = inject(UserService);
@@ -91,8 +98,9 @@ export class WelcomePageComponent implements OnInit {
 
         this.userService.currentOrganization$.subscribe((organization) => {
             this.currentOrganization = organization;
-            this.isEcoMindEnabledForCurrentOrganization =
-                this.currentOrganization.ecomindai;
+            this.isEcoMindEnabledForCurrentOrganization.set(
+                !!this.currentOrganization?.ecomindai,
+            );
         });
 
         this.userService.currentWorkspace$

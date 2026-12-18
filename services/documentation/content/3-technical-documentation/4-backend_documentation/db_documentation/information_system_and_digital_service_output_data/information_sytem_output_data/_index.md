@@ -158,11 +158,31 @@ erDiagram
         timestamp creation_date
         timestamp last_update_date 
   }
+  out_nonitactivities {
+        int8 id PK
+        varchar name
+        varchar criterion
+        int8 task_id FK
+        varchar category
+        varchar subcategory
+        varchar reference
+        varchar status_indicator
+        int8 quantity
+        float8 unit_impact
+        float8 people_eq_impact
+        varchar unit
+        _varchar common_filters
+        _varchar errors
+        varchar source
+        timestamp creation_date
+        timestamp last_update_date
+  }
   inventory ||--o{ task : "foreign key"
   task ||--o{ out_application : "foreign key"
   task ||--o{ out_physical_equipment : "foreign key"
   task ||--o{ out_virtual_equipment : "foreign key"
   task ||--o{ out_aiservice : "foreign key"
+  task ||--o{ out_nonitactivities : "foreign key"
 ``` 
 
 ## Tables 
@@ -445,4 +465,45 @@ erDiagram
 
 {{% /expand %}}
 
+### out_nonitactivities
+
+{{% expand title="Show details" expanded="false" center="true"%}}
+
+#### Comments
+
+- This table stores the environmental footprint calculated indicators for Non-IT activities (such as IT facilities, IT service provider activities and business travel) according to the RCP SI methodology.
+
+#### Columns
+
+|Name|Data type|Comments|
+|---|---|---|
+|**id**|int8|Auto incremented unique Non-IT activity identifier|
+|name|varchar(255)|Name of the Non-IT activity|
+|criterion|varchar(255)|Non-IT activity criterion|
+|*task_id*|int8|Foreign key to the task|
+|category|varchar(255)|Non-IT activity top-level category used for the Item-based visualization|
+|subcategory|varchar(255)|Non-IT activity second-level category (activity reference, e.g. TGV)|
+|reference|varchar(255)|Reference of the Non-IT activity, used to retrieve the associated impact factors|
+|status_indicator|varchar(255)|Status indicator|
+|quantity|int8|Quantity associated with the Non-IT activity|
+|unit_impact|float8|Unit impact|
+|people_eq_impact|float8|People equivalent impact|
+|unit|varchar(255)|Unit|
+|common_filters|_varchar|Common filters|
+|errors|_varchar|Errors encountered during calculation|
+|source|varchar(255)|Source of calculation|
+|creation_date|timestamp|Creation date|
+|last_update_date|timestamp|Last update date|
+
+#### Primary Key
+
+- id
+
+#### Foreign keys
+
+|Column name|Referenced table|Referenced primary key|
+|---|---|---|
+|task_id|task|id|
+
+{{% /expand %}}
 
