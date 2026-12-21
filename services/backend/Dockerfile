@@ -1,8 +1,15 @@
 # Use an official Maven image as the base image
-FROM eclipse-temurin:21-jre
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
+COPY pom.xml .
+COPY src ./src
 
-COPY target/*.jar application.jar
+RUN mvn --no-transfer-progress -P SKIP-ALL-TEST clean package
+
+FROM eclipse-temurin:21-jre
+ARG JAR_FILE=/app/target/*.jar
+WORKDIR /app
+COPY --from=build $JAR_FILE application.jar
 COPY storage/--INTERNAL-G4IT-- storage/--INTERNAL-G4IT--
 RUN mkdir /app/storagetmp && \
     chown -R 1001:1001 /app/*
