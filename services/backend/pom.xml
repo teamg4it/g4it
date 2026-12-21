@@ -18,7 +18,7 @@
     <repositories>
         <repository>
             <id>gitlab-maven</id>
-            <url>https://gitlab-forge.din.developpement-durable.gouv.fr/api/v4/projects/22954/packages/maven</url>
+            <url>https://repo1.maven.org/maven2</url>
             <releases>
                 <enabled>true</enabled>
             </releases>
@@ -128,7 +128,7 @@
 
         <!-- NumEcoEval library, we only depend on the library -->
         <dependency>
-            <groupId>org.mte.numecoeval</groupId>
+            <groupId>fr.gouv.developpement-durable.numecoeval</groupId>
             <artifactId>calculs</artifactId>
             <version>${numecoeval.version}</version>
         </dependency>
