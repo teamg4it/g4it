@@ -22,17 +22,15 @@
         </h2>
     </div>
 
-    <div>
+    <div class="inventory-header-actions flex align-items-center flex-wrap gap-3">
         @if (!inventory.note && (userService.isAllowedInventoryWrite$ | async)) {
             <p-button
                 #noteButton
                 (onClick)="sidebarVisible = true"
-                styleClass="text-gray-900 header-button"
-                [text]="true"
-                [plain]="true"
-                [ariaLabel]="'common.accessibility.addNote' | translate"
+                styleClass="cancel-creation-button uppercase"
                 [label]="'common.note.add' | translate"
-                icon="pi pi-plus-circle"
+                [ariaLabel]="'common.accessibility.addNote' | translate"
+                icon="pi pi-pen-to-square"
             />
         }
 
@@ -40,9 +38,7 @@
             <p-button
                 #noteButton
                 (onClick)="sidebarVisible = true"
-                styleClass="text-gray-900 header-button"
-                [text]="true"
-                [plain]="true"
+                styleClass="cancel-creation-button uppercase"
                 [ariaLabel]="'common.accessibility.attachedNote' | translate"
                 [label]="'common.note.attached' | translate"
                 icon="pi pi-clipboard"
@@ -52,14 +48,17 @@
         @if (userService.isAllowedInventoryRead$ | async) {
             <p-button
                 [ariaLabel]="'common.accessibility.download' | translate"
-                styleClass="bg-black text-white header-button"
+                styleClass="header-blue-btn inventory-export-btn"
                 (onClick)="download($event)"
                 [disabled]="downloadInProgress"
                 id="export-inventory-button"
                 icon="pi pi-download"
-                [label]="'inventories-footprint.header.export' | translate"
+                [label]="'inventories-footprint.header.export' | translate | uppercase"
             />
         }
+
+        <!-- Configure the view and filter button for Equipment view -->
+        <ng-content select="[headerActions]"></ng-content>
     </div>
 
     @if (sidebarVisible) {

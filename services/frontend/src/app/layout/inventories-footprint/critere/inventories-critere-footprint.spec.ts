@@ -233,6 +233,17 @@ describe("InventoriesCritereFootprintComponent", () => {
         );
         expect(peopleeqTooltip).toContain("common.peopleeq");
         expect(peopleeqTooltip).not.toContain("1234.5678");
+
+        const withPercent = component.getSunburstTooltipHtml(
+            {
+                name: "Infrastructure",
+                value: 57,
+                color: "#123456",
+                treePathInfo: [{ value: 100 }, { value: 57 }],
+            },
+            Constants.PEOPLEEQ,
+        );
+        expect(withPercent).toContain("57% - 57 common.peopleeq");
     });
 
     it("builds data consistency status per item in the Item view, worst first", () => {
@@ -334,6 +345,49 @@ describe("InventoriesCritereFootprintComponent", () => {
         ]);
         const providers = external.children[1].children;
         expect(providers).toEqual([jasmine.objectContaining({ name: "AWS", value: 2 })]);
+    });
+
+    it("uses the reference for Non-IT items and the equipment for other categories in the second ring", () => {
+        footprintStore.filters = () => ({ country: [Constants.ALL] });
+        component.filterFields = ["country"];
+        component.criteriaFootprint = {
+            impacts: [
+                {
+                    itemCategory: "Non_IT",
+                    equipment: "Business trip Paris",
+                    reference: "Plane",
+                    impact: 1,
+                    sip: 1,
+                    statusIndicator: "ERROR",
+                },
+                {
+                    itemCategory: "Devices",
+                    equipment: "Dell XPS",
+                    itemType: "Laptop",
+                    impact: 1,
+                    sip: 1,
+                    statusIndicator: "OK",
+                },
+            ],
+        } as any;
+
+        const chart: any = component.renderChart(
+            { footprints: [{} as any], hasError: false, total: { impact: 2, sip: 2 } },
+            "equipment",
+            "kg",
+            {} as any,
+        );
+        const children = (category: string) =>
+            chart.series[0].data
+                .find(
+                    (n: any) =>
+                        n.name === `inventories-footprint.sunburst-category.${category}`,
+                )
+                .children.map((c: any) => c.name);
+
+        expect(children("nonIT")).toEqual(["Plane"]);
+        expect(children("devices")).toEqual(["Dell XPS"]);
+        expect(component.xAxisInput).toEqual(["Plane"]);
     });
 
     it("combines sub-one-percent impacts and exposes inconsistent categories", () => {

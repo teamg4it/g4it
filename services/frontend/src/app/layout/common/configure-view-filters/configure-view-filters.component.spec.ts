@@ -76,6 +76,27 @@ describe("ConfigureViewFiltersComponent", () => {
             expect(component.unitType).toBe("PeopleEq");
         });
 
+        it("should not emit key indicators when no option is provided", () => {
+            spyOn(component.filtersApplied, "emit");
+
+            component.apply();
+
+            expect(component.filtersApplied.emit).toHaveBeenCalledWith({
+                enableConsistency: false,
+                unitType: "Raw",
+            });
+        });
+
+        it("should open the key indicators panel only when options exist", () => {
+            expect(component["openedPanels"]()).toEqual(["0", "1"]);
+
+            fixture.componentRef.setInput("keyIndicatorOptions", [
+                { id: "aiUsage", title: "AI usage" },
+            ]);
+
+            expect(component["openedPanels"]()).toEqual(["0", "1", "2"]);
+        });
+
         it("should emit filtersApplied event with correct values", () => {
             spyOn(component.filtersApplied, "emit");
 
@@ -125,6 +146,25 @@ describe("ConfigureViewFiltersComponent", () => {
 
             expect(component.filtersApplied.emit).toHaveBeenCalled();
             expect(component.sidebarVisibleChange.emit).toHaveBeenCalledWith(false);
+        });
+
+        it("should emit the selected key indicators when options are provided", () => {
+            fixture.componentRef.setInput("keyIndicatorOptions", [
+                { id: "equipments", title: "Equipments" },
+                { id: "aiUsage", title: "AI usage" },
+            ]);
+            fixture.componentRef.setInput("selectedKeyIndicators", ["equipments"]);
+            component.ngOnInit();
+            spyOn(component.filtersApplied, "emit");
+
+            component.formGroup.patchValue({ keyIndicators: ["aiUsage"] });
+            component.apply();
+
+            expect(component.filtersApplied.emit).toHaveBeenCalledWith({
+                enableConsistency: false,
+                unitType: "Raw",
+                keyIndicators: ["aiUsage"],
+            });
         });
     });
 

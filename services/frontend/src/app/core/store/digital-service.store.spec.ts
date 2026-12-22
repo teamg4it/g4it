@@ -7,10 +7,12 @@ import {
     TerminalsType,
 } from "../interfaces/digital-service.interfaces";
 import {
+    InAiServiceRest,
     InDatacenterRest,
     InPhysicalEquipmentRest,
     InVirtualEquipmentRest,
 } from "../interfaces/input.interface";
+import { InAiServicesService } from "../service/data/in-out/in-ai-services.service";
 import { InPhysicalEquipmentsService } from "../service/data/in-out/in-physical-equipments.service";
 import { InVirtualEquipmentsService } from "../service/data/in-out/in-virtual-equipments.service";
 import { DigitalServiceStoreService } from "./digital-service.store";
@@ -34,6 +36,14 @@ describe("DigitalServiceStoreService", () => {
             ),
     };
 
+    const mockInAiServicesService = {
+        getByDigitalServiceVersion: jasmine
+            .createSpy("getByDigitalServiceVersion")
+            .and.returnValue(
+                of([{ id: 20, serviceName: "AI1" }] as unknown as InAiServiceRest[]),
+            ),
+    };
+
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             providers: [
@@ -45,6 +55,10 @@ describe("DigitalServiceStoreService", () => {
                 {
                     provide: InVirtualEquipmentsService,
                     useValue: mockInVirtualEquipmentsService,
+                },
+                {
+                    provide: InAiServicesService,
+                    useValue: mockInAiServicesService,
                 },
             ],
         }).compileComponents();
@@ -60,6 +74,7 @@ describe("DigitalServiceStoreService", () => {
         expect(service.ecomindEnableCalcul()).toBeFalse();
         expect(service.inPhysicalEquipments()).toHaveSize(0);
         expect(service.inVirtualEquipments()).toHaveSize(0);
+        expect(service.inAiServices()).toHaveSize(0);
         expect(service.isSharedDS()).toBeFalse();
     });
 
@@ -127,6 +142,21 @@ describe("DigitalServiceStoreService", () => {
             "ds-2",
         );
         expect(service.inVirtualEquipments()).toHaveSize(1);
+    });
+
+    it("setInAiServices should update list", () => {
+        const list = [{ id: 21 }] as unknown as InAiServiceRest[];
+        service.setInAiServices(list);
+        expect(service.inAiServices()[0].id).toBe(21);
+    });
+
+    it("initInAiServices should fetch and set data", async () => {
+        await service.initInAiServices("dsv-1");
+        expect(
+            mockInAiServicesService.getByDigitalServiceVersion,
+        ).toHaveBeenCalledWith("dsv-1");
+        expect(service.inAiServices()).toHaveSize(1);
+        expect(service.inAiServices()[0].id).toBe(20);
     });
 
     it("setRefresh should update refresh counter", () => {

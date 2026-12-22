@@ -15,10 +15,7 @@ import com.soprasteria.g4it.backend.apiinout.modeldb.OutAiService;
 import com.soprasteria.g4it.backend.apiinout.modeldb.OutApplication;
 import com.soprasteria.g4it.backend.apiinout.modeldb.OutPhysicalEquipment;
 import com.soprasteria.g4it.backend.apiinout.modeldb.OutVirtualEquipment;
-import com.soprasteria.g4it.backend.apiinout.repository.OutAiServiceRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.OutApplicationRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.OutPhysicalEquipmentRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.OutVirtualEquipmentRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.*;
 import com.soprasteria.g4it.backend.common.task.repository.TaskRepository;
 import com.soprasteria.g4it.backend.common.utils.Constants;
 import jakarta.persistence.EntityManager;
@@ -62,6 +59,9 @@ class SaveServiceTest {
     private OutAiServiceRepository outAiServiceRepository;
 
     @Mock
+    private OutNonItActivityRepository outNonItActivityRepository;
+
+    @Mock
     private OutApplicationRepository outApplicationRepository;
 
     @Mock
@@ -86,6 +86,7 @@ class SaveServiceTest {
                 outPhysicalEquipmentRepository,
                 outVirtualEquipmentRepository,
                 outAiServiceRepository,
+                outNonItActivityRepository,
                 outApplicationRepository,
                 aggregationToOutput,
                 taskRepository,

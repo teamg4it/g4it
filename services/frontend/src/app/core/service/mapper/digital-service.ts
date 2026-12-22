@@ -1,9 +1,13 @@
-import { Constants } from "src/constants";
+﻿import { Constants } from "src/constants";
 import {
     CloudImpactGroup,
     CloudImpactTypeLocation,
     CloudsImpact,
+    AiImpactGroup,
+    AiImpactTypeLocation,
+    AiImpact,
     DigitalServiceCloudImpact,
+    DigitalServiceAiImpact,
     DigitalServiceFootprint,
     DigitalServiceFootprintImpact,
     DigitalServiceNetworksImpact,
@@ -23,6 +27,7 @@ import {
 import { Impact } from "../../interfaces/footprint.interface";
 import { MapString } from "../../interfaces/generic.interfaces";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "../../interfaces/output.interface";
@@ -37,6 +42,7 @@ import {
 export const convertToGlobalVision = (
     physicalEquipments: OutPhysicalEquipmentRest[],
     virtualEquipments: OutVirtualEquipmentRest[],
+    aiServices: OutAiServiceRest[] = [],
 ): DigitalServiceFootprint[] => {
     const globalVision: DigitalServiceFootprint[] = [];
     for (const tier of ["Terminal", "Network"]) {
@@ -70,6 +76,15 @@ export const convertToGlobalVision = (
         globalVision.push({
             tier: "CloudService",
             impacts: aggregateAndMap(cloudData),
+        });
+    }
+
+    const aiData = aiServices;
+
+    if (aiData.length > 0) {
+        globalVision.push({
+            tier: "AIService",
+            impacts: aggregateAndMap(aiData),
         });
     }
 
@@ -244,6 +259,25 @@ export const transformOutVirtualEquipmentsToCloudData = (
             criteria: criterion,
             impactLocation: getImpactsForCloud(impacts, "location", countryMap),
             impactInstance: getImpactsForCloud(impacts, "instanceType"),
+        });
+    }
+
+    return results;
+};
+
+export const transformOutAiServicesToAiData = (
+    aiServices: OutAiServiceRest[],
+    countryMap: MapString,
+): DigitalServiceAiImpact[] => {
+    const aiByCriterion = groupByCriterion(aiServices);
+
+    const results: DigitalServiceAiImpact[] = [];
+    for (const criterion in aiByCriterion) {
+        const impacts = aiByCriterion[criterion];
+        results.push({
+            criteria: criterion,
+            impactLocation: getImpactsForAi(impacts, "location", countryMap),
+            impactModel: getImpactsForAi(impacts, "model"),
         });
     }
 
@@ -500,6 +534,97 @@ const getImpactsForCloud = (
                     countryMap[name] ||
                     `${impactWithProvider!?.provider?.toUpperCase()}-${name}`,
                 clouds: cloudNameArray,
+                status,
+            };
+        },
+    );
+
+    results.sort((a, b) => a?.name?.localeCompare(b?.name));
+    return results;
+};
+
+const getImpactsForAi = (
+    data: OutAiServiceRest[],
+    projection: string,
+    countryMap: MapString = {},
+) => {
+    const impactTmp: AiImpactGroup = data.reduce((acc: any, obj: any) => {
+        const key = obj[projection];
+
+        const nameKey = obj.name;
+        acc[key] = acc[key] ?? {};
+        acc[key][nameKey] = acc[key][nameKey] ?? [];
+
+        acc[key][nameKey].push({
+            lifecycleStep: obj.lifecycleStep,
+            peopleEqImpact: obj.peopleEqImpact,
+            unitImpact: obj.unitImpact,
+            quantity: obj.quantity,
+            unit: obj.unit,
+            statusIndicator: obj.statusIndicator,
+            countValue: obj.countValue,
+            provider: obj.provider,
+            statusCount: {
+                ok: obj.statusIndicator === "OK" ? obj.countValue : 0,
+                error: obj.statusIndicator === "OK" ? 0 : obj.countValue,
+                total: obj.countValue,
+            },
+        });
+        return acc;
+    }, {});
+    const results: AiImpactTypeLocation[] = Object.entries(impactTmp).map(
+        ([name, impactTmpName]) => {
+            const aiNameArray: AiImpact[] = Object.entries(impactTmpName).map(
+                ([aiName, impacts]) => {
+                    const unit = impacts.find((i: any) => i.unit !== "null");
+                    const totalQuantity = sumByProperty(impacts, "quantity");
+                    return {
+                        name: aiName,
+                        totalQuantity,
+                        totalSipValue: sumByProperty(impacts, "peopleEqImpact"),
+                        rawValue: sumByProperty(impacts, "unitImpact"),
+                        unit: unit?.unit ?? "",
+                        impact: aggregateImpacts(impacts, [
+                            "lifecycleStep",
+                            "unit",
+                            "statusIndicator",
+                        ]).map((item) => ({
+                            acvStep: item.lifecycleStep,
+                            unit: item.unit,
+                            status: item.statusIndicator,
+                            rawValue: item.unitImpact,
+                            sipValue: item.peopleEqImpact,
+                            statusCount: item.statusCount,
+                        })),
+                    };
+                },
+            );
+
+            const filteredImpacts = data.filter(
+                (d) => d[projection as keyof OutAiServiceRest] === name,
+            );
+
+            const status = filteredImpacts.reduce(
+                (acc, i) => {
+                    const isOk = i.statusIndicator === Constants.DATA_QUALITY_STATUS.ok;
+                    return {
+                        ok: acc.ok + (isOk ? i.countValue : 0),
+                        error: acc.error + (isOk ? 0 : i.countValue),
+                        total: acc.total + (i.countValue ?? 0),
+                    };
+                },
+                { ok: 0, error: 0, total: 0 },
+            );
+
+            const impactWithProvider = Object.values(impactTmpName)
+                .flat()
+                .find((i: any) => i.provider);
+
+            return {
+                name:
+                    countryMap[name] ||
+                    `${impactWithProvider!?.provider?.toUpperCase()}-${name}`,
+                ai: aiNameArray,
                 status,
             };
         },

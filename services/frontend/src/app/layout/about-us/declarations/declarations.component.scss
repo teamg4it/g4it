@@ -9,6 +9,31 @@
         font-weight: bold;
     }
 
+    .declaration-download-btn {
+        display: inline-flex;
+        align-items: center;
+        background: transparent;
+        border: none;
+        padding: 0;
+        color: var(--tertiary-color);
+        font-weight: bold;
+        font-size: inherit;
+        font-family: inherit;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .declaration-download-btn:hover,
+    .declaration-download-btn:disabled {
+        color: var(--tertiary-color);
+        font-weight: bold;
+    }
+
+    .declaration-download-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
     h2 {
         font-size: 32px;
         margin-top: 24px;

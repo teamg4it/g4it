@@ -391,9 +391,13 @@ export class TopHeaderComponent implements OnInit {
         this.searchModel = "";
 
         if (this.isOrgMenuVisible) {
-            const elementToView = document.querySelector(`#org-${this.modelWorkspace}`);
+            // The menu is rendered by @if, so query only after the view is updated
             setTimeout(() => {
-                elementToView?.scrollIntoView({ behavior: "smooth", block: "start" });
+                const input = document.querySelector<HTMLInputElement>(
+                    `.org-menu-new #work-${this.modelWorkspace}`,
+                );
+                input?.focus({ preventScroll: true });
+                input?.closest(".field-radiobutton")?.scrollIntoView({ block: "center" });
             }, 0);
             this.showDialog();
             this.searchWorkspaceList();

@@ -3,13 +3,23 @@
         <h3 class="mt-2 ml-0 mb-2 font-semibold">
             {{ "common.key-indicator" | translate }}
         </h3>
+        @if (infoText()) {
+            <p class="info-text mt-0 mb-2 text-sm">{{ infoText() }}</p>
+        }
         <div class="grid">
-            @for (group of statGroups(); track group) {
+            @for (group of groups(); track group) {
                 <div class="col-12" [ngClass]="{ 'md:col-6': isApplication() }">
-                    <h4 class="subtitle font-semibold mb-2 mt-3">{{ group.subtitle }}</h4>
+                    @if (group.subtitle) {
+                        <h4 class="subtitle font-semibold mb-2 mt-3">
+                            {{ group.subtitle }}
+                        </h4>
+                    }
                     <div
                         class="cards-grid"
-                        [ngClass]="{ 'cards-grid-app': isApplication() }"
+                        [ngClass]="{
+                            'cards-grid-app': isApplication(),
+                            'cards-grid-single': isSingleArea(),
+                        }"
                     >
                         @for (item of group.items; track item) {
                             <div

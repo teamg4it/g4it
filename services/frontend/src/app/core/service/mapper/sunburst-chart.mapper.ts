@@ -118,16 +118,19 @@ export function createSunburstChartConfig({
         series: [
             {
                 type: "sunburst",
-                radius: ["10%", "85%"],
+                radius: ["10%", "80%"],
                 label: { minAngle: 5 },
                 levels: [
                     {},
-                    { radius: ["10%", "46%"] },
-                    { radius: ["46%", "82%"] },
+                    { radius: ["10%", "44%"] },
+                    { radius: ["44%", "77%"] },
                     {
-                        radius: ["82%", "85%"],
+                        radius: ["77%", "80%"],
+                        // Horizontal outside labels need little room at the top/bottom of the
+                        // chart, where radial (vertical) labels would be cut by the canvas edge.
                         label: {
                             position: "outside",
+                            rotate: 0,
                         },
                     },
                 ],

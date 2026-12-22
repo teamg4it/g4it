@@ -17,9 +17,52 @@
 
         <!-- Content -->
         <p-scrollPanel [style]="{ width: '100%', height: 'calc(100vh - 150px)' }">
-            <p-accordion [multiple]="true" [value]="['0', '1']">
-                <!-- Enable Data Consistency -->
+            <p-accordion [multiple]="true" [value]="openedPanels()">
                 <form [formGroup]="formGroup">
+                    <!-- Key indicators -->
+                    @if (keyIndicatorOptions().length) {
+                        <p-accordion-panel
+                            value="2"
+                            headerStyleClass="mt-3 ml-2 h-3rem bg-transparent font-bold"
+                            contentStyleClass="bg-transparent pl-2"
+                        >
+                            <p-accordion-header>
+                                <div class="flex flex-column">
+                                    <h4 class="font-semibold my-0">
+                                        {{ "common.key-indicator" | translate }}
+                                    </h4>
+                                </div>
+                            </p-accordion-header>
+                            <p-accordion-content>
+                                <p class="text-base">
+                                    {{
+                                        "common.key-indicators-configure-text" | translate
+                                    }}
+                                </p>
+                                <div class="flex flex-column gap-2 mt-3">
+                                    @for (
+                                        option of keyIndicatorOptions();
+                                        track option.id
+                                    ) {
+                                        <div class="flex align-items-center">
+                                            <p-checkbox
+                                                formControlName="keyIndicators"
+                                                [value]="option.id"
+                                                [inputId]="'key-indicator-' + option.id"
+                                                [ariaLabel]="option.title"
+                                            ></p-checkbox>
+                                            <label
+                                                [for]="'key-indicator-' + option.id"
+                                                class="ml-2"
+                                                >{{ option.title }}</label
+                                            >
+                                        </div>
+                                    }
+                                </div>
+                            </p-accordion-content>
+                        </p-accordion-panel>
+                    }
+                    <!-- Enable Data Consistency -->
                     <p-accordion-panel
                         value="0"
                         headerStyleClass="mt-3 ml-2 h-3rem bg-transparent font-bold"

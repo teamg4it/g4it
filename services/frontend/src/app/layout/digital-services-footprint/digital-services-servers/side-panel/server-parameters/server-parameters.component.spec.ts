@@ -117,10 +117,11 @@ describe("PanelServerParametersComponent", () => {
     describe("defaultHostForType", () => {
         it("should pick the Compute default host", () => {
             const hosts: Host[] = [
-                { code: 1, value: "Server Compute M", characteristic: [] },
+                { code: 1, value: "Server Compute Large", characteristic: [] },
+                { code: 2, value: "Server Compute Medium", characteristic: [] },
             ];
             expect((component as any).defaultHostForType("Compute", hosts)).toBe(
-                hosts[0],
+                hosts[1],
             );
         });
 
@@ -135,9 +136,24 @@ describe("PanelServerParametersComponent", () => {
 
         it("should pick the AI default host for any other type", () => {
             const hosts: Host[] = [
-                { code: 3, value: "Medium AI Server", characteristic: [] },
+                { code: 3, value: "AI Server Medium", characteristic: [] },
             ];
             expect((component as any).defaultHostForType("AI", hosts)).toBe(hosts[0]);
+        });
+
+        it("should ignore case for the type and the host name", () => {
+            const compute: Host[] = [
+                { code: 1, value: "server compute medium", characteristic: [] },
+            ];
+            const storage: Host[] = [
+                { code: 2, value: "SERVER STORAGE M", characteristic: [] },
+            ];
+            expect((component as any).defaultHostForType("compute", compute)).toBe(
+                compute[0],
+            );
+            expect((component as any).defaultHostForType("STORAGE", storage)).toBe(
+                storage[0],
+            );
         });
     });
 

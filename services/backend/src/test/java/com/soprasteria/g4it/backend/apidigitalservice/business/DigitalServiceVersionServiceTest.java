@@ -18,6 +18,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceL
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceRepository;
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceVersionRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InDatacenterRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.InAiServiceRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InPhysicalEquipmentRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InVirtualEquipmentRepository;
 import com.soprasteria.g4it.backend.apiparameterai.repository.InAiParameterRepository;
@@ -99,6 +100,8 @@ class DigitalServiceVersionServiceTest {
     private InAiParameterRepository inAiParameterRepository;
     @Mock
     private InAiInfrastructureRepository inAiInfrastructureRepository;
+    @Mock
+    private InAiServiceRepository inAiServiceRepository;
     @InjectMocks
     private DigitalServiceVersionService digitalServiceVersionService;
 
@@ -843,6 +846,7 @@ class DigitalServiceVersionServiceTest {
         verify(inDatacenterRepository).deleteByDigitalServiceVersionUid(uid);
         verify(inAiParameterRepository).deleteByDigitalServiceVersionUid(uid);
         verify(inAiInfrastructureRepository).deleteByDigitalServiceVersionUid(uid);
+        verify(inAiServiceRepository).deleteByDigitalServiceVersionUid(uid);
 
         verify(digitalServiceVersionRepository).deleteById(uid);
     }
@@ -870,6 +874,7 @@ class DigitalServiceVersionServiceTest {
         verify(inDatacenterRepository).deleteByDigitalServiceVersionUid(uid);
         verify(inAiParameterRepository).deleteByDigitalServiceVersionUid(uid);
         verify(inAiInfrastructureRepository).deleteByDigitalServiceVersionUid(uid);
+        verify(inAiServiceRepository).deleteByDigitalServiceVersionUid(uid);
 
         verify(digitalServiceVersionRepository).deleteById(uid);
     }

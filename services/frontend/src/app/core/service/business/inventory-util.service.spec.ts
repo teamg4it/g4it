@@ -73,6 +73,95 @@ describe("InventoryUtilService", () => {
         expect(service).toBeTruthy();
     });
 
+    describe("key indicators", () => {
+        const impact = (partial: Partial<Impact>) => partial as Impact;
+
+        it("should return an undefined value when the output tokens are unknown", () => {
+            const [stat] = service.getAiStats();
+
+            expect(stat.value).toBeUndefined();
+            expect(stat.lang).toBe("en");
+        });
+
+        it("should sum the output tokens of the AI services matching the filters", () => {
+            const aiServices = [
+                impact({ country: "France", entity: "A", quantity: 100 }),
+                impact({ country: "Spain", entity: "A", quantity: 50 }),
+            ];
+            const filters = { country: ["France"] } as unknown as Filter<string>;
+
+            const [all] = service.computeAiStats(
+                aiServices,
+                { country: ["All"] } as unknown as Filter<string>,
+                ["country"],
+            );
+            const [filtered] = service.computeAiStats(aiServices, filters, ["country"]);
+
+            expect(all.value).toBe(150);
+            expect(filtered.value).toBe(100);
+        });
+
+        it("should return the category with the highest climate change impact", () => {
+            const climateFootprint = {
+                "climate-change": {
+                    impacts: [
+                        impact({ itemCategory: "DEVICES", impact: 10 }),
+                        impact({ itemCategory: "INFRASTRUCTURE", impact: 30 }),
+                        impact({
+                            itemCategory: "EXTERNAL",
+                            sunburstServiceType: "ai",
+                            impact: 20,
+                        }),
+                        impact({
+                            itemCategory: "EXTERNAL",
+                            sunburstServiceType: "cloud",
+                            impact: 15,
+                        }),
+                    ],
+                },
+                other: { impacts: [impact({ itemCategory: "DEVICES", impact: 1000 })] },
+            } as unknown as Criterias;
+
+            expect(service.getDominantItemCategory(climateFootprint)).toBe(
+                "externalServices",
+            );
+        });
+
+        it("should return the default indicators of the dominant category", () => {
+            const build = (itemCategory: string, sunburstServiceType?: "cloud") =>
+                ({
+                    "climate-change": {
+                        impacts: [
+                            impact({ itemCategory, sunburstServiceType, impact: 1 }),
+                        ],
+                    },
+                }) as unknown as Criterias;
+
+            expect(service.getDefaultKeyIndicators(build("Infrastructure"))).toEqual([
+                "avgLifespan",
+                "totalPowerConsumption",
+                "lowImpact",
+                "avgPue",
+            ]);
+            expect(service.getDefaultKeyIndicators(build("Devices"))).toEqual([
+                "equipments",
+                "avgLifespan",
+                "totalPowerConsumption",
+                "lowImpact",
+            ]);
+            expect(service.getDefaultKeyIndicators(build("EXTERNAL", "cloud"))).toEqual([
+                "cloudInstances",
+                "aiUsage",
+            ]);
+            expect(service.getDefaultKeyIndicators({} as Criterias)).toEqual([
+                "equipments",
+                "avgLifespan",
+                "totalPowerConsumption",
+                "lowImpact",
+            ]);
+        });
+    });
+
     describe("getDatacenterStats", () => {
         it("should return an array with count and avgPue", () => {
             const count = 5;

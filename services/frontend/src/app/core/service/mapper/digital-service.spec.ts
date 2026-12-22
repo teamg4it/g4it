@@ -1,6 +1,7 @@
 import {
     DigitalServiceCloudImpact,
     DigitalServiceFootprint,
+    DigitalServiceAiImpact,
     DigitalServiceNetworksImpact,
     DigitalServiceServersImpact,
     DigitalServiceTerminalsImpact,
@@ -10,6 +11,7 @@ import {
 } from "../../interfaces/digital-service.interfaces";
 import { MapString } from "../../interfaces/generic.interfaces";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "../../interfaces/output.interface";
@@ -18,6 +20,7 @@ import {
     transformOutPhysicalEquipmentsToNetworkData,
     transformOutPhysicalEquipmentstoServerData,
     transformOutPhysicalEquipmentsToTerminalData,
+    transformOutAiServicesToAiData,
     transformOutVirtualEquipmentsToCloudData,
 } from "./digital-service";
 
@@ -115,6 +118,20 @@ describe("Digital Service Mapper", () => {
             expect(Array.isArray(result)).toBe(true);
         });
     });
+
+    describe("transformOutAiServicesToAiData", () => {
+        it("should transform ai services to ai data", () => {
+            const aiServices: OutAiServiceRest[] = [];
+            const countryMap: MapString = {};
+            const result: DigitalServiceAiImpact[] = transformOutAiServicesToAiData(
+                aiServices,
+                countryMap,
+            );
+            expect(result).toBeDefined();
+            expect(Array.isArray(result)).toBe(true);
+        });
+    });
+
     describe("transformOutPhysicalEquipmentsToNetworkData", () => {
         it("should return an empty array when no physical equipment is provided", () => {
             const physicalEquipments: OutPhysicalEquipmentRest[] = [];

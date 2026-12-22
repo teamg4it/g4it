@@ -12,15 +12,15 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.boaviztapi.EvaluateBoaviztapiService;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.numecoeval.EvaluateNumEcoEvalService;
+import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apievaluating.mapper.AggregationToOutput;
 import com.soprasteria.g4it.backend.apievaluating.mapper.ImpactToCsvRecord;
+import com.soprasteria.g4it.backend.apievaluating.mapper.AiServiceImpactToCsvRecord;
+import com.soprasteria.g4it.backend.apiinout.mapper.AiServiceToCsvRecord;
 import com.soprasteria.g4it.backend.apievaluating.mapper.InternalToNumEcoEvalImpact;
 import com.soprasteria.g4it.backend.apievaluating.model.*;
 import com.soprasteria.g4it.backend.apiinout.mapper.InputToCsvRecord;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InApplication;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InDatacenter;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InPhysicalEquipment;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InVirtualEquipment;
+import com.soprasteria.g4it.backend.apiinout.modeldb.*;
 import com.soprasteria.g4it.backend.apiinout.repository.*;
 import com.soprasteria.g4it.backend.apiinventory.modeldb.Inventory;
 import com.soprasteria.g4it.backend.apiinventory.repository.InventoryRepository;
@@ -66,6 +66,11 @@ import com.soprasteria.g4it.backend.apievaluating.mapper.AiServiceImpactToCsvRec
 import com.soprasteria.g4it.backend.apiinout.mapper.AiServiceToCsvRecord;
 import com.soprasteria.g4it.backend.apiinout.modeldb.InAiService;
 import com.soprasteria.g4it.backend.apiinout.modeldb.OutAiService;
+import com.soprasteria.g4it.backend.apievaluating.mapper.NonItActivityImpactToCsvRecord;
+import com.soprasteria.g4it.backend.apiinout.mapper.NonItActivityToCsvRecord;
+import com.soprasteria.g4it.backend.apiinout.modeldb.InNonItActivity;
+import com.soprasteria.g4it.backend.apiinout.modeldb.OutNonItActivity;
+import com.soprasteria.g4it.backend.apireferential.modeldb.ItemImpact;
 
 @Service
 @Slf4j
@@ -94,6 +99,9 @@ public class EvaluateService {
     private final AiServiceImpactToCsvRecord aiServiceImpactToCsvRecord;
     private final AiServiceToCsvRecord aiServiceToCsvRecord;
     private final EvaluateEcologitsService evaluateEcologitsService;
+    private final InNonItActivityRepository inNonItActivityRepository;
+    private final NonItActivityImpactToCsvRecord nonItActivityImpactToCsvRecord;
+    private final NonItActivityToCsvRecord nonItActivityToCsvRecord;
     private final Clock clock;
 
     @Value("${local.working.folder}")
@@ -189,15 +197,18 @@ public class EvaluateService {
         try (CSVPrinter csvPhysicalEquipment = csvFileService.getPrinter(totalsInfo.physicalEquipmentIndicator(), exportDirectory);
              CSVPrinter csvVirtualEquipment = csvFileService.getPrinter(totalsInfo.virtualEquipmentIndicator(), exportDirectory);
              CSVPrinter csvAiService = csvFileService.getPrinter(FileType.AI_SERVICE_INDICATOR, exportDirectory);
+             CSVPrinter csvNonItActivity = csvFileService.getPrinter(FileType.NON_IT_ACTIVITIES_INDICATOR, exportDirectory);
              CSVPrinter csvApplication = csvFileService.getPrinter(FileType.APPLICATION_INDICATOR, exportDirectory);
              CSVPrinter csvInDatacenter = csvFileService.getPrinter(FileType.DATACENTER, exportDirectory);
              CSVPrinter csvInPhysicalEquipment = csvFileService.getPrinter(FileType.EQUIPEMENT_PHYSIQUE, exportDirectory);
              CSVPrinter csvInVirtualEquipment = csvFileService.getPrinter(FileType.VIRTUAL_EQUIPMENT, exportDirectory);
              CSVPrinter csvInAiService = csvFileService.getPrinter(FileType.AI_SERVICE, exportDirectory);
+             CSVPrinter csvInNonItActivity = csvFileService.getPrinter(FileType.NON_IT_ACTIVITIES, exportDirectory);
              CSVPrinter csvInApplication = csvFileService.getPrinter(FileType.APPLICATION, exportDirectory);
         ) {
             CsvPrinters printers = new CsvPrinters(csvPhysicalEquipment, csvVirtualEquipment, csvAiService, csvApplication,
-                    csvInDatacenter, csvInPhysicalEquipment, csvInVirtualEquipment, csvInAiService, csvInApplication);
+                    csvInDatacenter, csvInPhysicalEquipment, csvInVirtualEquipment, csvInAiService, csvInApplication,
+                    csvNonItActivity, csvInNonItActivity);
 
             writeDatacentersCsv(evaluateReportBO, datacenterByNameMap, printers);
 
@@ -223,8 +234,10 @@ public class EvaluateService {
 
             processPhysicalEquipmentPages(runContext, state);
 
+            processAiServicePages(runContext, state);
+
             if (context.getInventoryId() != null) {
-                processAiServicePages(runContext, state);
+                processNonItActivityPages(runContext, state);
             }
 
         } catch (IOException e) {
@@ -234,9 +247,10 @@ public class EvaluateService {
 
         saveRemainingAggregations(taskId, criteriaSetup.refShortcutBO(), state);
 
-        log.info("End evaluating impacts for {}/{} in {}s and sizes: {}/{}/{}/{}", context.log(), taskId,
+        log.info("End evaluating impacts for {}/{} in {}s and sizes: {}/{}/{}/{}/{}", context.log(), taskId,
                 (System.currentTimeMillis() - start) / 1000,
-                state.outPhysicalEquipmentSize, state.outVirtualEquipmentSize, state.outApplicationSize, state.outAiServiceSize);
+                state.outPhysicalEquipmentSize, state.outVirtualEquipmentSize, state.outApplicationSize, state.outAiServiceSize,
+                state.outNonItActivitySize);
 
         saveOutputCounts(inventory, state);
 
@@ -315,6 +329,7 @@ public class EvaluateService {
                 .nbVirtualEquipmentLines(0)
                 .nbApplicationLines(0)
                 .nbAiServiceLines(0)
+                .nbNonItActivityLines(0)
                 .taskId(taskId)
                 .name(inventoryName)
                 .build();
@@ -330,8 +345,11 @@ public class EvaluateService {
                 inVirtualEquipmentRepository.countByDigitalServiceVersionUidAndInfrastructureType(context.getDigitalServiceVersionUid(), CLOUD_SERVICES.name()) :
                 inVirtualEquipmentRepository.countByInventoryIdAndInfrastructureType(context.getInventoryId(), CLOUD_SERVICES.name());
 
-        long totalAiServices = context.getInventoryId() == null ? 0L : inAiServiceRepository.countByInventoryId(context.getInventoryId());
-        long totalEquipments = totalPhysicalEquipments + totalCloudVirtualEquipments + totalAiServices;
+        long totalAiServices = context.getInventoryId() == null ?
+                inAiServiceRepository.countByDigitalServiceVersionUid(context.getDigitalServiceVersionUid()) :
+                inAiServiceRepository.countByInventoryId(context.getInventoryId());
+        long totalNonItActivities = context.getInventoryId() == null ? 0L : inNonItActivityRepository.countByInventoryId(context.getInventoryId());
+        long totalEquipments = totalPhysicalEquipments + totalCloudVirtualEquipments + totalAiServices + totalNonItActivities;
         FileType physicalEquipmentIndicator = context.getDigitalServiceVersionUid() == null ? FileType.PHYSICAL_EQUIPMENT_INDICATOR :
                 FileType.PHYSICAL_EQUIPMENT_INDICATOR_DIGITAL_SERVICE;
         FileType virtualEquipmentIndicator = context.getDigitalServiceVersionUid() == null ? FileType.VIRTUAL_EQUIPMENT_INDICATOR :
@@ -342,7 +360,7 @@ public class EvaluateService {
     }
 
     private void writeDatacentersCsv(EvaluateReportBO evaluateReportBO, Map<String, InDatacenter> datacenterByNameMap,
-                                      CsvPrinters printers) throws IOException {
+                                     CsvPrinters printers) throws IOException {
         if (!evaluateReportBO.isExport()) {
             return;
         }
@@ -387,7 +405,7 @@ public class EvaluateService {
     }
 
     private int processOnePhysicalEquipment(EvaluationRunContext runCtx, EvaluationState state,
-                                             InPhysicalEquipment physicalEquipment, int physicalSaveCounter) throws IOException {
+                                            InPhysicalEquipment physicalEquipment, int physicalSaveCounter) throws IOException {
         Context context = runCtx.context();
         EvaluateReportBO evaluateReportBO = runCtx.evaluateReportBO();
         CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
@@ -445,7 +463,7 @@ public class EvaluateService {
     }
 
     private DatacenterInfo resolveDatacenterInfo(InPhysicalEquipment physicalEquipment,
-                                                  Map<String, InDatacenter> datacenterByNameMap) {
+                                                 Map<String, InDatacenter> datacenterByNameMap) {
         if (physicalEquipment.getDatacenterName() == null) {
             return new DatacenterInfo(null, null, null);
         }
@@ -460,15 +478,15 @@ public class EvaluateService {
 
     // Identify whether the physical equipment has NON-CLOUD VMs attached to it
     private boolean hasNonCloudVirtualMachines(Map<String, List<InVirtualEquipment>> vmsByPhysical,
-                                                InPhysicalEquipment physicalEquipment) {
+                                               InPhysicalEquipment physicalEquipment) {
         List<InVirtualEquipment> allVMs = vmsByPhysical.getOrDefault(physicalEquipment.getName(), List.of());
         return allVMs.stream().anyMatch(vm -> !CLOUD_SERVICES.name().equals(vm.getInfrastructureType()));
     }
 
     // Aggregate physical equipment indicators in memory
     private void aggregatePhysicalEquipmentImpacts(EvaluationRunContext runCtx, EvaluationState state,
-                                                    InPhysicalEquipment physicalEquipment, InDatacenter datacenter,
-                                                    List<ImpactEquipementPhysique> impactEquipementPhysiqueList) throws IOException {
+                                                   InPhysicalEquipment physicalEquipment, InDatacenter datacenter,
+                                                   List<ImpactEquipementPhysique> impactEquipementPhysiqueList) throws IOException {
         EvaluateReportBO evaluateReportBO = runCtx.evaluateReportBO();
         CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
         CSVPrinter csvPhysicalEquipment = runCtx.printers().physicalEquipment();
@@ -498,7 +516,7 @@ public class EvaluateService {
     }
 
     private int flushPhysicalEquipmentsIfFull(Long taskId, RefShortcutBO refShortcutBO, EvaluationState state,
-                                               int physicalSaveCounter) {
+                                              int physicalSaveCounter) {
         if (physicalSaveCounter < 10) {
             return physicalSaveCounter;
         }
@@ -517,7 +535,9 @@ public class EvaluateService {
         int aiPageNumber = 0;
         while (true) {
             Pageable page = PageRequest.of(aiPageNumber, Constants.BATCH_SIZE, sortById);
-            List<InAiService> aiServices = inAiServiceRepository.findByInventoryIdOrderByIdAsc(context.getInventoryId(), page);
+            List<InAiService> aiServices = context.getInventoryId() == null ?
+                    inAiServiceRepository.findByDigitalServiceVersionUidOrderByIdAsc(context.getDigitalServiceVersionUid(), page) :
+                    inAiServiceRepository.findByInventoryIdOrderByIdAsc(context.getInventoryId(), page);
             if (aiServices.isEmpty()) {
                 break;
             }
@@ -536,7 +556,7 @@ public class EvaluateService {
     }
 
     private void processOneAiService(EvaluationRunContext runCtx, EvaluationState state, InAiService aiService,
-                                      List<OutAiService> outAiServices) throws IOException {
+                                     List<OutAiService> outAiServices) throws IOException {
         EvaluateReportBO evaluateReportBO = runCtx.evaluateReportBO();
         CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
         CsvPrinters printers = runCtx.printers();
@@ -561,6 +581,82 @@ public class EvaluateService {
         }
     }
 
+    private void processNonItActivityPages(EvaluationRunContext runCtx, EvaluationState state) throws IOException {
+        Context context = runCtx.context();
+        CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
+        CSVPrinter csvNonItActivity = runCtx.printers().nonItActivity();
+
+        final Sort sortById = Sort.by("id");
+        int pageNumber = 0;
+        while (true) {
+            Pageable page = PageRequest.of(pageNumber, Constants.BATCH_SIZE, sortById);
+            List<InNonItActivity> nonItActivities = inNonItActivityRepository.findByInventoryIdOrderByIdAsc(context.getInventoryId(), page);
+            if (nonItActivities.isEmpty()) {
+                break;
+            }
+
+            List<OutNonItActivity> outNonItActivities = new ArrayList<>(
+                    nonItActivities.size() * Math.max(criteriaSetup.criteriaCodes().size(), 1) * Math.max(runCtx.lifecycleSteps().size(), 1));
+            for (InNonItActivity nonItActivity : nonItActivities) {
+                processOneNonItActivity(runCtx, state, nonItActivity, outNonItActivities);
+            }
+
+            state.outNonItActivitySize += saveService.saveOutNonItActivities(outNonItActivities);
+            csvNonItActivity.flush();
+            pageNumber++;
+            nonItActivities.clear();
+        }
+    }
+
+    private void processOneNonItActivity(EvaluationRunContext runCtx, EvaluationState state, InNonItActivity nonItActivity,
+                                         List<OutNonItActivity> outNonItActivities) throws IOException {
+        EvaluateReportBO evaluateReportBO = runCtx.evaluateReportBO();
+        CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
+        CsvPrinters printers = runCtx.printers();
+        Long workspaceId = runCtx.context().getWorkspaceId();
+
+        if (evaluateReportBO.isExport()) {
+            printers.inNonItActivity().printRecord(nonItActivityToCsvRecord.toCsv(nonItActivity));
+        }
+
+        for (String criterion : criteriaSetup.criteriaCodes()) {
+            List<ItemImpact> refImpacts = referentialGetService.getNonItActivityItemImpacts(
+                    nonItActivity.getReference(), criterion, workspaceId);
+
+            // emit one output row per lifecycle step found in ref_item_impact, mirroring equipment's pattern;
+            // when no impact factor is found, emit one error row per requested lifecycle step, like physical equipments
+            if (refImpacts.isEmpty()) {
+                for (String lifecycleStep : runCtx.lifecycleSteps()) {
+                    addOutNonItActivity(runCtx, nonItActivity, criterion, null, lifecycleStep, outNonItActivities);
+                }
+            } else {
+                for (ItemImpact refImpact : refImpacts) {
+                    addOutNonItActivity(runCtx, nonItActivity, criterion, refImpact, refImpact.getLifecycleStep(), outNonItActivities);
+                }
+            }
+        }
+
+        state.processed++;
+        if (state.processed % 20 == 0 || state.processed == runCtx.totalsInfo().totalEquipments()) {
+            updateProgress(runCtx.taskId(), state.processed, runCtx.totalsInfo().totalEquipments(), runCtx.processFactor());
+        }
+    }
+
+    private void addOutNonItActivity(EvaluationRunContext runCtx, InNonItActivity nonItActivity, String criterion,
+                                     ItemImpact refImpact, String lifecycleStep,
+                                     List<OutNonItActivity> outNonItActivities) throws IOException {
+        EvaluateReportBO evaluateReportBO = runCtx.evaluateReportBO();
+        CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
+
+        OutNonItActivity outNonItActivity = toOutNonItActivity(runCtx.taskId(), nonItActivity, criterion, refImpact,
+                lifecycleStep, criteriaSetup.criteriaUnitMap(), criteriaSetup.refSip());
+        outNonItActivities.add(outNonItActivity);
+        if (evaluateReportBO.isExport()) {
+            runCtx.printers().nonItActivity().printRecord(nonItActivityImpactToCsvRecord.toCsv(runCtx.context(), runCtx.taskId(), runCtx.inventoryName(), nonItActivity, outNonItActivity));
+        }
+        evaluateReportBO.setNbNonItActivityLines(evaluateReportBO.getNbNonItActivityLines() + 1);
+    }
+
     // Store aggregated indicators remaining in memory after paging is complete
     private void saveRemainingAggregations(Long taskId, RefShortcutBO refShortcutBO, EvaluationState state) {
         log.info("Saving aggregated indicators");
@@ -580,18 +676,26 @@ public class EvaluateService {
     }
 
     private void saveOutputCounts(Inventory inventory, EvaluationState state) {
-        if (inventory == null) {
-            return;
+        long startTime = System.nanoTime();
+        try {
+            if (inventory == null) {
+                return;
+            }
+            inventoryRepository.updateOutputCounts(
+                    inventory.getId(),
+                    (long) state.outPhysicalEquipmentSize,
+                    (long) state.outVirtualEquipmentSize,
+                    (long) state.outApplicationSize,
+                    (long) state.outAiServiceSize,
+                    (long) state.outNonItActivitySize
+            );
+            log.info("Saved output counts to inventory: physical={}, virtual={}, application={}, aiService={}",
+                    state.outPhysicalEquipmentSize, state.outVirtualEquipmentSize,
+                    state.outApplicationSize, state.outAiServiceSize);
+        } finally {
+            long executionTimeMs = (System.nanoTime() - startTime) / 1_000_000;
+            log.info("Execution time for saveOutputCounts: {} ms", executionTimeMs);
         }
-        inventoryRepository.updateOutputCounts(
-                inventory.getId(),
-                (long) state.outPhysicalEquipmentSize,
-                (long) state.outVirtualEquipmentSize,
-                (long) state.outApplicationSize,
-                (long) state.outAiServiceSize
-        );
-        log.info("Saved output counts to inventory: physical={}, virtual={}, application={}, aiService={}",
-                state.outPhysicalEquipmentSize, state.outVirtualEquipmentSize, state.outApplicationSize, state.outAiServiceSize);
     }
 
     // clean files if empty
@@ -627,6 +731,9 @@ public class EvaluateService {
             if (evaluateReportBO.getNbAiServiceLines() == 0 || !evaluateReportBO.isExport()) {
                 Files.deleteIfExists(exportDirectory.resolve(FileType.AI_SERVICE.getFileName() + Constants.CSV));
             }
+            if (evaluateReportBO.getNbNonItActivityLines() == 0 || !evaluateReportBO.isExport()) {
+                Files.deleteIfExists(exportDirectory.resolve(FileType.NON_IT_ACTIVITIES.getFileName() + Constants.CSV));
+            }
         } catch (IOException e) {
             log.error("Cannot delete export local files", e);
             throw new AsyncTaskException("An error occurred on deleting empty csv files", e);
@@ -639,13 +746,13 @@ public class EvaluateService {
 
     // Holder for criteria/referential setup shared across the evaluation
     private record CriteriaSetup(List<CriterionRest> activeCriteria, List<String> criteriaCodes,
-                                  Map<String, String> criteriaUnitMap, RefShortcutBO refShortcutBO,
-                                  List<HypothesisRest> hypothesisRestList, Map<String, Double> refSip) {
+                                 Map<String, String> criteriaUnitMap, RefShortcutBO refShortcutBO,
+                                 List<HypothesisRest> hypothesisRestList, Map<String, Double> refSip) {
     }
 
     // Holder for pre-computed totals and file types used for progress reporting and CSV export
     private record TotalsInfo(long totalPhysicalEquipments, long totalCloudVirtualEquipments, long totalAiServices,
-                               long totalEquipments, FileType physicalEquipmentIndicator, FileType virtualEquipmentIndicator) {
+                              long totalEquipments, FileType physicalEquipmentIndicator, FileType virtualEquipmentIndicator) {
     }
 
     // Holder for the resolved datacenter and its derived attributes for a physical equipment
@@ -654,19 +761,20 @@ public class EvaluateService {
 
     // Bundles the CSV printers opened for the duration of the evaluation
     private record CsvPrinters(CSVPrinter physicalEquipment, CSVPrinter virtualEquipment, CSVPrinter aiService,
-                                CSVPrinter application, CSVPrinter inDatacenter, CSVPrinter inPhysicalEquipment,
-                                CSVPrinter inVirtualEquipment, CSVPrinter inAiService, CSVPrinter inApplication) {
+                               CSVPrinter application, CSVPrinter inDatacenter, CSVPrinter inPhysicalEquipment,
+                               CSVPrinter inVirtualEquipment, CSVPrinter inAiService, CSVPrinter inApplication,
+                               CSVPrinter nonItActivity, CSVPrinter inNonItActivity) {
     }
 
     // Bundles the parameters shared across the physical-equipment and AI-service paged processing steps
     private record EvaluationRunContext(Context context, Long taskId, String organization,
-                                         EvaluateReportBO evaluateReportBO,
-                                         Map<String, InDatacenter> datacenterByNameMap,
-                                         Map<String, List<InVirtualEquipment>> vmsByPhysical,
-                                         CsvPrinters printers, CriteriaSetup criteriaSetup,
-                                         List<String> lifecycleSteps, Map<String, String> codeToCountryMap,
-                                         String inventoryName, TotalsInfo totalsInfo,
-                                         long countItemImpactWorkspace, double processFactor) {
+                                        EvaluateReportBO evaluateReportBO,
+                                        Map<String, InDatacenter> datacenterByNameMap,
+                                        Map<String, List<InVirtualEquipment>> vmsByPhysical,
+                                        CsvPrinters printers, CriteriaSetup criteriaSetup,
+                                        List<String> lifecycleSteps, Map<String, String> codeToCountryMap,
+                                        String inventoryName, TotalsInfo totalsInfo,
+                                        long countItemImpactWorkspace, double processFactor) {
     }
 
     // Mutable accumulator of aggregation maps and counters shared across the paged processing steps
@@ -679,9 +787,10 @@ public class EvaluateService {
         private int outVirtualEquipmentSize;
         private int outApplicationSize;
         private int outAiServiceSize;
+        private int outNonItActivitySize;
 
         private EvaluationState(Map<List<String>, AggValuesBO> aggregationVirtualEquipments,
-                                 Map<List<String>, AggValuesBO> aggregationApplications) {
+                                Map<List<String>, AggValuesBO> aggregationApplications) {
             this.aggregationPhysicalEquipments = HashMap.newHashMap(INITIAL_MAP_CAPACITY);
             this.aggregationVirtualEquipments = aggregationVirtualEquipments;
             this.aggregationApplications = aggregationApplications;
@@ -733,7 +842,7 @@ public class EvaluateService {
     }
 
     private void processVirtualEquipmentsPage(VirtualEquipmentEvalContext ctx, List<InVirtualEquipment> virtualEquipments,
-                                               VirtualEvalState state) throws IOException {
+                                              VirtualEvalState state) throws IOException {
         Double totalVcpuCoreNumber = evaluateNumEcoEvalService.getTotalVcpuCoreNumber(virtualEquipments);
         Double totalStorage = evaluateNumEcoEvalService.getTotalDiskSize(virtualEquipments);
         int virtualSize = virtualEquipments.size();
@@ -744,8 +853,8 @@ public class EvaluateService {
     }
 
     private void processOneVirtualEquipment(VirtualEquipmentEvalContext ctx, InVirtualEquipment virtualEquipment,
-                                             int virtualSize, Double totalVcpuCoreNumber, Double totalStorage,
-                                             VirtualEvalState state) throws IOException {
+                                            int virtualSize, Double totalVcpuCoreNumber, Double totalStorage,
+                                            VirtualEvalState state) throws IOException {
         boolean isCloudService = CLOUD_SERVICES.name().equals(virtualEquipment.getInfrastructureType());
         VirtualImpactResult impactResult = computeVirtualEquipmentImpacts(ctx, virtualEquipment, isCloudService,
                 virtualSize, totalVcpuCoreNumber, totalStorage);
@@ -769,8 +878,8 @@ public class EvaluateService {
     }
 
     private VirtualImpactResult computeVirtualEquipmentImpacts(VirtualEquipmentEvalContext ctx, InVirtualEquipment virtualEquipment,
-                                                                 boolean isCloudService, int virtualSize,
-                                                                 Double totalVcpuCoreNumber, Double totalStorage) {
+                                                               boolean isCloudService, int virtualSize,
+                                                               Double totalVcpuCoreNumber, Double totalStorage) {
         if (isCloudService) {
             List<ImpactBO> impactBOList = evaluateBoaviztapiService.evaluate(virtualEquipment, ctx.criteria(), ctx.lifecycleSteps());
             List<ImpactEquipementVirtuel> impactEquipementVirtuelList = internalToNumEcoEvalImpact.map(impactBOList);
@@ -789,7 +898,7 @@ public class EvaluateService {
 
     // Aggregate virtual equipment indicators in memory
     private void aggregateVirtualEquipmentImpacts(VirtualEquipmentEvalContext ctx, InVirtualEquipment virtualEquipment,
-                                                   boolean isCloudService, VirtualImpactResult impactResult) throws IOException {
+                                                  boolean isCloudService, VirtualImpactResult impactResult) throws IOException {
         EvaluateReportBO evaluateReportBO = ctx.evaluateReportBO();
         for (ImpactEquipementVirtuel impact : impactResult.impactList()) {
             Double sipValue = ctx.refSip().get(impact.getCritere());
@@ -843,16 +952,16 @@ public class EvaluateService {
 
     // Holder for the invariant parameters shared across the virtual equipment evaluation steps
     private record VirtualEquipmentEvalContext(Context context, EvaluateReportBO evaluateReportBO,
-                                                InPhysicalEquipment physicalEquipment,
-                                                List<ImpactEquipementPhysique> impactEquipementPhysiqueList,
-                                                Map<List<String>, AggValuesBO> aggregationVirtualEquipments,
-                                                Map<List<String>, AggValuesBO> aggregationApplications,
-                                                CSVPrinter csvInVirtualEquipment, CSVPrinter csvVirtualEquipment,
-                                                CSVPrinter csvInApplication, CSVPrinter csvApplication,
-                                                Map<String, Double> refSip, RefShortcutBO refShortcutBO,
-                                                List<String> criteria, List<String> lifecycleSteps,
-                                                Map<String, String> codeToCountryMap, Double equipmentPue,
-                                                String equipmentLocation) {
+                                               InPhysicalEquipment physicalEquipment,
+                                               List<ImpactEquipementPhysique> impactEquipementPhysiqueList,
+                                               Map<List<String>, AggValuesBO> aggregationVirtualEquipments,
+                                               Map<List<String>, AggValuesBO> aggregationApplications,
+                                               CSVPrinter csvInVirtualEquipment, CSVPrinter csvVirtualEquipment,
+                                               CSVPrinter csvInApplication, CSVPrinter csvApplication,
+                                               Map<String, Double> refSip, RefShortcutBO refShortcutBO,
+                                               List<String> criteria, List<String> lifecycleSteps,
+                                               Map<String, String> codeToCountryMap, Double equipmentPue,
+                                               String equipmentLocation) {
     }
 
     // Holder for the impact computation result of a single virtual equipment
@@ -915,7 +1024,7 @@ public class EvaluateService {
 
     // Aggregate application indicators in memory
     private void aggregateApplicationImpacts(ApplicationEvalContext ctx, InApplication application,
-                                              List<ImpactApplication> impactApplicationList) throws IOException {
+                                             List<ImpactApplication> impactApplicationList) throws IOException {
         EvaluateReportBO evaluateReportBO = ctx.evaluateReportBO();
 
         for (ImpactApplication impact : impactApplicationList) {
@@ -949,12 +1058,12 @@ public class EvaluateService {
 
     // Holder for the invariant parameters shared across the application evaluation steps
     private record ApplicationEvalContext(Context context, EvaluateReportBO evaluateReportBO,
-                                           InPhysicalEquipment physicalEquipment, InVirtualEquipment virtualEquipment,
-                                           List<ImpactEquipementVirtuel> impactEquipementVirtuelList,
-                                           Map<List<String>, AggValuesBO> aggregationApplications,
-                                           CSVPrinter csvInApplication, CSVPrinter csvApplication,
-                                           Map<String, Double> refSip, RefShortcutBO refShortcutBO,
-                                           Double cloudElectricityKwh) {
+                                          InPhysicalEquipment physicalEquipment, InVirtualEquipment virtualEquipment,
+                                          List<ImpactEquipementVirtuel> impactEquipementVirtuelList,
+                                          Map<List<String>, AggValuesBO> aggregationApplications,
+                                          CSVPrinter csvInApplication, CSVPrinter csvApplication,
+                                          Map<String, Double> refSip, RefShortcutBO refShortcutBO,
+                                          Double cloudElectricityKwh) {
     }
 
     /**
@@ -994,8 +1103,8 @@ public class EvaluateService {
 
     // Holder for the parameters used to compute a single AggValuesBO
     private record AggValuesInput(String indicatorStatus, String trace, Double quantity, Double elecConsumption,
-                                   Double unitImpact, Double sipValue, Double lifespan, Double usageDuration,
-                                   Double workload, boolean isCloudService, String source) {
+                                  Double unitImpact, Double sipValue, Double lifespan, Double usageDuration,
+                                  Double workload, boolean isCloudService, String source) {
     }
 
     private void updateProgress(final Long taskId,
@@ -1041,6 +1150,43 @@ public class EvaluateService {
                 .commonFilters(commonFilters)
                 .filters(List.of(aiService.getProvider()))
                 .source(aiService.getSource())
+                .errors(errors)
+                .build();
+    }
+
+    private OutNonItActivity toOutNonItActivity(final Long taskId,
+                                                final InNonItActivity nonItActivity,
+                                                final String criterion,
+                                                final ItemImpact refImpact,
+                                                final String lifecycleStep,
+                                                final Map<String, String> criteriaUnitMap,
+                                                final Map<String, Double> refSip) {
+        final Long quantity = nonItActivity.getQuantity();
+        final boolean isOk = refImpact != null && refImpact.getValue() != null;
+        final double value = isOk ? refImpact.getValue() : 0d;
+        final Double unitImpact = isOk ? quantity * value : 0d;
+        final Double sipValue = refSip.get(criterion);
+        final Double peopleEqImpact = isOk && sipValue != null && sipValue != 0 ? unitImpact / sipValue : 0d;
+        final Set<String> errors = isOk ? null :
+                Set.of(String.format("No impact factor found for reference '%s' and criterion '%s'", nonItActivity.getReference(), criterion));
+        final String category = refImpact == null ? null : refImpact.getCategory();
+        final String unit = refImpact != null && refImpact.getUnit() != null ? refImpact.getUnit() : criteriaUnitMap.get(criterion);
+        final List<String> commonFilters = nonItActivity.getEntity() == null ? List.of() : List.of(nonItActivity.getEntity());
+
+        return OutNonItActivity.builder()
+                .taskId(taskId)
+                .name(nonItActivity.getActivityName())
+                .criterion(criterion)
+                .lifecycleStep(lifecycleStep)
+                .category(category)
+                .reference(nonItActivity.getReference())
+                .statusIndicator(isOk ? "OK" : "ERREUR")
+                .quantity(quantity)
+                .unitImpact(unitImpact)
+                .peopleEqImpact(peopleEqImpact)
+                .unit(unit)
+                .commonFilters(commonFilters)
+                .source(nonItActivity.getSource())
                 .errors(errors)
                 .build();
     }

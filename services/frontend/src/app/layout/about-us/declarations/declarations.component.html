@@ -166,16 +166,18 @@
             <p>
                 {{ "declarations.future-development" | translate }}
             </p>
-            <a
-                [href]="
-                    currentLang === 'en'
-                        ? 'assets/pdf/declarations/rgesn_2024_outil_declaration_ecoconception_V0_EN.pdf'
-                        : 'assets/pdf/declarations/rgesn_2024_outil_declaration_ecoconception_V1.pdf'
+            <button
+                type="button"
+                class="declaration-download-btn"
+                (click)="
+                    openDeclaration(currentLang === 'en' ? 'rgesn-en' : 'rgesn-fr')
                 "
-                target="_blank"
+                [disabled]="isShared"
                 [ariaLabel]="
-                    'declarations.accessibility.declaration-pdf'
-                        | translate: { pdfSize: pdfSize }
+                    isShared
+                        ? ('declarations.declaration-sign-in-required' | translate)
+                        : ('declarations.accessibility.declaration-pdf'
+                          | translate: { pdfSize: pdfSize })
                 "
             >
                 <span class="vertical-align-middle my-1 font-semibold download-span">
@@ -185,20 +187,13 @@
                     }}
                 </span>
 
-                <button
-                    tabindex="-1"
-                    class="bg-transparent border-none cursor-pointer vertical-align-middle"
-                >
-                    <img
-                        src="assets/images/icons/icon-download.svg"
-                        height="24px"
-                        [alt]="'inventories.download-alt' | translate"
-                        ariaLabel="{{
-                            'inventories-footprint.header.download' | translate
-                        }} "
-                    />
-                </button>
-            </a>
+                <img
+                    src="assets/images/icons/icon-download.svg"
+                    height="24px"
+                    alt=""
+                    class="vertical-align-middle"
+                />
+            </button>
         </section>
 
         <section class="accessibility mt-5">

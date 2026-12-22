@@ -39,6 +39,7 @@ import {
     GraphDescriptionContent,
 } from "src/app/core/interfaces/digital-service.interfaces";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "src/app/core/interfaces/output.interface";
@@ -50,6 +51,7 @@ import { UserService } from "src/app/core/service/business/user.service";
 import { DigitalServicesAiDataService } from "src/app/core/service/data/digital-services-ai-data.service";
 import { DigitalServicesDataService } from "src/app/core/service/data/digital-services-data.service";
 import { OutPhysicalEquipmentsService } from "src/app/core/service/data/in-out/out-physical-equipments.service";
+import { OutAiServicesService } from "src/app/core/service/data/in-out/out-ai-services.service";
 import { OutVirtualEquipmentsService } from "src/app/core/service/data/in-out/out-virtual-equipments.service";
 import { ShareDigitalServiceDataService } from "src/app/core/service/data/share-digital-service-data.service";
 import {
@@ -58,6 +60,7 @@ import {
     transformOutPhysicalEquipmentstoServerData,
     transformOutPhysicalEquipmentsToTerminalData,
     transformOutVirtualEquipmentsToCloudData,
+    transformOutAiServicesToAiData
 } from "src/app/core/service/mapper/digital-service";
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
@@ -100,6 +103,7 @@ export class DigitalServicesFootprintDashboardComponent
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
     private readonly outPhysicalEquipmentsService = inject(OutPhysicalEquipmentsService);
     private readonly outVirtualEquipmentsService = inject(OutVirtualEquipmentsService);
+    private readonly outAiServicesService = inject(OutAiServicesService);
     private readonly digitalServicesAiData = inject(DigitalServicesAiDataService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly shareDigitalService = inject(ShareDigitalServiceDataService);
@@ -135,6 +139,7 @@ export class DigitalServicesFootprintDashboardComponent
 
     outPhysicalEquipments: OutPhysicalEquipmentRest[] = [];
     outVirtualEquipments: OutVirtualEquipmentRest[] = [];
+    outAiServices: OutAiServiceRest[] = [];
     onlyOneCriteria = false;
     displayCriteriaPopup = false;
     workspace: WorkspaceWithOrganization = {} as WorkspaceWithOrganization;
@@ -158,6 +163,14 @@ export class DigitalServicesFootprintDashboardComponent
         if (this.outVirtualEquipments === undefined) return [];
         return transformOutVirtualEquipmentsToCloudData(
             this.outVirtualEquipments,
+            this.digitalServiceStore.countryMap(),
+        );
+    });
+
+    aiData = computed(() => {
+        if (this.outAiServices === undefined) return [];
+        return transformOutAiServicesToAiData(
+            this.outAiServices,
             this.digitalServiceStore.countryMap(),
         );
     });
@@ -294,17 +307,30 @@ export class DigitalServicesFootprintDashboardComponent
                   sharedToken,
               )
             : this.outVirtualEquipmentsService.getByDigitalService(dsVersionUid);
+        const aiServices$ = isShared
+            ? this.shareDigitalService.getOutSharedAiServices(
+                  this.digitalService.uid,
+                  sharedToken,
+              )
+            : this.outAiServicesService.getByDigitalService(dsVersionUid);
 
-        const [outPhysicalEquipments, outVirtualEquipments] = await Promise.all([
-            firstValueFrom(physicalEquipments$),
-            firstValueFrom(virtualEquipments$),
-        ]);
+        const [outPhysicalEquipments, outVirtualEquipments, outAiServices] =
+            await Promise.all([
+                firstValueFrom(physicalEquipments$),
+                firstValueFrom(virtualEquipments$),
+                firstValueFrom(aiServices$),
+            ]);
         this.outPhysicalEquipments = outPhysicalEquipments;
         this.outVirtualEquipments = outVirtualEquipments;
+        this.outAiServices = outAiServices;
 
         this.sourceValue.set([
             ...new Set(
-                [...this.outPhysicalEquipments, ...this.outVirtualEquipments]
+                [
+                    ...this.outPhysicalEquipments,
+                    ...this.outVirtualEquipments,
+                    ...this.outAiServices,
+                ]
                     .map((item) => item?.source)
                     .filter(
                         (val): val is string =>
@@ -340,6 +366,7 @@ export class DigitalServicesFootprintDashboardComponent
         this.globalVisionChartData = convertToGlobalVision(
             this.outPhysicalEquipments,
             this.outVirtualEquipments,
+            this.outAiServices,
         );
         this.showInconsitencyBtn = this.globalVisionChartData
             .flatMap((footprint) => footprint?.impacts)
@@ -475,26 +502,29 @@ export class DigitalServicesFootprintDashboardComponent
     }
 
     getBarTranslateKey(): string {
-        const isServer = this.selectedParam === "Server";
-        const isCloudService = this.selectedParam === Constants.CLOUD_SERVICE;
-        const isTerminal = this.selectedParam === Constants.TERMINAL;
         const isBarChartChild = this.barChartChild === true;
+        const dsPrefix = "ds-graph-description";
+        const dsType = this.selectedParam.toLowerCase().replaceAll(/\s+/g, "-");
+        const dsLifecycle = `${dsType}-lifecycle`;
 
-        let translationKey = "";
-        if (!isBarChartChild && isServer) {
-            translationKey = `ds-graph-description.server.`;
-        } else if (isBarChartChild && isServer) {
-            translationKey = `ds-graph-description.${this.selectedParam.toLowerCase().replaceAll(/\s+/g, "-")}-${this.barChartComponents?.first?.serversRadioButtonSelected}.`;
-        } else if (!isBarChartChild && isCloudService) {
-            translationKey = `ds-graph-description.${this.selectedParam.toLowerCase().replaceAll(/\s+/g, "-")}-${this.barChartComponents?.first?.cloudRadioButtonSelected}.`;
-        } else if (isBarChartChild && isCloudService) {
-            translationKey = "ds-graph-description.cloud-lifecycle.";
-        } else if (!isBarChartChild && isTerminal) {
-            translationKey = `ds-graph-description.${this.selectedParam.toLowerCase().replaceAll(/\s+/g, "-")}-${this.barChartComponents?.first?.terminalsRadioButtonSelected}.`;
-        } else if (isBarChartChild && isTerminal) {
-            translationKey = "ds-graph-description.terminal-lifecycle.";
-        } else {
-            translationKey = `ds-graph-description.${this.selectedParam.toLowerCase().replaceAll(/\s+/g, "-")}.`;
+        let translationKey = `${dsPrefix}.${dsType}`;
+
+        switch (this.selectedParam) {
+            case Constants.SERVER:
+                translationKey = isBarChartChild ? `${translationKey}-${this.barChartComponents?.first?.serversRadioButtonSelected}.` : `${translationKey}.`;
+                break;
+            case Constants.CLOUD_SERVICE:
+                translationKey = isBarChartChild ? `${dsPrefix}.${dsLifecycle}.` : `${translationKey}-${this.barChartComponents?.first?.cloudRadioButtonSelected}.`;
+                break;
+            case Constants.AI_SERVICE:
+                translationKey = isBarChartChild ? `${dsPrefix}.${dsLifecycle}.` : `${translationKey}-${this.barChartComponents?.first?.aiRadioButtonSelected}.`;
+                break;
+            case Constants.TERMINAL:
+                translationKey = isBarChartChild ? `${dsPrefix}.${dsLifecycle}.` : `${translationKey}-${this.barChartComponents?.first?.terminalsRadioButtonSelected}.`;
+                break;
+            default:
+                translationKey = `${translationKey}.`;
+                break;
         }
         return translationKey;
     }
@@ -562,7 +592,7 @@ export class DigitalServicesFootprintDashboardComponent
                 textDescription += this.translate.instant(
                     `${translationKey}text-description`,
                     {
-                        cloudInstanceName: this.selectedDetailName,
+                        resourceName: this.selectedDetailName,
                     },
                 );
             }
@@ -588,7 +618,7 @@ export class DigitalServicesFootprintDashboardComponent
                     textResourceDescription += this.translate.instant(
                         `${translationKey}resource-text-description`,
                         {
-                            cloudInstanceName: this.selectedDetailName,
+                            resourceName: this.selectedDetailName,
                         },
                     );
                 }

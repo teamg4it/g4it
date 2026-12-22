@@ -52,6 +52,7 @@ import { EquipmentsCardComponent } from "../equipments-card/equipments-card.comp
 @Component({
     selector: "app-inventory-item",
     templateUrl: "./inventory-item.component.html",
+    styleUrl: "./inventory-item.component.scss",
     providers: [ConfirmationService, MessageService],
     standalone: true,
     imports: [
@@ -93,7 +94,8 @@ export class InventoryItemComponent implements OnInit {
         () =>
             (this.inventory().outVirtualCount ?? 0) >
                 Number(environment.equipmentMaxLimit) ||
-            (this.inventory().outAiCount ?? 0) > Number(environment.equipmentMaxLimit),
+            (this.inventory().outAiCount ?? 0) > Number(environment.equipmentMaxLimit) ||
+            (this.inventory().outNonItCount ?? 0) > Number(environment.equipmentMaxLimit),
     );
     applicationLimitExceed = computed(
         () =>
@@ -162,7 +164,9 @@ export class InventoryItemComponent implements OnInit {
             this.inventory().lastTaskEvaluating &&
             (this.inventory().physicalEquipmentCount > 0 ||
                 this.inventory().virtualEquipmentCount > 0 ||
-                (this.inventory().aiServiceCount ?? 0) > 0)
+                (this.inventory().aiServiceCount ?? 0) > 0 ||
+                (this.inventory().nonItActivityCount ?? 0) > 0 ||
+                (this.inventory().cloudServiceCount ?? 0) > 0)
         );
     };
 
@@ -211,7 +215,9 @@ export class InventoryItemComponent implements OnInit {
                 if (
                     this.inventory().physicalEquipmentCount > 0 ||
                     this.inventory().virtualEquipmentCount > 0 ||
-                    (this.inventory().aiServiceCount ?? 0) > 0
+                    (this.inventory().aiServiceCount ?? 0) > 0 ||
+                    (this.inventory().nonItActivityCount ?? 0) > 0 ||
+                    (this.inventory().cloudServiceCount ?? 0) > 0
                 ) {
                     uri = criteriaUri;
                 }
@@ -249,11 +255,13 @@ export class InventoryItemComponent implements OnInit {
     }
 
     isEstimationDisabled() {
-        // If there is no physical equipement, no virtual equipment and no AI service, disable button
+        // If there is no physical equipement, no virtual equipment, no AI service and no non-IT activity, disable button
         if (
             this.inventory().physicalEquipmentCount <= 0 &&
             this.inventory().virtualEquipmentCount <= 0 &&
-            (this.inventory().aiServiceCount ?? 0) <= 0
+            (this.inventory().aiServiceCount ?? 0) <= 0 &&
+            (this.inventory().nonItActivityCount ?? 0) <= 0 &&
+            (this.inventory().cloudServiceCount ?? 0) <= 0
         )
             return true;
 

@@ -15,10 +15,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.modeldb.*;
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceLinkRepository;
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceRepository;
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceVersionRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InApplicationRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InDatacenterRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InPhysicalEquipmentRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InVirtualEquipmentRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.*;
 import com.soprasteria.g4it.backend.apiparameterai.repository.InAiParameterRepository;
 import com.soprasteria.g4it.backend.apiuser.business.RoleService;
 import com.soprasteria.g4it.backend.apiuser.business.WorkspaceService;
@@ -77,6 +74,8 @@ public class DigitalServiceVersionService {
     @Autowired
     private InApplicationRepository inApplicationRepository;
     @Autowired
+    private InAiServiceRepository inAiServiceRepository;
+    @Autowired
     private InVirtualEquipmentRepository inVirtualEquipmentRepository;
     @Autowired
     private InAiParameterRepository inAiParameterRepository;
@@ -88,6 +87,7 @@ public class DigitalServiceVersionService {
     private String localWorkingPath;
     @Autowired
     private DigitalServiceVersionRepository digitalServiceVersionRepository;
+
 
 
     /**
@@ -166,6 +166,7 @@ public class DigitalServiceVersionService {
         inDatacenterRepository.deleteByDigitalServiceVersionUid(digitalServiceVersionUid);
         inAiParameterRepository.deleteByDigitalServiceVersionUid(digitalServiceVersionUid);
         inAiInfrastructureRepository.deleteByDigitalServiceVersionUid(digitalServiceVersionUid);
+        inAiServiceRepository.deleteByDigitalServiceVersionUid(digitalServiceVersionUid);
         digitalServiceVersionRepository.deleteById(digitalServiceVersionUid);
     }
 
@@ -382,6 +383,7 @@ public class DigitalServiceVersionService {
         inApplicationRepository.copyForVersion(digitalServiceVersionUid, newUid);
         inAiInfrastructureRepository.copyForVersion(digitalServiceVersionUid, newUid);
         inAiParameterRepository.copyForVersion(digitalServiceVersionUid, newUid);
+        inAiServiceRepository.copyForVersion(digitalServiceVersionUid, newUid);
 
 
         // Retrieve and return the duplicated version

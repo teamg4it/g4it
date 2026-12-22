@@ -13,6 +13,7 @@ import { NGX_ECHARTS_CONFIG, NgxEchartsModule } from "ngx-echarts";
 import { ButtonModule } from "primeng/button";
 import {
     DigitalServiceCloudImpact,
+    DigitalServiceAiImpact,
     DigitalServiceNetworksImpact,
     DigitalServiceServersImpact,
     DigitalServiceTerminalsImpact,
@@ -21,6 +22,7 @@ import {
 import { DigitalServiceBusinessService } from "src/app/core/service/business/digital-services.service";
 import {
     transformOutPhysicalEquipmentsToTerminalData,
+    transformOutAiServicesToAiData,
     transformOutVirtualEquipmentsToCloudData,
 } from "src/app/core/service/mapper/digital-service";
 import {
@@ -45,24 +47,24 @@ describe("BarChartComponent", () => {
             B: { status: { error: true } },
         };
         await TestBed.configureTestingModule({
-    imports: [
-        HttpClientTestingModule,
-        ButtonModule,
-        SharedModule,
-        NgxEchartsModule,
-        TranslateModule.forRoot(),
-        BarChartComponent,
-    ],
-    providers: [
-        TranslatePipe,
-        TranslateService,
-        DigitalServiceBusinessService,
-        {
-            provide: NGX_ECHARTS_CONFIG,
-            useFactory: () => ({ echarts: () => import("echarts") }),
-        },
-    ],
-}).compileComponents();
+            imports: [
+                HttpClientTestingModule,
+                ButtonModule,
+                SharedModule,
+                NgxEchartsModule,
+                TranslateModule.forRoot(),
+                BarChartComponent,
+            ],
+            providers: [
+                TranslatePipe,
+                TranslateService,
+                DigitalServiceBusinessService,
+                {
+                    provide: NGX_ECHARTS_CONFIG,
+                    useFactory: () => ({ echarts: () => import("echarts") }),
+                },
+            ],
+        }).compileComponents();
     });
 
     beforeEach(async () => {
@@ -218,6 +220,22 @@ describe("BarChartComponent", () => {
         expect(echartsOption.series).toBeTruthy();
     });
 
+    it("should update options when ngOnChanges detects Terminal data", () => {
+        const terminalData: DigitalServiceTerminalsImpact[] = [];
+        const expectedOptions: EChartsOption = { series: [] };
+        const loadTerminalOptionsSpy = spyOn(
+            component,
+            "loadStackBarOptionTerminal",
+        ).and.returnValue(expectedOptions);
+        component.selectedParam = Constants.TERMINAL;
+        component.terminalData = terminalData;
+
+        component.ngOnChanges({});
+
+        expect(loadTerminalOptionsSpy).toHaveBeenCalledOnceWith(terminalData);
+        expect(component.options).toBe(expectedOptions);
+    });
+
     it("should generate valid EChartsOption for Cloud Services", () => {
         const barChartData = transformOutVirtualEquipmentsToCloudData(
             [
@@ -269,6 +287,80 @@ describe("BarChartComponent", () => {
         expect(echartsOption.series).toBeTruthy();
     });
 
+    it("should update options when ngOnChanges detects Cloud service data", () => {
+        const cloudData: DigitalServiceCloudImpact[] = [];
+        const expectedOptions: EChartsOption = { series: [] };
+        const loadCloudOptionsSpy = spyOn(
+            component,
+            "loadStackBarOptionCloud",
+        ).and.returnValue(expectedOptions);
+        component.selectedParam = Constants.CLOUD_SERVICE;
+        component.cloudData = cloudData;
+
+        component.ngOnChanges({});
+
+        expect(loadCloudOptionsSpy).toHaveBeenCalledOnceWith(cloudData);
+        expect(component.options).toBe(expectedOptions);
+    });
+
+    it("should generate valid EChartsOption for AI Services", () => {
+        const barChartData = transformOutAiServicesToAiData(
+            [
+                {
+                    name: "AI service 1",
+                    criterion: "CLIMATE_CHANGE",
+                    lifecycleStep: "USING",
+                    provider: "OpenAI",
+                    model: "Model 1",
+                    location: "FR",
+                    engineName: "",
+                    engineVersion: "",
+                    referentialVersion: "",
+                    statusIndicator: "OK",
+                    countValue: 1,
+                    quantity: 100,
+                    unitImpact: 10,
+                    peopleEqImpact: 0.1,
+                    unit: "kWh",
+                },
+            ] as any[],
+            { EEE: "Europe" },
+        );
+        component.selectedCriteria = "climate-change";
+        component.aiRadioButtonSelected = "model";
+
+        const echartsOption: EChartsOption = component.loadStackBarOptionAi(barChartData);
+
+        expect(echartsOption).toBeTruthy();
+        expect(echartsOption.series).toBeTruthy();
+    });
+
+    it("should handle empty data for Ai Services", () => {
+        const barChartData: DigitalServiceAiImpact[] = [];
+        component.selectedCriteria = "climate-change";
+        component.aiRadioButtonSelected = "model";
+
+        const echartsOption: EChartsOption = component.loadStackBarOptionAi(barChartData);
+
+        expect(echartsOption).toBeTruthy();
+        expect(echartsOption.series).toBeTruthy();
+    });
+
+    it("should update options when ngOnChanges detects AI service data", () => {
+        const aiData: DigitalServiceAiImpact[] = [];
+        const expectedOptions: EChartsOption = { series: [] };
+        const loadAiOptionsSpy = spyOn(component, "loadStackBarOptionAi").and.returnValue(
+            expectedOptions,
+        );
+        component.selectedParam = Constants.AI_SERVICE;
+        component.aiData = aiData;
+
+        component.ngOnChanges({});
+
+        expect(loadAiOptionsSpy).toHaveBeenCalledOnceWith(aiData);
+        expect(component.options).toBe(expectedOptions);
+    });
+
     it("should format tooltip correctly for terminal data", () => {
         const isTerminal = true;
         const formatter = component["createTooltipFormatter"](isTerminal);
@@ -301,6 +393,25 @@ describe("BarChartComponent", () => {
 
         expect(tooltip).toContain("30 kg");
         expect(tooltip).toContain("20");
+    });
+
+    it("should not show workload or usage fields for AI service tooltip", () => {
+        const formatter = component["createTooltipFormatter"](false, true);
+        const translateSpy = spyOn(component["translate"], "instant").and.callFake(
+            (key: any) => key,
+        );
+
+        const tooltip = formatter({
+            data: ["model", 20, undefined, undefined, 30, "kg"],
+            seriesName: "AI",
+            color: "#FF0000",
+        });
+
+        expect(tooltip).toContain("30 kg");
+        expect(translateSpy).not.toHaveBeenCalledWith(
+            "digital-services-cloud-services.tooltip_average_workload",
+        );
+        expect(tooltip).not.toContain("tooltip_annual_usage");
     });
 
     it("should generate valid EChartsOption for Network with data", () => {

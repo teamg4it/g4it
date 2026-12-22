@@ -40,13 +40,17 @@ export abstract class Constants {
         "#3e5f79",
         "#7791c4",
     ];
-    static readonly CLOUD_SERVICE = "CloudService";
     static readonly TERMINAL = "Terminal";
+    static readonly NETWORK = "Network";
+    static readonly SERVER = "Server";
+    static readonly CLOUD_SERVICE = "CloudService";
+    static readonly AI_SERVICE = "AIService";
     static readonly DIGITAL_SERVICES_CHART_ORDER = [
         this.TERMINAL,
-        "Network",
-        "Server",
+        this.NETWORK,
+        this.SERVER,
         this.CLOUD_SERVICE,
+        this.AI_SERVICE,
     ];
     static readonly GREEN_COLOR_SET = ["#FFF6B0", "#ADDC6F", "#2FA255", "#006734"];
     static readonly PURPLE_COLOR_SET = [
@@ -88,6 +92,7 @@ export abstract class Constants {
         dsv: "dsv",
         referentialWorkspace: "referential-workspace",
         isWorkspaceSpecific: "is-workspace-specific",
+        documents: "documents",
     } as const;
 
     static readonly ERRORS = {
@@ -100,6 +105,7 @@ export abstract class Constants {
         "virtual",
         "application",
         "AIservices",
+        "nonitactivities",
     ];
 
     static readonly INTEGRATION_BATCH_COMPLETED_FAILED_STATUSES = [
@@ -203,6 +209,7 @@ export abstract class Constants {
     static readonly EMPTY = "!Empty"; // ! character is used for sorting Empty on top
 
     static readonly MUTLI_CRITERIA = "multi-criteria";
+    static readonly CLIMATE_CHANGE_CRITERIA = "climate-change";
 
     static readonly CLOUD_SERVICES = "Cloud Services";
 

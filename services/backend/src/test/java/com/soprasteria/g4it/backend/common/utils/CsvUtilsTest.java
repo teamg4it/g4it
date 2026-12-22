@@ -261,6 +261,11 @@ class CsvUtilsTest {
     }
 
     @Test
+    void printFirstShouldReturnEmptyWhenListEmpty() {
+        assertEquals("", CsvUtils.printFirst(List.of()));
+    }
+
+    @Test
     void printSecondShouldReturnSecondElement() {
         assertEquals("second",
                 CsvUtils.printSecond(List.of("first", "second")));
@@ -269,5 +274,11 @@ class CsvUtilsTest {
     @Test
     void printSecondShouldReturnEmptyWhenListNull() {
         assertEquals("", CsvUtils.printSecond(null));
+    }
+
+    @Test
+    void printSecondShouldReturnEmptyWhenListHasFewerThanTwoElements() {
+        assertEquals("", CsvUtils.printSecond(List.of()));
+        assertEquals("", CsvUtils.printSecond(List.of("first")));
     }
 }

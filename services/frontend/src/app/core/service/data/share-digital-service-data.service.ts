@@ -11,11 +11,13 @@ import { Observable } from "rxjs";
 import { Constants } from "src/constants";
 import { DigitalService } from "../../interfaces/digital-service.interfaces";
 import {
+    InAiServiceRest,
     InDatacenterRest,
     InPhysicalEquipmentRest,
     InVirtualEquipmentRest,
 } from "../../interfaces/input.interface";
 import {
+    OutAiServiceRest,
     OutPhysicalEquipmentRest,
     OutVirtualEquipmentRest,
 } from "../../interfaces/output.interface";
@@ -43,6 +45,15 @@ export class ShareDigitalServiceDataService {
     ): Observable<InVirtualEquipmentRest[]> {
         return this.http.get<InVirtualEquipmentRest[]>(
             `${endpoint}/${shareToken}/${endpointDs}/${uid}/inputs/virtual-equipments`,
+        );
+    }
+
+    getSharedAiServices(
+        uid: string | null,
+        shareToken: string,
+    ): Observable<InAiServiceRest[]> {
+        return this.http.get<InAiServiceRest[]>(
+            `${endpoint}/${shareToken}/${endpointDs}/${uid}/inputs/ai-services`,
         );
     }
     getReferentialData(uid: string, shareToken: string): Observable<unknown> {
@@ -75,6 +86,15 @@ export class ShareDigitalServiceDataService {
     ): Observable<OutVirtualEquipmentRest[]> {
         return this.http.get<OutVirtualEquipmentRest[]>(
             `${endpoint}/${shareToken}/${endpointDs}/${uid}/outputs/virtual-equipments`,
+        );
+    }
+
+    getOutSharedAiServices(
+        uid: DigitalService["uid"],
+        shareToken: string,
+    ): Observable<OutAiServiceRest[]> {
+        return this.http.get<OutAiServiceRest[]>(
+            `${endpoint}/${shareToken}/${endpointDs}/${uid}/outputs/ai-services`,
         );
     }
 }

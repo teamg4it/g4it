@@ -74,6 +74,11 @@ export class ShareDigitalServiceComponent implements OnInit {
         );
         this.digitalServiceStoreService.setInVirtualEquipments(inVirtualEquipments);
 
+        const inAiServices = await firstValueFrom(
+            this.shareDigitalServiceDataService.getSharedAiServices(uid, shareToken),
+        );
+        this.digitalServiceStoreService.setInAiServices(inAiServices);
+
         const dataCenters = await firstValueFrom(
             this.shareDigitalServiceDataService.getInSharedDataCenters(uid!, shareToken),
         );

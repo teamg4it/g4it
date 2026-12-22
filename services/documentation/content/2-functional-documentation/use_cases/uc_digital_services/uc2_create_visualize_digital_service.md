@@ -104,6 +104,8 @@ front ->> back: GET /api/{organization}/{workspace}/digital-service-version/{dig
 DataBase-->> back: Get indicators from in_physical_equipment table
 front ->> back: GET /api/{organization}/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/virtual-equipments
 DataBase-->> back: Get indicators from in_virtual_equipment table
+front ->> back: GET /api/{organization}/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/ai-services
+DataBase-->> back: Get indicators from in_aiservices table
 front ->> back: GET /api/{organization}/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/datacenters
 DataBase-->> back: Get datacenters from in_datacenter table
 front ->> back: POST /api/{organization}/{workspace}/digital-service-version/{digitalServiceVersionUid}/inputs/datacenters

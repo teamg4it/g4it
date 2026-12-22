@@ -199,6 +199,8 @@ export interface Impact {
     equipment: string | null;
     itemType?: string;
     itemModel?: string;
+    // Reference of a Non-IT activity; its equipment is the activity name
+    reference?: string;
     itemCategory: string;
     status: string | null;
     impact: number;

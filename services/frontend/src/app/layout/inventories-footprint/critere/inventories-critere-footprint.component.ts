@@ -47,6 +47,7 @@ import { FootprintService } from "src/app/core/service/business/footprint.servic
 import { getLabelFormatter } from "src/app/core/service/mapper/graphs-mapper";
 import { createSunburstChartConfig } from "src/app/core/service/mapper/sunburst-chart.mapper";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
+import { getItemCategoryKey, ITEM_CATEGORY_KEYS } from "src/app/core/utils/item-category";
 import { getLifeCycleList, getLifeCycleMap } from "src/app/core/utils/lifecycle";
 import { Constants } from "src/constants";
 import { StackBarChartComponent } from "../../common/stack-bar-chart/stack-bar-chart.component";
@@ -71,19 +72,6 @@ const propagateSunburstErrors = (node: SunburstNode): boolean => {
     }
     return !!node.hasError;
 };
-
-// Item categories come from the reference data ("Devices", "External Services", "Non_IT"...)
-// or from the backend fallback ("INFRASTRUCTURE"), so they are matched ignoring case and separators.
-const SUNBURST_CATEGORY_BY_NORMALIZED_NAME: Record<string, string> = {
-    devices: "devices",
-    infrastructure: "infrastructure",
-    externalservices: "externalServices",
-    nonit: "nonIT",
-};
-const SUNBURST_CATEGORY_KEYS = [
-    ...new Set(Object.values(SUNBURST_CATEGORY_BY_NORMALIZED_NAME)),
-    "unclassified",
-];
 
 @Component({
     selector: "app-inventories-critere-footprint",
@@ -276,12 +264,12 @@ export class InventoriesCritereFootprintComponent
             ).map((category) => {
                 const items = Object.groupBy(
                     allImpactsGroupedByCategory[category]!,
-                    (i: Impact) => i.sunburstServiceType || i.itemType || i.equipment!,
+                    (i: Impact) => i.sunburstServiceType || this.getSunburstItemName(i),
                 );
 
                 return {
                     // Use the translated label if the category is known, otherwise use the raw category name
-                    name: SUNBURST_CATEGORY_KEYS.includes(category)
+                    name: ITEM_CATEGORY_KEYS.includes(category)
                         ? this.translate.instant(
                               `inventories-footprint.sunburst-category.${category}`,
                           )
@@ -569,20 +557,18 @@ export class InventoriesCritereFootprintComponent
         `;
     }
 
-    /**
-     * Key of the first sunburst ring for an impact. Cloud and AI services always
-     * belong to external services; known categories are normalized to a translation key,
-     * unknown custom categories keep their raw name.
-     */
+    /** Key of the first sunburst ring for an impact. */
     getSunburstCategoryKey(impact: Impact): string {
-        if (impact.sunburstServiceType) return "externalServices";
-        const raw = impact.itemCategory?.trim();
-        if (!raw) return "unclassified";
-        return (
-            SUNBURST_CATEGORY_BY_NORMALIZED_NAME[
-                raw.toLowerCase().replaceAll(/[^a-z]/g, "")
-            ] ?? raw
-        );
+        return getItemCategoryKey(impact);
+    }
+
+    /**
+     * Name of the second sunburst ring. Non-IT activities show their reference (their
+     * equipment is the activity name); other categories show the equipment first.
+     */
+    getSunburstItemName(impact: Impact): string {
+        const isNonIt = this.getSunburstCategoryKey(impact) === "nonIT";
+        return (isNonIt ? impact.reference : impact.equipment || impact.itemType) ?? "";
     }
 
     /**
@@ -596,7 +582,7 @@ export class InventoriesCritereFootprintComponent
                 ? this.translate.instant(
                       `inventories-footprint.sunburst-category.${impact.sunburstServiceType}`,
                   )
-                : impact.itemType || impact.equipment || Constants.EMPTY;
+                : this.getSunburstItemName(impact) || Constants.EMPTY;
             const status = statusByItem.get(name) ?? { ok: 0, error: 0, total: 0 };
             if (impact.statusIndicator === Constants.DATA_QUALITY_STATUS.ok) {
                 status.ok++;
@@ -625,9 +611,14 @@ export class InventoriesCritereFootprintComponent
             : this.unitOfCriteria();
         const pipe = isPeopleEq ? this.integerPipe : this.decimalsPipe;
 
+        // The first tree path entry is the virtual root, whose value is the total of the chart
+        const total = params.treePathInfo?.[0]?.value;
+        const percent =
+            total > 0 ? `${Number(((params.value / total) * 100).toFixed(1))}% - ` : "";
+
         return this.getTooltipItemHtml(
             params.name,
-            `${pipe.transform(params.value)} ${translatedUnit}`,
+            `${percent}${pipe.transform(params.value)} ${translatedUnit}`,
             params.color,
         );
     }

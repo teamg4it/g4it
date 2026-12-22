@@ -23,6 +23,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.repository.ServerHostRefRe
 import com.soprasteria.g4it.backend.apireferential.business.ReferentialGetService;
 import com.soprasteria.g4it.backend.exception.InvalidReferentialException;
 import com.soprasteria.g4it.backend.external.boavizta.business.BoaviztapiService;
+import com.soprasteria.g4it.backend.external.ecologits.business.EcologitsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -72,6 +73,12 @@ public class DigitalServiceReferentialService {
      */
     @Autowired
     private BoaviztapiService boaviztapiService;
+
+    /**
+     * Ecologits Service.
+     */
+    @Autowired
+    private EcologitsService ecologitsService;
 
     /**
      * Referential Service.
@@ -207,5 +214,23 @@ public class DigitalServiceReferentialService {
      */
     public List<String> getCloudInstances(String cloudProviderName) {
         return boaviztapiService.getInstanceList(cloudProviderName);
+    }
+
+    /**
+     * Get Ecologits AI providers.
+     *
+     * @return providers name list (string).
+     */
+    public List<String> getAIProviders() {
+        return ecologitsService.getAIProviderList();
+    }
+
+    /**
+     * Get Ecologits AI models for one specific AI provider.
+     *
+     * @return models name list (string).
+     */
+    public List<String> getAIModels(String aiProviderName) {
+        return ecologitsService.getAIModelList(aiProviderName);
     }
 }

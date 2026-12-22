@@ -37,6 +37,30 @@ export interface InPhysicalEquipmentRest {
     numberOfUsers?: number;
 }
 
+export interface InAiServiceViewRest {
+    serviceName?: string;
+    provider?: string;
+    outputTokens?: number;
+    location?: string;
+    commonFilters?: string[];
+}
+
+export interface InAiServiceRest {
+    id?: number;
+    inventoryId?: number;
+    digitalServiceUid?: string;
+    digitalServiceVersionUid?: string;
+    serviceName: string;
+    provider?: string;
+    model?: string;
+    outputTokens?: number;
+    location: string;
+    commonFilters?: string[];
+    source?: string;
+    creationDate?: string;
+    lastUpdateDate?: string;
+}
+
 export interface InVirtualEquipmentRest {
     id: number;
     name: string;

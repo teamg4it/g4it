@@ -16,6 +16,7 @@ import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceL
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceRepository;
 import com.soprasteria.g4it.backend.apidigitalservice.repository.DigitalServiceVersionRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InDatacenterRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.InAiServiceRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InPhysicalEquipmentRepository;
 import com.soprasteria.g4it.backend.apiinout.repository.InVirtualEquipmentRepository;
 import com.soprasteria.g4it.backend.apiparameterai.repository.InAiParameterRepository;
@@ -79,6 +80,8 @@ class DigitalServiceServiceTest {
     private InAiParameterRepository inAiParameterRepository;
     @Mock
     private InAiInfrastructureRepository inAiInfrastructureRepository;
+    @Mock
+    private InAiServiceRepository inAiServiceRepository;
     @InjectMocks
     private DigitalServiceService digitalServiceService;
     @Mock
@@ -180,6 +183,7 @@ class DigitalServiceServiceTest {
         verify(inDatacenterRepository).deleteByDigitalServiceUid(digitalServiceUid);
         verify(inAiParameterRepository).deleteByDigitalServiceUid(digitalServiceUid);
         verify(inAiInfrastructureRepository).deleteByDigitalServiceUid(digitalServiceUid);
+        verify(inAiServiceRepository).deleteByDigitalServiceUid(digitalServiceUid);
         verify(digitalServiceRepository).deleteByUidNative(digitalServiceUid);
     }
 

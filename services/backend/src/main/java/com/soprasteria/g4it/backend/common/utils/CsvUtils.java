@@ -85,12 +85,12 @@ public class CsvUtils {
     }
 
     public static String printFirst(List<String> list) {
-        if (list == null) return "";
+        if (list == null || list.isEmpty()) return "";
         return list.getFirst();
     }
 
     public static String printSecond(List<String> list) {
-        if (list == null) return "";
+        if (list == null || list.size() < 2) return "";
         return list.get(1);
     }
 }

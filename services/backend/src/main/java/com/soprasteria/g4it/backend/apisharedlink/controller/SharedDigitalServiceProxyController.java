@@ -37,6 +37,7 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
     private InPhysicalEquipmentService inPhysicalEquipmentService;
     private InDatacenterService inDatacenterService;
     private InVirtualEquipmentService inVirtualEquipmentService;
+    private InAiServiceService inAiServiceService;
     private DigitalServiceReferentialService digitalServiceReferentialService;
     private DigitalServiceReferentialRestMapper digitalServiceReferentialRestMapper;
     private DigitalServiceVersionService digitalServiceVersionService;
@@ -52,6 +53,11 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
      * Service to access virtual equipment output data.
      */
     private OutVirtualEquipmentService outVirtualEquipmentService;
+
+    /**
+     * Service to access AI service output data.
+     */
+    private OutAiServiceService outAiServiceService;
 
 
     @Override
@@ -73,6 +79,12 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
     }
 
     @Override
+    public ResponseEntity<List<InAiServiceRest>> getSharedDigitalServiceInputsAiServicesRest(String digitalServiceVersionUid,
+                                                                                             String shareId) {
+        return ResponseEntity.ok().body(inAiServiceService.getByDigitalServiceVersion(digitalServiceVersionUid));
+    }
+
+    @Override
     public ResponseEntity<List<OutPhysicalEquipmentRest>> getSharedDigitalServiceOutputsPhysicalEquipmentsRest(String digitalServiceVersionUid,
                                                                                                                String shareId) {
         return ResponseEntity.ok().body(outPhysicalEquipmentService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
@@ -82,6 +94,12 @@ public class SharedDigitalServiceProxyController implements SharedLinkDigitalSer
     public ResponseEntity<List<OutVirtualEquipmentRest>> getSharedDigitalServiceOutputsVirtualEquipmentsRest(String digitalServiceVersionUid,
                                                                                                              String shareId) {
         return ResponseEntity.ok().body(outVirtualEquipmentService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
+    }
+
+    @Override
+    public ResponseEntity<List<OutAiServiceRest>> getSharedDigitalServiceOutputsAiServicesRest(String digitalServiceVersionUid,
+                                                                                               String shareId) {
+        return ResponseEntity.ok().body(outAiServiceService.getByDigitalServiceVersionUid(digitalServiceVersionUid));
     }
 
 

@@ -2,6 +2,7 @@ package com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservi
 
 import com.google.common.collect.BiMap;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.boaviztapi.EvaluateBoaviztapiService;
+import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.numecoeval.EvaluateNumEcoEvalService;
 import com.soprasteria.g4it.backend.apievaluating.mapper.AggregationToOutput;
 import com.soprasteria.g4it.backend.apievaluating.mapper.AiServiceImpactToCsvRecord;
@@ -12,14 +13,8 @@ import com.soprasteria.g4it.backend.apievaluating.model.ImpactBO;
 import com.soprasteria.g4it.backend.apievaluating.model.RefShortcutBO;
 import com.soprasteria.g4it.backend.apiinout.mapper.AiServiceToCsvRecord;
 import com.soprasteria.g4it.backend.apiinout.mapper.InputToCsvRecord;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InApplication;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InDatacenter;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InPhysicalEquipment;
-import com.soprasteria.g4it.backend.apiinout.modeldb.InVirtualEquipment;
-import com.soprasteria.g4it.backend.apiinout.repository.InApplicationRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InDatacenterRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InPhysicalEquipmentRepository;
-import com.soprasteria.g4it.backend.apiinout.repository.InVirtualEquipmentRepository;
+import com.soprasteria.g4it.backend.apiinout.modeldb.*;
+import com.soprasteria.g4it.backend.apiinout.repository.*;
 import com.soprasteria.g4it.backend.apiinventory.modeldb.Inventory;
 import com.soprasteria.g4it.backend.apiinventory.repository.InventoryRepository;
 import com.soprasteria.g4it.backend.apireferential.business.ReferentialGetService;
@@ -40,10 +35,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -67,9 +59,7 @@ import static com.soprasteria.g4it.backend.common.utils.InfrastructureType.CLOUD
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.ecologits.EvaluateEcologitsService;
 import com.soprasteria.g4it.backend.apiinout.modeldb.InAiService;
-import com.soprasteria.g4it.backend.apiinout.repository.InAiServiceRepository;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 @ExtendWith(MockitoExtension.class)
@@ -85,6 +75,8 @@ class EvaluateServiceTest {
     InApplicationRepository inApplicationRepository;
     @Mock
     InAiServiceRepository inAiServiceRepository;
+    @Mock
+    InNonItActivityRepository inNonItActivityRepository;
     @Mock
     AggregationToOutput aggregationToOutput;
     @Mock
@@ -1189,6 +1181,65 @@ class EvaluateServiceTest {
                 .thenReturn(Map.of("criterion_1", 1.0));
         when(boaviztapiService.getCountryMap())
                 .thenReturn(Map.of("France", "FR"));
+    }
+
+    @Test
+    void shouldProcessAiServiceUsingEcologits() throws Exception {
+        Context context = mockBaseContext(true, false);
+        Task task = mockTask(401L);
+        mockReferential();
+
+        CSVPrinter printer = mock(CSVPrinter.class);
+        when(csvFileService.getPrinter(any(), any())).thenReturn(printer);
+
+        InAiService aiService = InAiService.builder()
+                .serviceName("AI_SERVICE")
+                .provider("openai")
+                .model("gpt-4o-mini")
+                .outputTokens(123L)
+                .location("France")
+                .commonFilters(List.of("filter"))
+                .build();
+
+        when(inAiServiceRepository.findByInventoryIdOrderByIdAsc(eq(1L), any()))
+                .thenReturn(new ArrayList<>(List.of(aiService)))
+                .thenReturn(new ArrayList<>());
+
+        List<ImpactBO> impacts = List.of(ImpactBO.builder()
+                .criterion("criterion_1")
+                .lifecycleStep("STEP1")
+                .unitImpact(10d)
+                .indicatorStatus("OK")
+                .build());
+        when(evaluateEcologitsService.evaluate(any(), anyList(), anyList(), anyMap()))
+                .thenReturn(impacts);
+
+        ImpactEquipementVirtuel mappedImpact = mock(ImpactEquipementVirtuel.class);
+        when(mappedImpact.getCritere()).thenReturn("criterion_1");
+        when(mappedImpact.getStatutIndicateur()).thenReturn("OK");
+        when(mappedImpact.getImpactUnitaire()).thenReturn(10d);
+        when(internalToNumEcoEvalImpact.map(impacts)).thenReturn(List.of(mappedImpact));
+
+        evaluateService.doEvaluate(context, task, tempDir);
+
+        ArgumentCaptor<InAiService> aiServiceCaptor = ArgumentCaptor.forClass(InAiService.class);
+        verify(evaluateEcologitsService).evaluate(
+                aiServiceCaptor.capture(),
+                eq(List.of("criterion_1")),
+                eq(List.of("STEP1")),
+                eq(Map.of("france", "FR"))
+        );
+        InAiService evaluatedAiService = aiServiceCaptor.getValue();
+        assertEquals("AI_SERVICE", evaluatedAiService.getServiceName());
+        assertEquals("openai", evaluatedAiService.getProvider());
+        assertEquals("gpt-4o-mini", evaluatedAiService.getModel());
+        assertEquals(123L, evaluatedAiService.getOutputTokens());
+        assertEquals("France", evaluatedAiService.getLocation());
+        assertEquals(List.of("filter"), evaluatedAiService.getCommonFilters());
+
+        verify(evaluateNumEcoEvalService, never())
+                .calculateVirtualEquipment(any(), any(), anyInt(), any(), any(), any(), any());
+        verify(saveService).saveOutAiServices(anyList());
     }
 
 }

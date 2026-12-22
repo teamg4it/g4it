@@ -72,8 +72,9 @@ export class TemplateFileService {
         templateFileDescription: TemplateFileDescription,
     ): TemplateFileDescription {
         templateFileDescription.type = "csv";
+        const lowerCaseName = templateFileDescription.name.toLowerCase();
         for (const csvFileType of Constants.FILE_TYPES) {
-            if (templateFileDescription.name.includes(csvFileType)) {
+            if (lowerCaseName.includes(csvFileType.toLowerCase())) {
                 templateFileDescription.displayFileName = this.translate.instant(
                     `inventories.templates.${csvFileType}-template-file`,
                 );
