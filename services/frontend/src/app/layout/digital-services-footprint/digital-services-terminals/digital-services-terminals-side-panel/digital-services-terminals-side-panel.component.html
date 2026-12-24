@@ -2,25 +2,13 @@
     <p-scrollPanel [style]="{ width: '100%', height: 'calc(100vh - 120px)' }">
         <div class="lg-file-panel-margin terminal-side-panel">
             @if (isNew) {
-                <div
-                    class="side-panel-title"
-                    role="heading"
-                    aria-level="2"
-                    appAutofocus
-                    tabindex="-1"
-                >
+                <h2 class="side-panel-title" appAutofocus>
                     {{ "digital-services-terminals.new" | translate }}
-                </div>
+                </h2>
             } @else {
-                <div
-                    class="side-panel-title"
-                    role="heading"
-                    aria-level="2"
-                    appAutofocus
-                    tabindex="-1"
-                >
+                <h2 class="side-panel-title" appAutofocus>
                     {{ "digital-services-terminals.edit" | translate }}
-                </div>
+                </h2>
             }
 
             <div class="information-section my-3">

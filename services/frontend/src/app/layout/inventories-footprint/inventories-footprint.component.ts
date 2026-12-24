@@ -275,24 +275,22 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         private readonly digitalBusinessService: DigitalServiceBusinessService,
     ) {
         effect(() => {
-            void (async () => {
-                const res = await this.inventoryUtilService.computeEquipmentStats(
+            this.equipmentStats.set(
+                this.inventoryUtilService.computeEquipmentStats(
                     this.allUnmodifiedEquipments(),
                     this.footprintStore.filters(),
                     this.filterFields,
                     this.allUnmodifiedFootprint(),
-                );
-                this.equipmentStats.set(res);
-            })();
+                ),
+            );
 
-            void (async () => {
-                const res = await this.inventoryUtilService.computeCloudStats(
+            this.cloudStats.set(
+                this.inventoryUtilService.computeCloudStats(
                     this.transformedInVirtualEquipments(),
                     this.footprintStore.filters(),
                     this.filterFields,
-                );
-                this.cloudStats.set(res);
-            })();
+                ),
+            );
 
             this.aiStats.set(
                 this.inventoryUtilService.computeAiStats(
@@ -302,14 +300,13 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
                 ),
             );
 
-            void (async () => {
-                const res = await this.inventoryUtilService.computeDataCenterStats(
+            this.datacenterStats.set(
+                this.inventoryUtilService.computeDataCenterStats(
                     this.footprintStore.filters(),
                     this.filterFields,
                     this.allUnmodifiedDatacenters(),
-                );
-                this.datacenterStats.set(res);
-            })();
+                ),
+            );
         });
     }
 
@@ -541,12 +538,12 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
             ];
         }
         // Compute stats after data is loaded
-        void this.computeStats();
+        this.computeStats();
         this.globalStore.setLoading(false);
     }
 
-    async computeStats() {
-        const eqStats = await this.inventoryUtilService.computeEquipmentStats(
+    computeStats() {
+        const eqStats = this.inventoryUtilService.computeEquipmentStats(
             this.allUnmodifiedEquipments(),
             this.footprintStore.filters(),
             this.filterFields,
@@ -554,7 +551,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         );
         this.equipmentStats.set(eqStats);
 
-        const clStats = await this.inventoryUtilService.computeCloudStats(
+        const clStats = this.inventoryUtilService.computeCloudStats(
             this.transformedInVirtualEquipments(),
             this.footprintStore.filters(),
             this.filterFields,

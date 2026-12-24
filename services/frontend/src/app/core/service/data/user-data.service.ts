@@ -24,7 +24,7 @@ export class UserDataService {
 
     fetchUserInfo(): Observable<User> {
         return this.http.get<User>(`${endpoint}/me`).pipe(
-            tap(async (user) => {
+            tap((user) => {
                 this.userEmail?.set(user.email);
                 this.userSubject.next(user);
             }),
