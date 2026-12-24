@@ -74,7 +74,7 @@ export class InventoryUtilService {
         return [maxCriteria, maxStep];
     }
 
-    async computeEquipmentStats(
+    computeEquipmentStats(
         equipments: [
             PhysicalEquipmentAvgAge[],
             PhysicalEquipmentLowImpact[],
@@ -83,7 +83,7 @@ export class InventoryUtilService {
         filters: Filter<string>,
         filterFields: string[],
         footprint: Criterias,
-    ): Promise<Stat[]> {
+    ): Stat[] {
         const [equipmentsAvgAge, equipmentsLowImpact, equipmentsElecConsumption] =
             equipments;
 
@@ -164,11 +164,11 @@ export class InventoryUtilService {
         );
     }
 
-    async computeCloudStats(
+    computeCloudStats(
         inVirtualEquipments: InVirtualEquipmentRest[],
         filters: Filter<string>,
         filterFields: string[],
-    ): Promise<Stat[]> {
+    ): Stat[] {
         const filtersSet: InventoryFilterSet = this.createFiltersSet(
             filters,
             filterFields,
@@ -335,11 +335,11 @@ export class InventoryUtilService {
         ];
     }
 
-    async computeDataCenterStats(
+    computeDataCenterStats(
         filters: Filter<string>,
         filterFields: string[],
         datacenters: Datacenter[] = [],
-    ): Promise<Stat[]> {
+    ): Stat[] {
         const filtersSet: InventoryFilterSet = this.createFiltersSet(
             filters,
             filterFields,

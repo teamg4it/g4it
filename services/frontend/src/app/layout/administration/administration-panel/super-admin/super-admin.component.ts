@@ -38,7 +38,7 @@ export class SuperAdminComponent implements OnInit {
             });
     }
 
-    async launchReleaseScript() {
+    launchReleaseScript() {
         this.isMigrateDataButtonDisabled = true;
         this.superAdminDataService
             .launchReleaseScript()
