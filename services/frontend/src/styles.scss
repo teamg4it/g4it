@@ -1957,6 +1957,16 @@ app-inventories-application-footprint {
             transform 0.25s ease;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .segment {
+            transition: none;
+        }
+
+        .segment:active {
+            transform: none;
+        }
+    }
+
     /* Active Button */
     .segment.active {
         background: var(--tertiary-color); /* nicer green */
@@ -1999,6 +2009,16 @@ app-digital-services-item {
     .expiry-card:hover {
         background: var(--red-hover-bg);
         transform: translateY(-1px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .expiry-card {
+            transition: none;
+        }
+
+        .expiry-card:hover {
+            transform: none;
+        }
     }
 
     .expiry-icon,
