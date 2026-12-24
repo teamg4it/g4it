@@ -131,17 +131,17 @@ export class DigitalServicesTerminalsSidePanelComponent implements OnInit {
             this.digitalDataService.getDeviceReferential(),
         );
 
-        this.terminalDeviceTypes = referentials.sort((a, b) =>
+        this.terminalDeviceTypes = referentials.toSorted((a, b) =>
             a.value.localeCompare(b.value),
         );
 
         const countryList = await lastValueFrom(
             this.digitalDataService.getCountryReferential(),
         );
-        const exclusions = ["Non spécifié", "France-CNR"];
+        const exclusions = new Set(["Non spécifié", "France-CNR"]);
         this.countries = countryList
-            .sort((a, b) => a?.localeCompare(b))
-            .filter((item) => !exclusions.includes(item))
+            .toSorted((a, b) => a?.localeCompare(b))
+            .filter((item) => !exclusions.has(item))
             .map((item) => ({ value: item, label: item }));
     }
 

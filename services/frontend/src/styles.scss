@@ -1623,7 +1623,7 @@ app-top-header {
 
     .p-menu .p-menuitem-link:hover {
         font-weight: 700;
-        transition: 0.2s;
+        transition: font-weight 0.2s;
     }
 
     .top-header {
@@ -1724,7 +1724,7 @@ app-left-sidebar {
 
     nav a:hover .nav-span-text {
         font-weight: 700;
-        transition: 0.2s;
+        transition: font-weight 0.2s;
     }
 
     .ds-text {
@@ -1949,7 +1949,12 @@ app-inventories-application-footprint {
         background: transparent;
         border-radius: 999px;
         color: #4b5563;
-        transition: all 0.25s ease;
+        transition:
+            background 0.25s ease,
+            color 0.25s ease,
+            border-color 0.25s ease,
+            box-shadow 0.25s ease,
+            transform 0.25s ease;
     }
 
     /* Active Button */
@@ -1982,7 +1987,9 @@ app-digital-services-item {
         border: 1px solid var(--red-border-light);
         border-left: 5px solid var(--red-color);
         min-width: 310px;
-        transition: all 0.2s ease;
+        transition:
+            background 0.2s ease,
+            transform 0.2s ease;
     }
 
     .info-card {

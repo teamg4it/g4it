@@ -115,8 +115,8 @@ export class PanelServerParametersComponent {
         const datacenters = this.datacenterOptions();
         const serverTypes = this.digitalServiceStore.serverTypes();
 
-        const hostfound = this.serverTypes().find((st) => st.value === srv.host?.value);
-        if ((srv.id === undefined && srv.host === undefined) || !hostfound) {
+        const hostFound = this.serverTypes().some((st) => st.value === srv.host?.value);
+        if ((srv.id === undefined && srv.host === undefined) || !hostFound) {
             srv.host = this.defaultHostForType(srv.type, serverTypes);
         }
         this.current.host = srv.host!;
