@@ -9,6 +9,7 @@
 package com.soprasteria.g4it.backend.apiinout.modeldb;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -50,6 +51,12 @@ public class OutPhysicalEquipment {
 
     @Min(0)
     private Double quantity;
+
+    private String usageContext;
+
+    @Min(0)
+    @Max(1)
+    private Double usageFraction;
 
     @Min(0)
     private Double unitImpact;

@@ -220,6 +220,14 @@ components:
         quality:
           type: string
           maxLength: 255
+        usageContext:
+          type: string
+          maxLength: 255
+        usageFraction:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
         description:
           type: string
           maxLength: 255
@@ -433,6 +441,11 @@ components:
           type: number
           format: double
         quantity:
+          type: number
+          format: double
+        usageContext:
+          type: string
+        usageFraction:
           type: number
           format: double
         numberOfUsers:

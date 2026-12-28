@@ -31,5 +31,10 @@ public class ErrorConstants {
     public static final String INVALID_INTEGER_NUMBER_FORMAT = "outputTokens should be a valid whole number";
     public static final String PUE_SHOULD_GREATER_THAN_ONE = "The PUE of a datacenter must be strictly greater than 1.";
     public static final String NON_IT_ACTIVITY_INVALID_QUANTITY = "quantite should be a valid integer";
+    public static final String INVALID_USAGE_CONTEXT =
+            "Invalid value for column \"contexteUsage\". Allowed values are: BYOD, COPE, or empty.";
+
+    public static final String INVALID_USAGE_FRACTION =
+            "Invalid value for column \"fractionUsage\". The value must be a number between 0 and 1.";
 
 }

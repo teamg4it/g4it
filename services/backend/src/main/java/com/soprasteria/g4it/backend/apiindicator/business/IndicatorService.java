@@ -370,4 +370,24 @@ public class IndicatorService {
                 outApplicationRepository.sumVirtualEquipmentElecConsumption(taskId, filters));
     }
 
+    public PhysicalEquipmentUsageIndicatorsBO getPhysicalEquipmentUsageIndicators(
+            final String organization,
+            final Long workspaceId,
+            final Long taskId,
+            final List<String> countries,
+            final List<String> entities,
+            final List<String> equipments,
+            final List<String> statuses) {
+
+        return physicalEquipmentIndicatorService
+                .getPhysicalEquipmentUsageIndicators(
+                        organization,
+                        workspaceId,
+                        taskId,
+                        countries,
+                        entities,
+                        equipments,
+                        statuses);
+    }
+
 }

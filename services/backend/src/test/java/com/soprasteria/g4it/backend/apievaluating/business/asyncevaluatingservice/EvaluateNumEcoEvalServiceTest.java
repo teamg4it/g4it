@@ -15,6 +15,8 @@ import com.soprasteria.g4it.backend.server.gen.api.dto.ItemTypeRest;
 import com.soprasteria.g4it.backend.server.gen.api.dto.MatchingItemRest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -803,6 +805,87 @@ class EvaluateNumEcoEvalServiceTest {
         assertNull(service.getTotalDiskSize(List.of(vm)));
     }
 
+    @ParameterizedTest
+    @CsvSource(value = {
+            "Devices, NULL, NULL, 1.0",
+            "Devices, BYOD, NULL, 0.57",
+            "Devices, COPE, NULL, 0.85",
+            "Devices, BYOD, 0.4, 0.4",
+            "Devices, COPE, 0.5, 0.5",
+            "Devices, NULL, 0.7, 0.7",
+            "Devices, BYOD, 0.0, 0.0",
+            "Devices, COPE, 1.0, 1.0",
+            "Infrastructure, BYOD, NULL, 1.0",
+            "Infrastructure, COPE, 0.5, 1.0"
+    }, nullValues = "NULL")
+    void calculatePhysicalEquipment_shouldApplyEffectiveUsageFraction(
+            String category,
+            String usageContext,
+            Double usageFraction,
+            double expectedFraction) {
+
+        InPhysicalEquipment physical = new InPhysicalEquipment();
+        physical.setInventoryId(145L);
+        physical.setType("TestEquipment");
+        physical.setLocation("France");
+        physical.setQuantity(10.0);
+        physical.setUsageContext(usageContext);
+        physical.setUsageFraction(usageFraction);
+
+        ItemTypeRest itemType = new ItemTypeRest();
+        itemType.setItemCategory(category);
+
+        CriterionRest criterion = new CriterionRest();
+        criterion.setCode("CLIMATE_CHANGE");
+
+        when(referentialService.getItemTypeForWorkspace(
+                "TestEquipment", 3L))
+                .thenReturn(itemType);
+
+        when(calculImpactEquipementPhysiqueService
+                .calculerImpactEquipementPhysique(any()))
+                .thenAnswer(invocation ->
+                        ImpactEquipementPhysique.builder()
+                                .statutIndicateur("OK")
+                                .impactUnitaire(100.0)
+                                .quantite(10.0)
+                                .trace("{}")
+                                .build());
+
+        var result = service.calculatePhysicalEquipmentWithUsage(
+                physical,
+                null,
+                "ORG",
+                List.of(criterion),
+                List.of(
+                        "MANUFACTURING",
+                        "TRANSPORTATION",
+                        "USING",
+                        "END_OF_LIFE"
+                ),
+                List.of(),
+                3L,
+                1L);
+
+        assertEquals(4, result.impacts().size());
+
+        assertEquals(expectedFraction,
+                result.usageFraction(), 0.000001);
+
+        for (ImpactEquipementPhysique impact : result.impacts()) {
+
+            assertEquals(
+                    100.0 * expectedFraction,
+                    impact.getImpactUnitaire(),
+                    0.000001);
+
+            // Equipment quantity must remain unchanged.
+            assertEquals(10.0, impact.getQuantite(), 0.000001);
+        }
+
+        verify(calculImpactEquipementPhysiqueService, times(4))
+                .calculerImpactEquipementPhysique(any());
+    }
 
 
 }

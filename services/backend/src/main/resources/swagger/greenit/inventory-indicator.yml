@@ -491,4 +491,58 @@ paths:
         "500":
           $ref: '#/components/responses/InternalServerError'
 
+  /organizations/{organization}/workspaces/{workspace}/inventories/{inventoryId}/indicators/equipments/usage:
+    parameters:
+      - $ref: '#/components/parameters/organizationPathParam'
+      - $ref: '#/components/parameters/workspacePathParam'
+      - $ref: '#/components/parameters/inventoryIdPathParam'
+    get:
+      description: Retrieve BYOD and COPE device usage percentages.
+      tags:
+        - inventory-indicator
+      operationId: getPhysicalEquipmentUsageIndicators
+      x-custom-role: "hasRole('INVENTORY_READ')"
+      parameters:
+        - in: query
+          name: country
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: entity
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: equipment
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        "200":
+          description: Return BYOD and COPE device percentages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhysicalEquipmentUsageIndicatorsRest"
+        "400":
+          $ref: '#/components/responses/BadRequestError'
+        "401":
+          $ref: '#/components/responses/UnauthorizedError'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
 

@@ -50,6 +50,7 @@ public interface CsvToInMapper {
     }
 
     default InPhysicalEquipmentRest csvInPhysicalEquipmentToRest(CSVRecord csvRecord, final Long inventoryId, String digitalServiceVersionUid) {
+        final String usageFractionValue = read(csvRecord, "fractionUsage");
         final String quantityValue = read(csvRecord, "quantite");
         final String consoElecAnnulledValue = read(csvRecord, "consoElecAnnuelle");
         if ((quantityValue != null && quantityValue.contains(",")) || (consoElecAnnulledValue != null && consoElecAnnulledValue.contains(",")) ) {
@@ -76,6 +77,10 @@ public interface CsvToInMapper {
                 .filters(List.of(read(csvRecord, "statut", "")))
                 .commonFilters(List.of(read(csvRecord, "nomEntite", "")))
                 .sizeMemoryGb(readDouble(csvRecord, "tailleMemoire"))
+                .usageContext(read(csvRecord, "contexteUsage"))
+                .usageFraction(isValidUsageFraction(usageFractionValue)
+                        ? readDouble(csvRecord, "fractionUsage")
+                        : null)
                 .build();
     }
 
@@ -183,5 +188,25 @@ public interface CsvToInMapper {
                 .creationDate(LocalDateTime.now())
                 .lastUpdateDate(LocalDateTime.now())
                 .build();
+    }
+
+    default boolean isValidUsageContext(String value) {
+        return value == null
+                || value.isEmpty()
+                || "BYOD".equals(value)
+                || "COPE".equals(value);
+    }
+
+    default boolean isValidUsageFraction(String value) {
+        if (value == null || value.isEmpty()) {
+            return true;
+        }
+
+        try {
+            double fraction = Double.parseDouble(value);
+            return fraction >= 0 && fraction <= 1;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 }

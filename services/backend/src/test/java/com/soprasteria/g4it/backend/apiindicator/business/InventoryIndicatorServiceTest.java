@@ -496,4 +496,85 @@ class InventoryIndicatorServiceTest {
                 .workspaceId(workspaceId)
                 .build();
     }
+
+    @Test
+    void getPhysicalEquipmentUsageIndicators_shouldReturnIndicators() {
+
+        String organization = "ORG";
+        Long workspaceId = 3L;
+        Long inventoryId = 145L;
+        Long taskId = 524L;
+
+        InventoryBO inventory = new InventoryBO();
+        inventory.setId(inventoryId);
+
+        List<String> countries = List.of("France");
+        List<String> equipments = List.of("Laptop");
+
+        var expected = new PhysicalEquipmentUsageIndicatorsBO(
+                0.0, 33.33333333333333);
+
+        when(inventoryService.getInventory(
+                organization, workspaceId, inventoryId))
+                .thenReturn(inventory);
+
+        when(taskRepository.findByInventoryAndLastCreationDate(
+                any(Inventory.class)))
+                .thenReturn(Optional.of(
+                        Task.builder().id(taskId).build()));
+
+        when(indicatorService.getPhysicalEquipmentUsageIndicators(
+                organization,
+                workspaceId,
+                taskId,
+                countries,
+                null,
+                equipments,
+                null))
+                .thenReturn(expected);
+
+        var result = inventoryIndicatorService
+                .getPhysicalEquipmentUsageIndicators(
+                        organization,
+                        workspaceId,
+                        inventoryId,
+                        countries,
+                        null,
+                        equipments,
+                        null);
+
+        assertEquals(expected, result);
+
+        verify(inventoryService).getInventory(
+                organization, workspaceId, inventoryId);
+
+        verify(indicatorService).getPhysicalEquipmentUsageIndicators(
+                organization, workspaceId, taskId,
+                countries, null, equipments, null);
+    }
+
+    @Test
+    void getPhysicalEquipmentUsageIndicators_shouldThrowWhenTaskNotFound() {
+
+        InventoryBO inventory = new InventoryBO();
+        inventory.setId(145L);
+
+        when(inventoryService.getInventory("ORG", 3L, 145L))
+                .thenReturn(inventory);
+
+        when(taskRepository.findByInventoryAndLastCreationDate(
+                any(Inventory.class)))
+                .thenReturn(Optional.empty());
+
+        G4itRestException exception = assertThrows(
+                G4itRestException.class,
+                () -> inventoryIndicatorService
+                        .getPhysicalEquipmentUsageIndicators(
+                                "ORG", 3L, 145L,
+                                null, null, null, null));
+
+        assertEquals("404", exception.getCode());
+
+        verifyNoInteractions(indicatorService);
+    }
 }

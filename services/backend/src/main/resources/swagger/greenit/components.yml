@@ -1801,3 +1801,21 @@ components:
         content:
           type: string
           description: Content of the release notes
+
+    PhysicalEquipmentUsageIndicatorsRest:
+      description: BYOD and COPE device usage indicators
+      type: object
+      required:
+        - byodPercentage
+        - copePercentage
+      properties:
+        byodPercentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+        copePercentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100

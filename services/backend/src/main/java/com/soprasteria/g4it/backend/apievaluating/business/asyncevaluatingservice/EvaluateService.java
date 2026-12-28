@@ -419,10 +419,15 @@ public class EvaluateService {
         DatacenterInfo datacenterInfo = resolveDatacenterInfo(physicalEquipment, runCtx.datacenterByNameMap());
 
         // Call external tools - lib calculs
-        List<ImpactEquipementPhysique> impactEquipementPhysiqueList = evaluateNumEcoEvalService.calculatePhysicalEquipment(
-                physicalEquipment, datacenterInfo.datacenter(),
-                runCtx.organization(), criteriaSetup.activeCriteria(), runCtx.lifecycleSteps(), criteriaSetup.hypothesisRestList(),
-                context.getWorkspaceId(), runCtx.countItemImpactWorkspace());
+        var calculationResult =
+                evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                        physicalEquipment, datacenterInfo.datacenter(),
+                        runCtx.organization(), criteriaSetup.activeCriteria(),
+                        runCtx.lifecycleSteps(), criteriaSetup.hypothesisRestList(),
+                        context.getWorkspaceId(), runCtx.countItemImpactWorkspace());
+
+        List<ImpactEquipementPhysique> impactEquipementPhysiqueList =
+                calculationResult.impacts();
 
         boolean hasNonCloudVM = hasNonCloudVirtualMachines(runCtx.vmsByPhysical(), physicalEquipment);
 
@@ -430,7 +435,12 @@ public class EvaluateService {
             printers.inPhysicalEquipment().printRecord(inputToCsvRecord.toCsv(physicalEquipment, datacenterInfo.datacenter()));
         }
 
-        aggregatePhysicalEquipmentImpacts(runCtx, state, physicalEquipment, datacenterInfo.datacenter(), impactEquipementPhysiqueList);
+        aggregatePhysicalEquipmentImpacts(
+                runCtx, state, physicalEquipment,
+                datacenterInfo.datacenter(),
+                impactEquipementPhysiqueList,
+                calculationResult.usageContext(),
+                calculationResult.usageFraction());
 
         // set progress percentage
         state.processed++;
@@ -484,9 +494,15 @@ public class EvaluateService {
     }
 
     // Aggregate physical equipment indicators in memory
-    private void aggregatePhysicalEquipmentImpacts(EvaluationRunContext runCtx, EvaluationState state,
-                                                   InPhysicalEquipment physicalEquipment, InDatacenter datacenter,
-                                                   List<ImpactEquipementPhysique> impactEquipementPhysiqueList) throws IOException {
+    private void aggregatePhysicalEquipmentImpacts(
+            EvaluationRunContext runCtx,
+            EvaluationState state,
+            InPhysicalEquipment physicalEquipment,
+            InDatacenter datacenter,
+            List<ImpactEquipementPhysique> impactEquipementPhysiqueList,
+            String usageContext,
+            Double usageFraction) throws IOException {
+
         EvaluateReportBO evaluateReportBO = runCtx.evaluateReportBO();
         CriteriaSetup criteriaSetup = runCtx.criteriaSetup();
         CSVPrinter csvPhysicalEquipment = runCtx.printers().physicalEquipment();
@@ -500,14 +516,27 @@ public class EvaluateService {
                     impact.getDureeDeVie(), null, null, false, impact.getSource()));
 
             state.aggregationPhysicalEquipments
-                    .computeIfAbsent(aggregationToOutput.keyPhysicalEquipment(physicalEquipment, datacenter, impact,
-                                    criteriaSetup.refShortcutBO(), evaluateReportBO.isDigitalService()),
+                    .computeIfAbsent(
+                            aggregationToOutput.keyPhysicalEquipment(
+                                    physicalEquipment, datacenter, impact,
+                                    criteriaSetup.refShortcutBO(),
+                                    evaluateReportBO.isDigitalService(),
+                                    usageContext,
+                                    usageFraction),
                             k -> new AggValuesBO())
                     .add(values);
 
             if (evaluateReportBO.isExport()) {
                 csvPhysicalEquipment.printRecord(impactToCsvRecord.toCsv(
-                        runCtx.context(), runCtx.taskId(), runCtx.inventoryName(), physicalEquipment, impact, sipValue, evaluateReportBO.isVerbose())
+                        runCtx.context(),
+                        runCtx.taskId(),
+                        runCtx.inventoryName(),
+                        physicalEquipment,
+                        impact,
+                        sipValue,
+                        evaluateReportBO.isVerbose(),
+                        usageContext,
+                        usageFraction)
                 );
             }
 

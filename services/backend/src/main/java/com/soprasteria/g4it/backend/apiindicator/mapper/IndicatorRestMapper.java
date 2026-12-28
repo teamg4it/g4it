@@ -75,4 +75,7 @@ public interface IndicatorRestMapper {
 
     ApplicationFiltersRest toApplicationFiltersDto(final ApplicationFiltersBO source);
 
+    PhysicalEquipmentUsageIndicatorsRest toUsageIndicatorsDto(
+            final PhysicalEquipmentUsageIndicatorsBO source);
+
 }

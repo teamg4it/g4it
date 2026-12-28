@@ -28,6 +28,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.soprasteria.g4it.backend.apiinout.repository.OutPhysicalEquipmentRepository;
+import com.soprasteria.g4it.backend.apiinout.repository.PhysicalEquipmentUsageProjection;
+import com.soprasteria.g4it.backend.apireferential.business.ReferentialGetService;
+import com.soprasteria.g4it.backend.server.gen.api.dto.ItemTypeRest;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -64,6 +71,67 @@ class PhysicalEquipmentIndicatorServiceTest {
 
     @InjectMocks
     private PhysicalEquipmentIndicatorService service;
+
+    @Mock
+    private OutPhysicalEquipmentRepository outPhysicalEquipmentRepository;
+
+    @Mock
+    private ReferentialGetService referentialGetService;
+
+    private ItemTypeRest createItemType(String type, String category) {
+        ItemTypeRest itemType = new ItemTypeRest();
+        itemType.setType(type);
+        itemType.setItemCategory(category);
+        return itemType;
+    }
+
+    private PhysicalEquipmentUsageProjection createUsageProjection(
+            double total, double byod, double cope) {
+
+        return new PhysicalEquipmentUsageProjection() {
+
+            @Override
+            public Double getTotalQuantity() {
+                return total;
+            }
+
+            @Override
+            public Double getByodQuantity() {
+                return byod;
+            }
+
+            @Override
+            public Double getCopeQuantity() {
+                return cope;
+            }
+        };
+    }
+
+    private void mockDeviceTypes() {
+
+        when(referentialGetService.countItemImpactsForWorkspace(3L))
+                .thenReturn(0L);
+
+        when(referentialGetService.getItemTypes(null, "ORG", null))
+                .thenReturn(List.of());
+
+        when(referentialGetService.getItemTypes(null, null, null))
+                .thenReturn(List.of(
+                        createItemType("Laptop", "Devices"),
+                        createItemType("Mobile phone", "Devices"),
+                        createItemType("Tablet", "Devices"),
+                        createItemType("Compute Server", "Infrastructure")
+                ));
+
+        when(outPhysicalEquipmentRepository
+                .findDistinctEquipmentTypesByTaskId(524L))
+                .thenReturn(List.of(
+                        "Laptop",
+                        "Mobile phone",
+                        "Tablet",
+                        "Compute Server"
+                ));
+    }
 
     @Test
     void getPhysicalEquipmentAvgAgeReturnsMappedIndicatorsWhenValidInventoryId() {
@@ -133,5 +201,187 @@ class PhysicalEquipmentIndicatorServiceTest {
         assertEquals(mappedResult, result);
         verify(elecConsumptionViewRepository).findPhysicalEquipmentElecConsumptionIndicators(taskId, criteriaNumber);
         verify(mapper).inPhysicalEquipmentElecConsumptionToDto(repositoryResult);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "40, 15, 15, 37.5, 37.5",
+            "15, 15, 0, 100.0, 0.0",
+            "10, 0, 10, 0.0, 100.0",
+            "15, 0, 5, 0.0, 33.33333333333333",
+            "40, 0, 0, 0.0, 0.0",
+            "0, 0, 0, 0.0, 0.0"
+    })
+    void getPhysicalEquipmentUsageIndicators_shouldCalculatePercentages(
+            double total,
+            double byod,
+            double cope,
+            double expectedByod,
+            double expectedCope) {
+
+        mockDeviceTypes();
+
+        List<String> deviceTypes =
+                List.of("Laptop", "Mobile phone", "Tablet");
+
+        List<String> all = List.of("All");
+
+        when(outPhysicalEquipmentRepository.findUsageQuantitiesByTaskId(
+                524L, deviceTypes, all, all, all, all))
+                .thenReturn(createUsageProjection(total, byod, cope));
+
+        var result = service.getPhysicalEquipmentUsageIndicators(
+                "ORG", 3L, 524L,
+                null, null, null, null);
+
+        assertEquals(expectedByod, result.getByodPercentage(), 0.000001);
+        assertEquals(expectedCope, result.getCopePercentage(), 0.000001);
+
+        verify(outPhysicalEquipmentRepository)
+                .findUsageQuantitiesByTaskId(
+                        524L, deviceTypes, all, all, all, all);
+    }
+
+    @Test
+    void getPhysicalEquipmentUsageIndicators_shouldApplySelectedFilters() {
+
+        mockDeviceTypes();
+
+        List<String> countries = List.of("France");
+        List<String> entities = List.of("Finance");
+        List<String> equipments = List.of("Laptop", "Tablet");
+        List<String> statuses = List.of("In use");
+
+        List<String> deviceTypes =
+                List.of("Laptop", "Mobile phone", "Tablet");
+
+        when(outPhysicalEquipmentRepository.findUsageQuantitiesByTaskId(
+                524L,
+                deviceTypes,
+                countries,
+                entities,
+                equipments,
+                statuses))
+                .thenReturn(createUsageProjection(15.0, 0.0, 15.0));
+
+        var result = service.getPhysicalEquipmentUsageIndicators(
+                "ORG",
+                3L,
+                524L,
+                countries,
+                entities,
+                equipments,
+                statuses);
+
+        assertEquals(0.0, result.getByodPercentage(), 0.000001);
+        assertEquals(100.0, result.getCopePercentage(), 0.000001);
+
+        verify(outPhysicalEquipmentRepository)
+                .findUsageQuantitiesByTaskId(
+                        524L,
+                        deviceTypes,
+                        countries,
+                        entities,
+                        equipments,
+                        statuses);
+    }
+
+    @Test
+    void getPhysicalEquipmentUsageIndicators_shouldReturnZeroWhenNoDevices() {
+
+        when(referentialGetService.countItemImpactsForWorkspace(3L))
+                .thenReturn(0L);
+
+        when(referentialGetService.getItemTypes(null, "ORG", null))
+                .thenReturn(List.of());
+
+        when(referentialGetService.getItemTypes(null, null, null))
+                .thenReturn(List.of(
+                        createItemType("Compute Server", "Infrastructure")
+                ));
+
+        when(outPhysicalEquipmentRepository
+                .findDistinctEquipmentTypesByTaskId(524L))
+                .thenReturn(List.of("Compute Server"));
+
+        var result = service.getPhysicalEquipmentUsageIndicators(
+                "ORG", 3L, 524L,
+                null, null, null, null);
+
+        assertEquals(0.0, result.getByodPercentage(), 0.000001);
+        assertEquals(0.0, result.getCopePercentage(), 0.000001);
+
+        verify(outPhysicalEquipmentRepository, never())
+                .findUsageQuantitiesByTaskId(
+                        anyLong(), anyList(), anyList(),
+                        anyList(), anyList(), anyList());
+    }
+
+    @Test
+    void getPhysicalEquipmentUsageIndicators_shouldReturnZeroWhenFilterDeselected() {
+
+        var result = service.getPhysicalEquipmentUsageIndicators(
+                "ORG",
+                3L,
+                524L,
+                null,
+                null,
+                List.of("!None"),
+                null);
+
+        assertEquals(0.0, result.getByodPercentage(), 0.000001);
+        assertEquals(0.0, result.getCopePercentage(), 0.000001);
+
+        verifyNoInteractions(
+                outPhysicalEquipmentRepository,
+                referentialGetService);
+    }
+
+    @Test
+    void getPhysicalEquipmentUsageIndicators_shouldPreferWorkspaceReferential() {
+
+        when(referentialGetService.countItemImpactsForWorkspace(3L))
+                .thenReturn(1L);
+
+        when(referentialGetService.getItemTypesForWorkspace(null, 3L))
+                .thenReturn(List.of(
+                        createItemType("Laptop", "Infrastructure")
+                ));
+
+        when(referentialGetService.getItemTypes(null, "ORG", null))
+                .thenReturn(List.of(
+                        createItemType("Laptop", "Devices")
+                ));
+
+        when(referentialGetService.getItemTypes(null, null, null))
+                .thenReturn(List.of(
+                        createItemType("Laptop", "Devices"),
+                        createItemType("Tablet", "Devices")
+                ));
+
+        when(outPhysicalEquipmentRepository
+                .findDistinctEquipmentTypesByTaskId(524L))
+                .thenReturn(List.of("Laptop", "Tablet"));
+
+        List<String> all = List.of("All");
+
+        when(outPhysicalEquipmentRepository.findUsageQuantitiesByTaskId(
+                524L,
+                List.of("Tablet"),
+                all, all, all, all))
+                .thenReturn(createUsageProjection(10.0, 0.0, 10.0));
+
+        var result = service.getPhysicalEquipmentUsageIndicators(
+                "ORG", 3L, 524L,
+                null, null, null, null);
+
+        assertEquals(0.0, result.getByodPercentage(), 0.000001);
+        assertEquals(100.0, result.getCopePercentage(), 0.000001);
+
+        verify(outPhysicalEquipmentRepository)
+                .findUsageQuantitiesByTaskId(
+                        524L,
+                        List.of("Tablet"),
+                        all, all, all, all);
     }
 }

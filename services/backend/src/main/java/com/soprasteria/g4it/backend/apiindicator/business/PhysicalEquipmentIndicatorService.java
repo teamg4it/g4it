@@ -25,6 +25,13 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.soprasteria.g4it.backend.apiindicator.model.PhysicalEquipmentUsageIndicatorsBO;
+import com.soprasteria.g4it.backend.apiinout.repository.OutPhysicalEquipmentRepository;
+import com.soprasteria.g4it.backend.apireferential.business.ReferentialGetService;
+import com.soprasteria.g4it.backend.server.gen.api.dto.ItemTypeRest;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import java.util.List;
 
@@ -41,6 +48,12 @@ public class PhysicalEquipmentIndicatorService {
 
     @Autowired
     private InPhysicalEquipmentLowImpactViewRepository inPhysicalEquipmentLowImpactViewRepository;
+
+    @Autowired
+    private OutPhysicalEquipmentRepository outPhysicalEquipmentRepository;
+
+    @Autowired
+    private ReferentialGetService referentialGetService;
 
     @Autowired
     private InPhysicalEquipmentElecConsumptionViewRepository inPhysicalEquipmentElecConsumptionViewRepository;
@@ -65,6 +78,10 @@ public class PhysicalEquipmentIndicatorService {
 
     @Autowired
     private TaskRepository taskRepository;
+
+    private static final String DEVICES_CATEGORY = "Devices";
+    private static final String ALL_FILTER = "All";
+    private static final String NONE_FILTER = "!None";
 
     /**
      * Retrieve average age indicators.
@@ -111,5 +128,109 @@ public class PhysicalEquipmentIndicatorService {
         final var indicators = inPhysicalEquipmentElecConsumptionViewRepository.findPhysicalEquipmentElecConsumptionIndicators(taskId, criteriaNumber);
 
         return physicalEquipmentIndicatorMapper.inPhysicalEquipmentElecConsumptionToDto(indicators);
+    }
+
+    public PhysicalEquipmentUsageIndicatorsBO getPhysicalEquipmentUsageIndicators(
+            final String organization,
+            final Long workspaceId,
+            final Long taskId,
+            final List<String> countries,
+            final List<String> entities,
+            final List<String> equipments,
+            final List<String> statuses) {
+
+        List<String> countryFilters = normalizeFilter(countries);
+        List<String> entityFilters = normalizeFilter(entities);
+        List<String> equipmentFilters = normalizeFilter(equipments);
+        List<String> statusFilters = normalizeFilter(statuses);
+
+        if (countryFilters.contains(NONE_FILTER)
+                || entityFilters.contains(NONE_FILTER)
+                || equipmentFilters.contains(NONE_FILTER)
+                || statusFilters.contains(NONE_FILTER)) {
+            return new PhysicalEquipmentUsageIndicatorsBO(0.0, 0.0);
+        }
+
+        List<String> deviceTypes = getDeviceTypes(
+                organization, workspaceId, taskId);
+
+        if (deviceTypes.isEmpty()) {
+            return new PhysicalEquipmentUsageIndicatorsBO(0.0, 0.0);
+        }
+
+        var quantities =
+                outPhysicalEquipmentRepository.findUsageQuantitiesByTaskId(
+                        taskId,
+                        deviceTypes,
+                        countryFilters,
+                        entityFilters,
+                        equipmentFilters,
+                        statusFilters);
+
+        double totalQuantity = quantities.getTotalQuantity();
+
+        if (totalQuantity <= 0) {
+            return new PhysicalEquipmentUsageIndicatorsBO(0.0, 0.0);
+        }
+
+        double byodPercentage =
+                quantities.getByodQuantity() / totalQuantity * 100;
+
+        double copePercentage =
+                quantities.getCopeQuantity() / totalQuantity * 100;
+
+        return new PhysicalEquipmentUsageIndicatorsBO(
+                byodPercentage,
+                copePercentage);
+    }
+
+    private List<String> getDeviceTypes(
+            final String organization,
+            final Long workspaceId,
+            final Long taskId) {
+
+        Map<String, ItemTypeRest> itemTypes = new HashMap<>();
+
+        if (referentialGetService.countItemImpactsForWorkspace(workspaceId) > 0) {
+            referentialGetService
+                    .getItemTypesForWorkspace(null, workspaceId)
+                    .forEach(item -> itemTypes.putIfAbsent(
+                            item.getType(), item));
+        }
+
+        referentialGetService
+                .getItemTypes(null, organization, null)
+                .forEach(item -> itemTypes.putIfAbsent(
+                        item.getType(), item));
+
+        referentialGetService
+                .getItemTypes(null, null, null)
+                .forEach(item -> itemTypes.putIfAbsent(
+                        item.getType(), item));
+
+        return outPhysicalEquipmentRepository
+                .findDistinctEquipmentTypesByTaskId(taskId)
+                .stream()
+                .filter(type -> {
+                    ItemTypeRest itemType = itemTypes.get(type);
+
+                    return itemType != null
+                            && DEVICES_CATEGORY.equalsIgnoreCase(
+                            itemType.getItemCategory());
+                })
+                .toList();
+    }
+
+    private List<String> normalizeFilter(final List<String> filters) {
+
+        if (filters == null || filters.contains(ALL_FILTER)) {
+            return List.of(ALL_FILTER);
+        }
+
+        if (filters.isEmpty() || filters.contains(NONE_FILTER)) {
+            return List.of(NONE_FILTER);
+        }
+
+        return filters;
     }
 }

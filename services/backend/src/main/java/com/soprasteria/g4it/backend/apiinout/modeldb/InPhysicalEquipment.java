@@ -79,6 +79,13 @@ public class InPhysicalEquipment {
 
     private String source;
     private String quality;
+
+    private String usageContext;
+
+    @Min(0)
+    @Max(1)
+    private Double usageFraction;
+
     private String description;
 
     @Min(0)

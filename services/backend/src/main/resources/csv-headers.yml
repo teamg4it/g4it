@@ -48,6 +48,10 @@ filesystem.config.headers:
       optional: false
     - name: "statut"
       optional: true
+    - name: "contexteUsage"
+      optional: true
+    - name: "fractionUsage"
+      optional: true
     - name: "paysDUtilisation"
       optional: false
     - name: "utilisateur"
@@ -220,6 +224,10 @@ filesystem.config.headers:
     - name: "sipImpact"
       optional: false
     - name: "dureeUtilisation"
+      optional: true
+    - name: "contexteUsage"
+      optional: true
+    - name: "fractionUsage"
       optional: true
   virtualEquipmentIndicator:
     - name: "inventoryName"

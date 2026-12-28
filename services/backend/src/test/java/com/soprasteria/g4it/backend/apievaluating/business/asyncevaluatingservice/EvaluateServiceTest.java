@@ -43,7 +43,7 @@ import org.mte.numecoeval.calculs.domain.data.indicateurs.ImpactApplication;
 import org.mte.numecoeval.calculs.domain.data.indicateurs.ImpactEquipementPhysique;
 import org.mte.numecoeval.calculs.domain.data.indicateurs.ImpactEquipementVirtuel;
 import org.springframework.test.util.ReflectionTestUtils;
-
+import com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.engine.numecoeval.EvaluateNumEcoEvalService.PhysicalEquipmentCalculationResult;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.nio.file.Files;
@@ -150,7 +150,7 @@ class EvaluateServiceTest {
         lenient().when(inventoryRepository.findById(any()))
                 .thenReturn(Optional.of(mock(Inventory.class)));
         lenient().when(aggregationToOutput.keyPhysicalEquipment(
-                any(), any(), any(), any(), anyBoolean()
+                any(), any(), any(), any(), anyBoolean(), any(), any()
         )).thenReturn(List.of("KEY"));
 
         lenient().when(aggregationToOutput.keyVirtualEquipment(
@@ -478,8 +478,11 @@ class EvaluateServiceTest {
         CSVPrinter printer = mock(CSVPrinter.class);
         when(csvFileService.getPrinter(any(FileType.class), any(Path.class))).thenReturn(printer);
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(any(), any(), anyString(), anyList(), anyList(), anyList(),any(),anyLong()))
-                .thenReturn(List.of());
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(), null, null));
 
         evaluateService.doEvaluate(context, task, tempDir);
 
@@ -525,19 +528,27 @@ class EvaluateServiceTest {
         when(pe.getDatacenterName()).thenReturn(null);
 
         when(inPhysicalEquipmentRepository.findByDigitalServiceVersionUid(anyString(), any()))
-                .thenReturn(List.of(pe))
-                .thenReturn(List.of());
+                .thenReturn(new ArrayList<>(List.of(pe)))
+                .thenReturn(new ArrayList<>());
 
         CSVPrinter printer = mock(CSVPrinter.class);
         when(csvFileService.getPrinter(any(FileType.class), any(Path.class))).thenReturn(printer);
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(any(), any(), anyString(), anyList(), anyList(), anyList(),anyLong(), anyLong()))
-                .thenReturn(List.of());
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(), null, null));
 
         doThrow(new RuntimeException("db down"))
                 .when(taskRepository).updateProgress(eq(100L), anyString(), any(LocalDateTime.class));
 
-        assertThrows(RuntimeException.class, () -> evaluateService.doEvaluate(context, task, tempDir));
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> evaluateService.doEvaluate(context, task, tempDir));
+
+        assertEquals("db down", exception.getMessage());
+        verify(taskRepository).updateProgress(eq(100L), anyString(), any(LocalDateTime.class));
     }
 
     @Test
@@ -638,10 +649,13 @@ class EvaluateServiceTest {
         when(impactPE.getCritere()).thenReturn("criterion_1");
         when(impactPE.getDureeDeVie()).thenReturn(5.0);
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(any(), any(), anyString(), anyList(), anyList(), anyList(),any(),anyLong()))
-                .thenReturn(List.of(impactPE));
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(impactPE), null, 1.0));
 
-        when(aggregationToOutput.keyPhysicalEquipment(any(), any(), any(), any(), anyBoolean()))
+        when(aggregationToOutput.keyPhysicalEquipment(any(), any(), any(), any(), anyBoolean(), any(), any()))
                 .thenReturn(List.of("k1"));
 
         when(saveService.saveOutPhysicalEquipments(anyMap(), eq(202L), any(RefShortcutBO.class))).thenReturn(1);
@@ -708,10 +722,13 @@ class EvaluateServiceTest {
         when(impactPE.getCritere()).thenReturn("criterion_1");
         when(impactPE.getDureeDeVie()).thenReturn(5.0);
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(any(), any(), anyString(), anyList(), anyList(), anyList(),anyLong(), anyLong()))
-                .thenReturn(List.of(impactPE));
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(impactPE), null, 1.0));
 
-        when(aggregationToOutput.keyPhysicalEquipment(any(), any(), any(), any(), anyBoolean()))
+        when(aggregationToOutput.keyPhysicalEquipment(any(), any(), any(), any(), anyBoolean(), any(), any()))
                 .thenReturn(List.of("k1"));
 
         when(saveService.saveOutPhysicalEquipments(anyMap(), eq(202L), any(RefShortcutBO.class))).thenReturn(1);
@@ -748,12 +765,14 @@ class EvaluateServiceTest {
         when(impactPE.getImpactUnitaire()).thenReturn(10.0);
         when(impactPE.getDureeDeVie()).thenReturn(5.0);
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(
-                any(), any(), anyString(), anyList(), anyList(), anyList(),any(),anyLong()
-        )).thenReturn(List.of(impactPE));
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(impactPE), null, 1.0));
 
         when(aggregationToOutput.keyPhysicalEquipment(
-                any(), any(), any(), any(), anyBoolean()
+                any(), any(), any(), any(), anyBoolean(), any(), any()
         )).thenReturn(List.of("PHYSICAL_KEY"));
 
         InVirtualEquipment ve = mock(InVirtualEquipment.class);
@@ -844,10 +863,13 @@ class EvaluateServiceTest {
         when(impactPE.getStatutIndicateur()).thenReturn("OK");
         when(impactPE.getCritere()).thenReturn("criterion_1");
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(any(), any(), anyString(), anyList(), anyList(), anyList(),anyLong(), anyLong()))
-                .thenReturn(List.of(impactPE));
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(impactPE), null, 1.0));
 
-        when(aggregationToOutput.keyPhysicalEquipment(any(), any(), any(), any(), anyBoolean()))
+        when(aggregationToOutput.keyPhysicalEquipment(any(), any(), any(), any(), anyBoolean(), any(), any()))
                 .thenReturn(List.of("PHYSICAL_KEY"));
 
         InVirtualEquipment cloudVm = mock(InVirtualEquipment.class);
@@ -859,7 +881,7 @@ class EvaluateServiceTest {
 
         evaluateService.doEvaluate(context, task, tempDir);
 
-        verify(evaluateNumEcoEvalService).calculatePhysicalEquipment(any(), any(), any(), any(), any(), any(),any(), anyLong());
+        verify(evaluateNumEcoEvalService).calculatePhysicalEquipmentWithUsage(any(), any(), any(), any(), any(), any(),any(), anyLong());
 
         verify(evaluateNumEcoEvalService, never())
                 .calculateVirtualEquipment(any(), any(), anyInt(), anyDouble(), anyDouble(), anyDouble(), anyString());
@@ -929,12 +951,14 @@ class EvaluateServiceTest {
         when(impact.getConsoElecMoyenne()).thenReturn(5.0);
         when(impact.getDureeDeVie()).thenReturn(5.0);
 
-        when(evaluateNumEcoEvalService.calculatePhysicalEquipment(
-                any(), any(), anyString(), anyList(), anyList(), anyList(),any(),anyLong()
-        )).thenReturn(List.of(impact));
+        when(evaluateNumEcoEvalService.calculatePhysicalEquipmentWithUsage(
+                any(), any(), anyString(), anyList(),
+                anyList(), anyList(), any(), anyLong()))
+                .thenReturn(new PhysicalEquipmentCalculationResult(
+                        List.of(impact), null, 1.0));
 
         when(aggregationToOutput.keyPhysicalEquipment(
-                any(), any(), any(), any(), anyBoolean()
+                any(), any(), any(), any(), anyBoolean(), any(), any()
         )).thenReturn(List.of("PHYSICAL_KEY"));
 
         when(saveService.saveOutPhysicalEquipments(anyMap(), eq(10L), any()))
@@ -1095,8 +1119,8 @@ class EvaluateServiceTest {
 
     // Builds an instance of the private nested EvaluateService.AggValuesInput record via reflection
     private Object newAggValuesInput(String indicatorStatus, String trace, Double quantity, Double elecConsumption,
-                                      Double unitImpact, Double sipValue, Double lifespan, Double usageDuration,
-                                      Double workload, boolean isCloudService, String source) throws Exception {
+                                     Double unitImpact, Double sipValue, Double lifespan, Double usageDuration,
+                                     Double workload, boolean isCloudService, String source) throws Exception {
         Class<?> inputClass = Class.forName(
                 "com.soprasteria.g4it.backend.apievaluating.business.asyncevaluatingservice.EvaluateService$AggValuesInput");
         Constructor<?> constructor = inputClass.getDeclaredConstructors()[0];

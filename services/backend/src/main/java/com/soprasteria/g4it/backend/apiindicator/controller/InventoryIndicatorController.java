@@ -347,4 +347,28 @@ public class InventoryIndicatorController implements InventoryIndicatorApiDelega
         return ResponseEntity.ok(indicatorRestMapper.toVirtualEquipmentElecConsumptionSumDto(
                 inventoryIndicatorService.getVirtualEquipmentElecConsumptionSum(organization, workspace, inventoryId, filters)));
     }
+
+    @Override
+    public ResponseEntity<PhysicalEquipmentUsageIndicatorsRest>
+    getPhysicalEquipmentUsageIndicators(
+            final String organization,
+            final Long workspace,
+            final Long inventoryId,
+            final List<String> country,
+            final List<String> entity,
+            final List<String> equipment,
+            final List<String> status) {
+
+        return ResponseEntity.ok(
+                indicatorRestMapper.toUsageIndicatorsDto(
+                        inventoryIndicatorService
+                                .getPhysicalEquipmentUsageIndicators(
+                                        organization,
+                                        workspace,
+                                        inventoryId,
+                                        country,
+                                        entity,
+                                        equipment,
+                                        status)));
+    }
 }

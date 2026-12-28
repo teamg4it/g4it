@@ -338,4 +338,28 @@ public class InventoryIndicatorService {
         final InventoryBO inventory = inventoryService.getInventory(organization, workspaceId, inventoryId);
         return indicatorService.getVirtualEquipmentElecConsumptionSum(getLastTaskId(inventory), filters);
     }
+
+    public PhysicalEquipmentUsageIndicatorsBO getPhysicalEquipmentUsageIndicators(
+            final String organization,
+            final Long workspaceId,
+            final Long inventoryId,
+            final List<String> countries,
+            final List<String> entities,
+            final List<String> equipments,
+            final List<String> statuses) {
+
+        final InventoryBO inventory = inventoryService.getInventory(
+                organization, workspaceId, inventoryId);
+
+        final Long taskId = getLastTaskId(inventory);
+
+        return indicatorService.getPhysicalEquipmentUsageIndicators(
+                organization,
+                workspaceId,
+                taskId,
+                countries,
+                entities,
+                equipments,
+                statuses);
+    }
 }

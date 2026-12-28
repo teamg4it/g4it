@@ -23,6 +23,7 @@ import org.mte.numecoeval.calculs.domain.data.indicateurs.ImpactApplication;
 import org.mte.numecoeval.calculs.domain.data.indicateurs.ImpactEquipementPhysique;
 import org.mte.numecoeval.calculs.domain.data.indicateurs.ImpactEquipementVirtuel;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -63,6 +64,31 @@ public interface AggregationToOutput {
         );
     }
 
+    default List<String> keyPhysicalEquipment(
+            InPhysicalEquipment physicalEquipment,
+            InDatacenter datacenter,
+            ImpactEquipementPhysique impact,
+            RefShortcutBO refShortcutBO,
+            boolean isDigitalService,
+            String usageContext,
+            Double usageFraction) {
+
+        List<String> key = new ArrayList<>(
+                keyPhysicalEquipment(
+                        physicalEquipment,
+                        datacenter,
+                        impact,
+                        refShortcutBO,
+                        isDigitalService));
+
+        if (!isDigitalService) {
+            key.add(usageContext);
+            key.add(Objects.toString(usageFraction, null));
+        }
+
+        return key;
+    }
+
     /**
      * From aggregated data to Output objects
      */
@@ -91,6 +117,9 @@ public interface AggregationToOutput {
                 .commonFilters(Arrays.asList(values[9].split(";")))
                 .filters(Arrays.asList(values[10].split(";")))
                 .source(values[11])
+                .usageContext(values.length > 12 ? values[12] : null)
+                .usageFraction(values.length > 13 && values[13] != null
+                        ? Double.valueOf(values[13]) : null)
                 .level(level)
                 .impactUnit(impactUnit)
                 .countValue(agg.getCountValue())

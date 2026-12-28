@@ -62,7 +62,18 @@ public class EvaluateNumEcoEvalService {
     @Autowired
     CalculImpactApplicationService calculImpactApplicationService;
 
+    private static final String DEVICES_CATEGORY = "Devices";
+    private static final double DEFAULT_USAGE_FRACTION = 1.0;
+    private static final double BYOD_USAGE_FRACTION = 0.57;
+    private static final double COPE_USAGE_FRACTION = 0.85;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public record PhysicalEquipmentCalculationResult(
+            List<ImpactEquipementPhysique> impacts,
+            String usageContext,
+            Double usageFraction) {
+    }
 
     /**
      * Calculate physical equipment impacts with NumEcoEval library
@@ -76,7 +87,7 @@ public class EvaluateNumEcoEvalService {
      * @return the list of impact
      */
 
-    public List<ImpactEquipementPhysique> calculatePhysicalEquipment(final InPhysicalEquipment physicalEquipment,
+    public PhysicalEquipmentCalculationResult  calculatePhysicalEquipmentWithUsage(final InPhysicalEquipment physicalEquipment,
                                                                      final InDatacenter datacenter,
                                                                      final String organization,
                                                                      List<CriterionRest> criteria,
@@ -106,6 +117,9 @@ public class EvaluateNumEcoEvalService {
         }else{
             itemTypeRest = referentialService.getItemType(physicalEquipment.getType(), organization);
         }
+
+        final double usageFraction =
+                resolveUsageFraction(physicalEquipment, itemTypeRest);
 
         List<ImpactEquipementPhysique> result = new ArrayList<>(criteria.size() * lifecycleSteps.size());
         LocalDateTime now = LocalDateTime.now();
@@ -164,11 +178,45 @@ public class EvaluateNumEcoEvalService {
                         calculImpactEquipementPhysiqueService.calculerImpactEquipementPhysique(demandeCalculImpactEquipementPhysique);
                 String refName = firstImpact != null ? firstImpact.getName() : null;
                 updateTraceForImpact(impactEquipementPhysique, lifecycleStep, isModelMatched,refName,hideValue, objectMapper);
+                applyUsageFraction(impactEquipementPhysique, usageFraction);
                 result.add(impactEquipementPhysique);
             }
         }
 
-        return result;
+        boolean isInventory = physicalEquipment.getInventoryId() != null;
+
+        String effectiveUsageContext =
+                isInventory && isDevice(itemTypeRest)
+                        ? physicalEquipment.getUsageContext()
+                        : null;
+
+        return new PhysicalEquipmentCalculationResult(
+                result,
+                effectiveUsageContext,
+                isInventory ? usageFraction : null);
+
+    }
+
+    public List<ImpactEquipementPhysique> calculatePhysicalEquipment(
+            final InPhysicalEquipment physicalEquipment,
+            final InDatacenter datacenter,
+            final String organization,
+            List<CriterionRest> criteria,
+            List<String> lifecycleSteps,
+            List<HypothesisRest> hypotheses,
+            Long workspaceId,
+            long workspaceCount) {
+
+        return calculatePhysicalEquipmentWithUsage(
+                physicalEquipment,
+                datacenter,
+                organization,
+                criteria,
+                lifecycleSteps,
+                hypotheses,
+                workspaceId,
+                workspaceCount
+        ).impacts();
     }
 
     private void extractAndSetSource(ImpactEquipementPhysique impact,
@@ -466,4 +514,81 @@ public class EvaluateNumEcoEvalService {
         }
         return totalStorage;
     }
+
+
+    private double resolveUsageFraction(
+            final InPhysicalEquipment physicalEquipment,
+            final ItemTypeRest itemTypeRest) {
+
+        if (physicalEquipment.getInventoryId() == null
+                || !isDevice(itemTypeRest)) {
+            return DEFAULT_USAGE_FRACTION;
+        }
+
+        if (physicalEquipment.getUsageFraction() != null) {
+            return physicalEquipment.getUsageFraction();
+        }
+
+        if ("BYOD".equals(physicalEquipment.getUsageContext())) {
+            return BYOD_USAGE_FRACTION;
+        }
+
+        if ("COPE".equals(physicalEquipment.getUsageContext())) {
+            return COPE_USAGE_FRACTION;
+        }
+
+        return DEFAULT_USAGE_FRACTION;
+    }
+
+    private boolean isDevice(final ItemTypeRest itemTypeRest) {
+        return itemTypeRest != null
+                && DEVICES_CATEGORY.equalsIgnoreCase(
+                itemTypeRest.getItemCategory());
+    }
+
+    private void applyUsageFraction(
+            final ImpactEquipementPhysique impact,
+            final double usageFraction) {
+
+        if (usageFraction == DEFAULT_USAGE_FRACTION
+                || !"OK".equals(impact.getStatutIndicateur())
+                || impact.getImpactUnitaire() == null) {
+            return;
+        }
+
+        impact.setImpactUnitaire(
+                impact.getImpactUnitaire() * usageFraction);
+
+        updateUsageFractionTrace(impact, usageFraction);
+    }
+
+    private void updateUsageFractionTrace(
+            final ImpactEquipementPhysique impact,
+            final double usageFraction) {
+
+        if (StringUtils.isBlank(impact.getTrace())) {
+            return;
+        }
+
+        try {
+            Map<String, Object> traceMap = objectMapper.readValue(
+                    impact.getTrace(), new TypeReference<>() {});
+
+            traceMap.put("professionalUsageFraction", usageFraction);
+
+            Object formula = traceMap.get(Constants.FORMULE);
+
+            if (formula instanceof String existingFormula) {
+                traceMap.put(
+                        Constants.FORMULE,
+                        "(" + existingFormula + ") * " + usageFraction);
+            }
+
+            impact.setTrace(objectMapper.writeValueAsString(traceMap));
+
+        } catch (Exception e) {
+            log.warn("Failed to update professional usage fraction trace", e);
+        }
+    }
+
 }

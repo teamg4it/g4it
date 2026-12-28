@@ -75,6 +75,30 @@ public interface ImpactToCsvRecord {
         );
     }
 
+    default List<String> toCsv(
+            Context context,
+            Long taskId,
+            String inventoryName,
+            InPhysicalEquipment physicalEquipment,
+            ImpactEquipementPhysique impact,
+            Double sipValue,
+            boolean verbose,
+            String usageContext,
+            Double usageFraction) {
+
+        List<String> record = new ArrayList<>(
+                toCsv(context, taskId, inventoryName,
+                        physicalEquipment, impact,
+                        sipValue, verbose));
+
+        if (context.getInventoryId() != null) {
+            record.add(print(usageContext));
+            record.add(print(usageFraction));
+        }
+
+        return record;
+    }
+
     default List<String> toCsv(Context context, EvaluateReportBO evaluateReportBO, InVirtualEquipment virtualEquipment,
                                ImpactEquipementVirtuel impact, Double sipValue, Double electricity) {
         LocalDateTime now = context.getDatetime();

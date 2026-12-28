@@ -73,6 +73,8 @@ public interface InputToCsvRecord {
                 print(physicalEquipment.getQuantity()),
                 print(physicalEquipment.getType()),
                 print(status),
+                print(physicalEquipment.getUsageContext()),
+                print(physicalEquipment.getUsageFraction()),
                 print(physicalEquipment.getLocation()),
                 "", // utilisateur
                 print(physicalEquipment.getDatePurchase()),

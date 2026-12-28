@@ -21,6 +21,7 @@ import com.soprasteria.g4it.backend.apiloadinputfiles.business.asyncloadservice.
 import com.soprasteria.g4it.backend.apiloadinputfiles.business.asyncloadservice.loadobject.LoadPhysicalEquipmentService;
 import com.soprasteria.g4it.backend.apiloadinputfiles.business.asyncloadservice.loadobject.LoadVirtualEquipmentService;
 import com.soprasteria.g4it.backend.apiloadinputfiles.mapper.CsvToInMapper;
+import com.soprasteria.g4it.backend.common.error.ErrorConstants;
 import com.soprasteria.g4it.backend.common.filesystem.model.CsvFileMapperInfo;
 import com.soprasteria.g4it.backend.common.filesystem.model.FileType;
 import com.soprasteria.g4it.backend.common.model.Context;
@@ -290,6 +291,8 @@ public class LoadFileService {
         List<InPhysicalEquipmentRest> objects = new ArrayList<>(Constants.BATCH_SIZE);
 
         for (CSVRecord csvRecord : records) {
+            int line = Constants.BATCH_SIZE * pageNumber + row + 1;
+            validateUsageFields(csvRecord, fileToLoad, line);
             objects.add(csvToInMapper.csvInPhysicalEquipmentToRest(csvRecord, context.getInventoryId(), context.getDigitalServiceVersionUid()));
             if (row >= Constants.BATCH_SIZE) {
                 errors.addAll(loadPhysicalEquipmentService.execute(context, fileToLoad, pageNumber, objects));
@@ -516,6 +519,44 @@ public class LoadFileService {
                 // optionally update other derived fields
                 inApplicationRepository.save(app);
             }
+        }
+    }
+
+    private void validateUsageFields(
+            final CSVRecord csvRecord,
+            final FileToLoad fileToLoad,
+            final int line) {
+
+        String usageContext = CsvUtils.read(csvRecord, "contexteUsage");
+        String usageFraction = CsvUtils.read(csvRecord, "fractionUsage");
+
+        List<LineError> errors = new ArrayList<>();
+
+        if (!csvToInMapper.isValidUsageContext(usageContext)) {
+            errors.add(new LineError(
+                    fileToLoad.getFilename(),
+                    line,
+                    ErrorConstants.INVALID_USAGE_CONTEXT));
+        }
+
+        if (!csvToInMapper.isValidUsageFraction(usageFraction)) {
+            errors.add(new LineError(
+                    fileToLoad.getFilename(),
+                    line,
+                    ErrorConstants.INVALID_USAGE_FRACTION));
+        }
+
+        if (!errors.isEmpty()) {
+            Map<Integer, List<LineError>> coherenceErrors =
+                    new HashMap<>(fileToLoad.getCoherenceErrorByLineNumer());
+
+            coherenceErrors.merge(line, errors, (existing, additional) -> {
+                List<LineError> merged = new ArrayList<>(existing);
+                merged.addAll(additional);
+                return merged;
+            });
+
+            fileToLoad.setCoherenceErrorByLineNumer(coherenceErrors);
         }
     }
 
