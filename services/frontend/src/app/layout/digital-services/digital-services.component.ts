@@ -8,7 +8,6 @@
 import { AsyncPipe } from "@angular/common";
 import { Component, DestroyRef, inject, OnInit, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { Title } from "@angular/platform-browser";
 import { ActivatedRoute, NavigationEnd, Router } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { ConfirmationService, MessageService } from "primeng/api";
@@ -25,6 +24,7 @@ import { UserService } from "src/app/core/service/business/user.service";
 import { DigitalServicesDataService } from "src/app/core/service/data/digital-services-data.service";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { environment } from "src/environments/environment";
+import { PageTitleService } from "../common/page-title.service";
 import { RenewServicePopupComponent } from "../common/renew-service-popup/renew-service-popup.component";
 import { CreateDigitalServicesSidebarComponent } from "./create-digital-services-sidebar/create-digital-services-sidebar.component";
 import { DigitalServicesItemComponent } from "./digital-services-item/digital-services-item.component";
@@ -80,28 +80,22 @@ export class DigitalServicesComponent implements OnInit {
         private readonly translate: TranslateService,
         private readonly messageService: MessageService,
         public userService: UserService,
-        private readonly titleService: Title,
-    ) {}
+        private readonly pageTitle: PageTitleService,
+    ) { }
 
     ngOnInit(): void {
         this.route.parent?.data.subscribe((data) => {
             this.isEcoMindAi.set(data["isIa"] === true);
         });
-
-        const titleKey = this.isEcoMindAi()
-            ? "welcome-page.eco-mind-ai.title"
-            : "digital-services.page-title";
-        this.translate
-            .get(titleKey)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((translatedTitle: string) => {
-                this.titleService.setTitle(`${translatedTitle} - G4IT`);
-            });
         this.userService.currentWorkspace$
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((workspace: Workspace) => {
                 this.selectedWorkspace = workspace.name;
+                this.updatePageTitle();
             });
+        this.translate.onLangChange
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.updatePageTitle());
         this.userService.currentOrganization$.subscribe((organization) => {
             this.isEcoMindEnabledForCurrentOrganization = organization.ecomindai;
         });
@@ -131,6 +125,13 @@ export class DigitalServicesComponent implements OnInit {
                     }
                 }
             });
+    }
+
+    private updatePageTitle(): void {
+        const titleKey = this.isEcoMindAi()
+            ? "welcome-page.eco-mind-ai.title"
+            : "digital-services.page-title";
+        this.pageTitle.setTranslatedTitle(titleKey, [], [this.selectedWorkspace]);
     }
 
     async retrieveDigitalServices() {

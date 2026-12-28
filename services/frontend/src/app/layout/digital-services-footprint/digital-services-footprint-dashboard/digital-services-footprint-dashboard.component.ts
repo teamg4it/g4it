@@ -20,7 +20,6 @@ import {
     ViewChildren,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { Title } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { EChartsOption } from "echarts";
@@ -98,8 +97,7 @@ import { RadialChartComponent } from "./radial-chart/radial-chart.component";
 })
 export class DigitalServicesFootprintDashboardComponent
     extends AbstractDashboard
-    implements OnInit, OnDestroy
-{
+    implements OnInit, OnDestroy {
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
     private readonly outPhysicalEquipmentsService = inject(OutPhysicalEquipmentsService);
     private readonly outVirtualEquipmentsService = inject(OutVirtualEquipmentsService);
@@ -228,7 +226,6 @@ export class DigitalServicesFootprintDashboardComponent
         override translate: TranslateService,
         override integerPipe: IntegerPipe,
         override decimalsPipe: DecimalsPipe,
-        private readonly titleService: Title,
         private readonly router: Router,
     ) {
         super(translate, integerPipe, decimalsPipe, globalStore);
@@ -267,16 +264,6 @@ export class DigitalServicesFootprintDashboardComponent
                 this.workspace.criteriaDs = workspace.criteriaDs!;
                 this.workspace.criteriaIs = workspace.criteriaIs!;
             });
-        const titleKey = this.digitalService.isAi
-            ? "welcome-page.eco-mind-ai.title"
-            : "digital-services.page-title";
-        this.translate
-            .get(titleKey)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((translatedTitle: string) => {
-                this.titleService.setTitle(`${translatedTitle} - G4IT`);
-            });
-
         this.sub = this.route.parent!.paramMap.subscribe((params) => {
             const dsVersionUid = params.get("digitalServiceVersionId") ?? "";
             void this.updateRecomendation(dsVersionUid);
@@ -297,21 +284,21 @@ export class DigitalServicesFootprintDashboardComponent
         const [_, _1, sharedToken] = this.router.url.split("/");
         const physicalEquipments$ = isShared
             ? this.shareDigitalService.getOutSharedPhysicalEquipments(
-                  this.digitalService.uid,
-                  sharedToken,
-              )
+                this.digitalService.uid,
+                sharedToken,
+            )
             : this.outPhysicalEquipmentsService.get(dsVersionUid);
         const virtualEquipments$ = isShared
             ? this.shareDigitalService.getOutSharedVirtualEquipments(
-                  this.digitalService.uid,
-                  sharedToken,
-              )
+                this.digitalService.uid,
+                sharedToken,
+            )
             : this.outVirtualEquipmentsService.getByDigitalService(dsVersionUid);
         const aiServices$ = isShared
             ? this.shareDigitalService.getOutSharedAiServices(
-                  this.digitalService.uid,
-                  sharedToken,
-              )
+                this.digitalService.uid,
+                sharedToken,
+            )
             : this.outAiServicesService.getByDigitalService(dsVersionUid);
 
         const [outPhysicalEquipments, outVirtualEquipments, outAiServices] =
@@ -352,8 +339,8 @@ export class DigitalServicesFootprintDashboardComponent
         this.impacts = (
             this.calculatedCriteriaList.length > 0
                 ? criteriaKeys.filter((criteria) =>
-                      this.calculatedCriteriaList.includes(criteria),
-                  )
+                    this.calculatedCriteriaList.includes(criteria),
+                )
                 : criteriaKeys
         ).map((criteria) => {
             return { name: criteria, title: "", unite: "", raw: null, peopleeq: null };

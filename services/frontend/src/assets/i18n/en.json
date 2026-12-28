@@ -321,6 +321,8 @@
             "compare-versions": "Compare two versions",
             "compare-version-tooltip": "Select two versions to compare their results. The versions must have calculated impact criteria.",
             "compare-versions-title": "Compare the impact of versions",
+            "comparison-of-two-versions": "Verison comparison",
+            "global-overview": "Global overview",
             "not-calculated": "Not calculated",
             "select-version": "Click to select a version {{versionTableName}}",
             "promote-popup": {
