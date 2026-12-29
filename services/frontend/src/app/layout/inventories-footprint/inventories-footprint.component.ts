@@ -38,9 +38,7 @@ import {
     Criterias,
     Datacenter,
     Impact,
-    PhysicalEquipmentAvgAge,
-    PhysicalEquipmentLowImpact,
-    PhysicalEquipmentsElecConsumption,
+    PhysicalEquipmentsData,
     Stat,
 } from "src/app/core/interfaces/footprint.interface";
 import {
@@ -102,6 +100,8 @@ const KEY_INDICATOR_TITLE_KEYS: Record<KeyIndicatorId, string> = {
     avgPue: "inventories-footprint.global.ave-pue",
     cloudInstances: "inventories-footprint.global.cloud-instances",
     aiUsage: "inventories-footprint.global.ai-usage",
+    byodDevices: "inventories-footprint.global.byod-devices",
+    copeDevices: "inventories-footprint.global.cope-devices",
 };
 
 @Component({
@@ -192,8 +192,14 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     );
 
     keyIndicatorStats: Signal<Stat[]> = computed(() => {
-        const [equipments, avgLifespan, lowImpact, totalPowerConsumption] =
-            this.equipmentStats();
+        const [
+            equipments,
+            avgLifespan,
+            lowImpact,
+            totalPowerConsumption,
+            byodDevices,
+            copeDevices,
+        ] = this.equipmentStats();
         const statById: Record<KeyIndicatorId, Stat | undefined> = {
             equipments,
             avgLifespan,
@@ -202,6 +208,8 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
             avgPue: this.datacenterStats()[1],
             cloudInstances: this.cloudStats()[0],
             aiUsage: this.aiStats()[0],
+            byodDevices,
+            copeDevices,
         };
         return this.displayedKeyIndicatorIds()
             .map((id) => statById[id])
@@ -211,13 +219,12 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     allUnmodifiedFootprint: WritableSignal<Criterias> = signal({});
     allUnmodifiedFilters: Filter<string> = {};
     allUnmodifiedDatacenters: WritableSignal<Datacenter[]> = signal([] as Datacenter[]);
-    allUnmodifiedEquipments: WritableSignal<
-        [
-            PhysicalEquipmentAvgAge[],
-            PhysicalEquipmentLowImpact[],
-            PhysicalEquipmentsElecConsumption[],
-        ]
-    > = signal([[], [], []]);
+    allUnmodifiedEquipments: WritableSignal<PhysicalEquipmentsData> = signal([
+        [],
+        [],
+        [],
+        [],
+    ]);
     allUnmodifiedCriteriaFootprint: Criteria = {} as Criteria;
 
     order = LifeCycleUtils.getLifeCycleList();
@@ -513,11 +520,7 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     initializeFootprintData(
         footprint: Criterias,
         datacenters: Datacenter[],
-        physicalEquipments: [
-            PhysicalEquipmentAvgAge[],
-            PhysicalEquipmentLowImpact[],
-            PhysicalEquipmentsElecConsumption[],
-        ],
+        physicalEquipments: PhysicalEquipmentsData,
     ) {
         this.allUnmodifiedFootprint.set(structuredClone(footprint));
         this.allUnmodifiedDatacenters.set(datacenters);

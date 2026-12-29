@@ -13,6 +13,8 @@ export const KEY_INDICATOR_IDS = [
     "avgPue",
     "cloudInstances",
     "aiUsage",
+    "byodDevices",
+    "copeDevices",
 ] as const;
 
 export type KeyIndicatorId = (typeof KEY_INDICATOR_IDS)[number];

@@ -16,6 +16,8 @@ import {
     PhysicalEquipment,
     PhysicalEquipmentAvgAge,
     PhysicalEquipmentLowImpact,
+    PhysicalEquipmentUsage,
+    PhysicalEquipmentsData,
     PhysicalEquipmentsElecConsumption,
     Stat,
 } from "../../interfaces/footprint.interface";
@@ -75,17 +77,17 @@ export class InventoryUtilService {
     }
 
     async computeEquipmentStats(
-        equipments: [
-            PhysicalEquipmentAvgAge[],
-            PhysicalEquipmentLowImpact[],
-            PhysicalEquipmentsElecConsumption[],
-        ],
+        equipments: PhysicalEquipmentsData,
         filters: Filter<string>,
         filterFields: string[],
         footprint: Criterias,
     ): Promise<Stat[]> {
-        const [equipmentsAvgAge, equipmentsLowImpact, equipmentsElecConsumption] =
-            equipments;
+        const [
+            equipmentsAvgAge,
+            equipmentsLowImpact,
+            equipmentsElecConsumption,
+            equipmentsUsage,
+        ] = equipments;
 
         const filtersSet = this.createFiltersSet(filters, filterFields);
         const hasAllFilters = this.checkAllFilters(filtersSet);
@@ -156,11 +158,29 @@ export class InventoryUtilService {
             0,
         );
 
+        const { totalDevices, byodDevices, copeDevices } = equipmentsUsage
+            .filter(
+                (equipment) =>
+                    hasAllFilters ||
+                    this.isEquipmentPresent(equipment, filtersSet, false),
+            )
+            .reduce(
+                (acc, { quantite = 0, usageContext }) => {
+                    acc.totalDevices += quantite;
+                    if (usageContext === "BYOD") acc.byodDevices += quantite;
+                    if (usageContext === "COPE") acc.copeDevices += quantite;
+                    return acc;
+                },
+                { totalDevices: 0, byodDevices: 0, copeDevices: 0 },
+            );
+
         return this.getEquipmentStats(
             physicalEquipmentCount,
             physicalEquipmentCount === 0 ? undefined : physicalEquipmentSum / poidsSum,
             (lowImpactPhysicalEquipmentCount / physicalEquipmentTotalCount) * 100,
             elecConsumptionSum,
+            (byodDevices / totalDevices) * 100,
+            (copeDevices / totalDevices) * 100,
         );
     }
 
@@ -291,6 +311,8 @@ export class InventoryUtilService {
         avgAge: number = Number.NaN,
         lowImpact: number = Number.NaN,
         elecConsumption: number = Number.NaN,
+        byod: number = Number.NaN,
+        cope: number = Number.NaN,
     ) {
         return [
             {
@@ -332,7 +354,21 @@ export class InventoryUtilService {
                     "inventories-footprint.global.elec-consumption",
                 ),
             },
+            this.getUsageStat(byod, "byod-devices"),
+            this.getUsageStat(cope, "cope-devices"),
         ];
+    }
+
+    private getUsageStat(percentage: number, key: "byod-devices" | "cope-devices") {
+        return {
+            label: this.decimalsPipe.transform(percentage),
+            value: Number.isNaN(Number(percentage)) ? undefined : percentage,
+            unit: "%",
+            description: this.translate.instant(
+                `inventories-footprint.global.tooltip.${key}`,
+            ),
+            title: this.translate.instant(`inventories-footprint.global.${key}`),
+        };
     }
 
     async computeDataCenterStats(
@@ -381,7 +417,8 @@ export class InventoryUtilService {
         equipment:
             | PhysicalEquipment
             | PhysicalEquipmentLowImpact
-            | PhysicalEquipmentsElecConsumption,
+            | PhysicalEquipmentsElecConsumption
+            | PhysicalEquipmentUsage,
         filtersSet: InventoryFilterSet,
         islowImpact: boolean,
     ): boolean {
@@ -394,7 +431,8 @@ export class InventoryUtilService {
             | Datacenter
             | PhysicalEquipment
             | PhysicalEquipmentLowImpact
-            | PhysicalEquipmentsElecConsumption,
+            | PhysicalEquipmentsElecConsumption
+            | PhysicalEquipmentUsage,
     >(
         item: T,
         filtersSet: InventoryFilterSet,
@@ -417,7 +455,8 @@ export class InventoryUtilService {
         v:
             | PhysicalEquipment
             | PhysicalEquipmentLowImpact
-            | PhysicalEquipmentsElecConsumption,
+            | PhysicalEquipmentsElecConsumption
+            | PhysicalEquipmentUsage,
         field: string,
     ) {
         switch (field) {
@@ -471,27 +510,15 @@ export class InventoryUtilService {
     }
 
     removeWorkspaceNameFromType(
-        equipment: [
-            PhysicalEquipmentAvgAge[],
-            PhysicalEquipmentLowImpact[],
-            PhysicalEquipmentsElecConsumption[],
-        ],
+        equipment: PhysicalEquipmentsData,
         currentWorkspaceName: string,
-    ): [
-        PhysicalEquipmentAvgAge[],
-        PhysicalEquipmentLowImpact[],
-        PhysicalEquipmentsElecConsumption[],
-    ] {
+    ): PhysicalEquipmentsData {
         return equipment.map((eq) =>
             eq.map((i) => ({
                 ...i,
                 type: transformEquipmentType(i.type, currentWorkspaceName),
             })),
-        ) as [
-            PhysicalEquipmentAvgAge[],
-            PhysicalEquipmentLowImpact[],
-            PhysicalEquipmentsElecConsumption[],
-        ];
+        ) as PhysicalEquipmentsData;
     }
 
     removeWorkspaceNameFromCriteriaType(

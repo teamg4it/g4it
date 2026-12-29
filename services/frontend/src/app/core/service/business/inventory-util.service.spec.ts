@@ -22,6 +22,8 @@ import {
     PhysicalEquipment,
     PhysicalEquipmentAvgAge,
     PhysicalEquipmentLowImpact,
+    PhysicalEquipmentUsage,
+    PhysicalEquipmentsData,
     PhysicalEquipmentsElecConsumption,
 } from "../../interfaces/footprint.interface";
 import { InventoryFilterSet } from "../../interfaces/inventory.interfaces";
@@ -513,14 +515,11 @@ describe("InventoryUtilService", () => {
 
     describe("computeEquipmentStats", () => {
         it("should compute stats with all filters applied", async () => {
-            const equipments: [
-                PhysicalEquipmentAvgAge[],
-                PhysicalEquipmentLowImpact[],
-                PhysicalEquipmentsElecConsumption[],
-            ] = [
+            const equipments: PhysicalEquipmentsData = [
                 [{ poids: 10, ageMoyen: 5 }] as PhysicalEquipmentAvgAge[],
                 [{ quantite: 20, lowImpact: true }] as PhysicalEquipmentLowImpact[],
                 [{ elecConsumption: 100 }] as PhysicalEquipmentsElecConsumption[],
+                [] as PhysicalEquipmentUsage[],
             ];
 
             const filters: Filter<string> = { country: ["ALL"] };
@@ -544,7 +543,55 @@ describe("InventoryUtilService", () => {
                 footprint,
             );
 
-            expect(stats).toHaveSize(4);
+            expect(stats).toHaveSize(6);
+        });
+
+        it("should compute the BYOD and COPE shares of the devices matching the filters", async () => {
+            const usage = (
+                country: string,
+                usageContext: "BYOD" | "COPE" | null,
+                quantite: number,
+            ) => ({ country, usageContext, quantite }) as PhysicalEquipmentUsage;
+            const equipments: PhysicalEquipmentsData = [
+                [],
+                [],
+                [],
+                [
+                    usage("France", "BYOD", 1),
+                    usage("France", "COPE", 1),
+                    usage("France", null, 2),
+                    usage("Spain", "BYOD", 10),
+                ],
+            ];
+
+            const [, , , , byod, cope] = await service.computeEquipmentStats(
+                equipments,
+                { country: ["France"] },
+                ["country"],
+                {},
+            );
+            const [, , , , allByod] = await service.computeEquipmentStats(
+                equipments,
+                { country: ["All"] },
+                ["country"],
+                {},
+            );
+
+            expect(byod.value).toBe(25);
+            expect(cope.value).toBe(25);
+            expect(allByod.value).toBeCloseTo((11 / 14) * 100);
+        });
+
+        it("should leave the BYOD and COPE shares undefined when there is no device", async () => {
+            const [, , , , byod, cope] = await service.computeEquipmentStats(
+                [[], [], [], []],
+                { country: ["All"] },
+                ["country"],
+                {},
+            );
+
+            expect(byod.value).toBeUndefined();
+            expect(cope.value).toBeUndefined();
         });
 
         it("should return an array with count and avgPue", () => {

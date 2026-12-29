@@ -277,6 +277,22 @@ export interface PhysicalEquipmentsElecConsumption {
     elecConsumption: number;
 }
 
+export interface PhysicalEquipmentUsage {
+    country: string | null;
+    type: string;
+    nomEntite: string | null;
+    statut: string;
+    usageContext: "BYOD" | "COPE" | null;
+    quantite: number;
+}
+
+export type PhysicalEquipmentsData = [
+    PhysicalEquipmentAvgAge[],
+    PhysicalEquipmentLowImpact[],
+    PhysicalEquipmentsElecConsumption[],
+    PhysicalEquipmentUsage[],
+];
+
 export interface ApplicationFootprint {
     id?: number;
     criteria: string;

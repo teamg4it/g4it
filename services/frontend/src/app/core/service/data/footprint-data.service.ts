@@ -23,6 +23,7 @@ import {
     Datacenter,
     PhysicalEquipmentAvgAge,
     PhysicalEquipmentLowImpact,
+    PhysicalEquipmentUsage,
     PhysicalEquipmentsElecConsumption,
     VirtualEquipmentElecConsumptionSum,
     VirtualEquipmentLowImpactCount,
@@ -141,7 +142,11 @@ export class FootprintDataService {
             `${endpoint}/${inventoryId}/indicators/physicalEquipmentsElecConsumption`,
         );
 
-        return forkJoin([averageAge$, lowImpact$, elecConsumption$]);
+        const usage$ = this.http.get<PhysicalEquipmentUsage[]>(
+            `${endpoint}/${inventoryId}/indicators/equipments/usage`,
+        );
+
+        return forkJoin([averageAge$, lowImpact$, elecConsumption$, usage$]);
     }
 
     deleteIndicators(inventoryId: number) {
