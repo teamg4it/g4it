@@ -83,7 +83,7 @@ describe("DigitalServicesCompareVersionsComponent title", () => {
             "service-version-uid",
         );
         expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
-            "digital-services.version.comparison-of-two-versions",
+            "digital-services.version.comparison-of-two-versions-title",
             ["Compute service"],
             ["v1", "v2"],
         );
@@ -91,7 +91,7 @@ describe("DigitalServicesCompareVersionsComponent title", () => {
         pageTitle.setTranslatedTitle.calls.reset();
         onLangChange.next({});
         expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
-            "digital-services.version.comparison-of-two-versions",
+            "digital-services.version.comparison-of-two-versions-title",
             ["Compute service"],
             ["v1", "v2"],
         );

@@ -93,7 +93,7 @@ export class DigitalServicesCompareVersionsComponent implements OnInit {
             .map((version) => version.versionName)
             .filter((versionName): versionName is string => !!versionName);
         this.pageTitle.setTranslatedTitle(
-            "digital-services.version.comparison-of-two-versions",
+            "digital-services.version.comparison-of-two-versions-title",
             [this.digitalService.name],
             versionNames,
         );

@@ -20,7 +20,7 @@ export const DIGITAL_SERVICES_MANAGE_VERSIONS_ROUTES: Routes = [
             title: TitleResolver,
         },
         data: {
-            titleKey: "digital-services.version.versions-management",
+            titleKey: "digital-services.version.versions-management-title",
         },
     },
 ];

@@ -50,7 +50,7 @@ describe("DigitalServiceManageVersionComponent title", () => {
         await component.getDigitalService();
         expect(dataService.get).toHaveBeenCalledWith("version-uid");
         expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
-            "digital-services.version.versions-management",
+            "digital-services.version.versions-management-title",
             ["Compute service"],
         );
 
@@ -58,7 +58,7 @@ describe("DigitalServiceManageVersionComponent title", () => {
         component.ngOnInit();
         onLangChange.next({});
         expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
-            "digital-services.version.versions-management",
+            "digital-services.version.versions-management-title",
             ["Compute service"],
         );
     });

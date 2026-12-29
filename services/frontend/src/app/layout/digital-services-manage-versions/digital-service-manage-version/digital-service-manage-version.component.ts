@@ -44,7 +44,7 @@ export class DigitalServiceManageVersionComponent implements OnInit {
     private updatePageTitle(): void {
         if (!this.digitalService?.name) return;
         this.pageTitle.setTranslatedTitle(
-            "digital-services.version.versions-management",
+            "digital-services.version.versions-management-title",
             [this.digitalService.name],
         );
     }
