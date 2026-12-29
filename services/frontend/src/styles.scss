@@ -386,11 +386,11 @@ main {
 }
 
 .radio-button-selection:focus-within {
-    outline: 2px solid #28a745;
+    outline: var(--focus-outline);
 }
 
 .p-button:focus {
-    outline: 2px solid #28a745;
+    outline: var(--focus-outline);
 }
 
 .p-drawer,
@@ -1491,7 +1491,7 @@ app-useful-information {
 .set-view-popup,
 .criteria-popup {
     .p-dialog .p-dialog-header .p-dialog-close-button:focus {
-        outline: 2px solid #28a745;
+        outline: var(--focus-outline);
         background: transparent;
     }
 }
@@ -1961,7 +1961,7 @@ app-inventories-application-footprint {
 
     .segment:focus,
     .segment:active {
-        outline: 2px solid #28a745;
+        outline: var(--focus-outline);
     }
 
     /* Click feel */
