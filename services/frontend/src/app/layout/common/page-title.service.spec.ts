@@ -35,4 +35,18 @@ describe("PageTitleService", () => {
             "Service name - Comparison of two versions",
         );
     });
+
+    it("should use empty context segments by default", () => {
+        service.setTranslatedTitle("comparison-title");
+
+        expect(title.setTitle).toHaveBeenCalledWith("Comparison of two versions");
+    });
+
+    it("should omit the translated segment when it is empty", () => {
+        translate.instant.and.returnValue("");
+
+        service.setTranslatedTitle("missing-title", ["Service name"]);
+
+        expect(title.setTitle).toHaveBeenCalledWith("Service name");
+    });
 });

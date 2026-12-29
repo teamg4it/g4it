@@ -9,6 +9,7 @@ import { Organization, Workspace } from "src/app/core/interfaces/user.interfaces
 import { UserService } from "src/app/core/service/business/user.service";
 import { DigitalServicesDataService } from "src/app/core/service/data/digital-services-data.service";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { PageTitleService } from "../common/page-title.service";
 import { DigitalServicesComponent } from "./digital-services.component";
 
 describe("DigitalServicesComponent", () => {
@@ -19,6 +20,7 @@ describe("DigitalServicesComponent", () => {
     let mockDigitalServicesData: any;
     let mockUserService: any;
     let mockGlobalStore: any;
+    let mockPageTitle: jasmine.SpyObj<PageTitleService>;
 
     beforeEach(async () => {
         mockRouter = {
@@ -45,6 +47,9 @@ describe("DigitalServicesComponent", () => {
         mockGlobalStore = {
             setLoading: jasmine.createSpy("setLoading"),
         };
+        mockPageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
+            "setTranslatedTitle",
+        ]);
 
         await TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot(), DigitalServicesComponent],
@@ -57,6 +62,7 @@ describe("DigitalServicesComponent", () => {
                 },
                 { provide: UserService, useValue: mockUserService },
                 { provide: GlobalStoreService, useValue: mockGlobalStore },
+                { provide: PageTitleService, useValue: mockPageTitle },
                 TranslateService,
                 MessageService,
                 ConfirmationService,
@@ -70,6 +76,38 @@ describe("DigitalServicesComponent", () => {
 
     it("should create the component", () => {
         expect(component).toBeTruthy();
+    });
+
+    it("should include the selected workspace in the standard and AI list titles", () => {
+        component.selectedWorkspace = "Workspace A";
+
+        component.isEcoMindAi.set(false);
+        component["updatePageTitle"]();
+        expect(mockPageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "digital-services.page-title",
+            [],
+            ["Workspace A"],
+        );
+
+        component.isEcoMindAi.set(true);
+        component["updatePageTitle"]();
+        expect(mockPageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "welcome-page.eco-mind-ai.title",
+            [],
+            ["Workspace A"],
+        );
+    });
+
+    it("should refresh the list title when the language changes", () => {
+        mockPageTitle.setTranslatedTitle.calls.reset();
+
+        TestBed.inject(TranslateService).onLangChange.emit({ lang: "fr" } as any);
+
+        expect(mockPageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "digital-services.page-title",
+            [],
+            ["Work1"],
+        );
     });
 
     it("should initialize and retrieve digital services", () => {

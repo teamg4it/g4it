@@ -1,9 +1,14 @@
 import { ChangeDetectorRef } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { ActivatedRoute, convertToParamMap } from "@angular/router";
-import { TranslateModule } from "@ngx-translate/core";
+import {
+    ActivatedRoute,
+    convertToParamMap,
+    NavigationEnd,
+    Router,
+} from "@angular/router";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { MessageService } from "primeng/api";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { DigitalServiceBusinessService } from "src/app/core/service/business/digital-services.service";
 import { UserService } from "src/app/core/service/business/user.service";
 import { DigitalServicesDataService } from "src/app/core/service/data/digital-services-data.service";
@@ -12,11 +17,15 @@ import { InventoryDataService } from "src/app/core/service/data/inventory-data.s
 import { AIFormsStore } from "src/app/core/store/ai-forms.store";
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { PageTitleService } from "../common/page-title.service";
 import { DigitalServicesFootprintComponent } from "./digital-services-footprint.component";
 
 describe("DigitalServicesFootprintComponent", () => {
     let component: DigitalServicesFootprintComponent;
     let fixture: ComponentFixture<DigitalServicesFootprintComponent>;
+    let routerEvents: Subject<any>;
+    let pageTitle: jasmine.SpyObj<PageTitleService>;
+    let mockRouter: { events: Subject<any> };
 
     const mockRoute = {
         snapshot: {
@@ -27,6 +36,7 @@ describe("DigitalServicesFootprintComponent", () => {
                 get: (key: string) => null,
             },
         },
+        firstChild: { snapshot: { routeConfig: { path: "dashboard" } } },
         paramMap: of(
             convertToParamMap({
                 digitalServiceVersionId: "ABC-123",
@@ -102,10 +112,18 @@ describe("DigitalServicesFootprintComponent", () => {
     const MockScrollPanel = { refresh: jasmine.createSpy("refresh") };
 
     beforeEach(async () => {
+        routerEvents = new Subject();
+        pageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
+            "setTranslatedTitle",
+        ]);
+        mockRouter = { events: routerEvents };
+
         await TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot(), DigitalServicesFootprintComponent],
             providers: [
                 MessageService,
+                { provide: Router, useValue: mockRouter },
+                { provide: PageTitleService, useValue: pageTitle },
                 { provide: ActivatedRoute, useValue: mockRoute },
                 {
                     provide: DigitalServicesDataService,
@@ -159,6 +177,55 @@ describe("DigitalServicesFootprintComponent", () => {
         component.ngOnInit();
 
         expect(asyncInitSpy).toHaveBeenCalledWith("ABC-123");
+    });
+
+    it("should compose the page title from the service, version, and active view", () => {
+        component.digitalService = {
+            name: "Compute service",
+            description: "Version 2",
+        } as any;
+
+        mockRoute.firstChild.snapshot.routeConfig.path = "dashboard";
+        component["updatePageTitle"]();
+        expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "digital-services.version.global-overview",
+            ["Compute service", "Version 2"],
+        );
+
+        pageTitle.setTranslatedTitle.calls.reset();
+        mockRoute.firstChild.snapshot.routeConfig.path = "resources";
+        component["updatePageTitle"]();
+        expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "digital-services.view-resources",
+            ["Compute service", "Version 2"],
+        );
+
+        pageTitle.setTranslatedTitle.calls.reset();
+        mockRoute.firstChild.snapshot.routeConfig.path = "ecomind-parameters";
+        component["updatePageTitle"]();
+        expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "digital-services.visualize-parameters",
+            ["Compute service", "Version 2"],
+        );
+    });
+
+    it("should update the title after navigation and language changes", () => {
+        const updateTitleSpy = spyOn(component as any, "updatePageTitle");
+        spyOn(component as any, "asyncInit").and.returnValue(Promise.resolve());
+
+        component.ngOnInit();
+        routerEvents.next(new NavigationEnd(1, "/resources", "/resources"));
+        TestBed.inject(TranslateService).onLangChange.emit({ lang: "fr" } as any);
+
+        expect(updateTitleSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it("should not set a title when the service name is missing", () => {
+        component.digitalService = {} as any;
+
+        component["updatePageTitle"]();
+
+        expect(pageTitle.setTranslatedTitle).not.toHaveBeenCalled();
     });
 
     it("should sort server host referentials and set server types without mutating the original arrays", async () => {
