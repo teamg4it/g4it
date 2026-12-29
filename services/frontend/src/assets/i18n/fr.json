@@ -80,13 +80,13 @@
         "accessibility": {
             "fold": "Voir plus de détails pour l'inventaire de",
             "unfold": "Cacher le détail de l'inventaire de",
-            "delete": "Supprimer l'inventaire de",
+            "delete": "Supprimer l'inventaire de {{inventoryName}}",
             "app": "Voir l'impact des applications pour l'inventaire de",
             "updateInProgress": "Estimation en cours, {{value}}% déjà atteints'",
             "preparingResults": "Attendez que vos résultats soient prêts",
             "eq": "Voir l'impact des équipements pour l'inventaire de",
             "refresh": "Rafraichir les informations pour l'inventaire de",
-            "addNote": "Cliquer pour ajouter une note",
+            "addNote": "Ajouter une note",
             "add-context": "Cliquer pour ajouter le contexte/les hypothèses",
             "edit-context": "Cliquer pour modifier le contexte/les hypothèses",
             "attachedNote": "Cliquer pour consulter la Contexte et hypothèses",
@@ -766,7 +766,9 @@
             "update-inventory": "Mettre à jour l'inventaire"
         },
         "details.equipment": "EQUIPEMENT",
+        "details.equipment-label": "Accéder à la vue Equipement de l'inventaire {{inventoryName}}",
         "details.application": "APPLICATION",
+        "details.application-label": "Accéder à la vue Application de l'inventaire {{inventoryName}}",
         "inventory-date": "La date d'inventaire",
         "no-inventory": "Vous n'avez pas d'inventaire enregistré sur la plateforme.",
         "evaluation_batch_status": {
@@ -781,9 +783,12 @@
             "estimations": "HISTORIQUE DES ESTIMATIONS"
         },
         "load-files-button": "Charger",
+        "load-files-button-label": "Editer le contenu de l'inventaire {{inventoryName}}",
         "load-files-on": "Charger sur",
         "launch-estimate": "LANCER L'ESTIMATION",
+        "launch-estimate-label": "Lancer une nouvelle estimation de l'inventaire {{inventoryName}}",
         "update-estimate": "ESTIMER",
+        "update-estimate-label": "Mettre à jour l'estimation de l'inventaire {{inventoryName}}",
         "loading-date": "Chargement du ",
         "estimate-date": "Estimation du ",
         "results": "Resultats",
@@ -832,7 +837,7 @@
             "starter-pack": "Kit de départ",
             "workspace-settings": "Paramètres spécifiques à l'espace de travail"
         },
-        "choose-criteria": "Choisir les critères pour l'inventaire {{inventoryName}}",
+        "choose-criteria": "Définir les critères d'évaluation de l'inventaire {{inventoryName}}",
         "ai-services-criteria-note": "Pour les services d'IA, seuls les facteurs suivants sont pris en compte dans le calcul : changement climatique, épuisement ressources, utilisation des ressources fossiles et utilisation de l'eau.",
         "calendar": "Calendrier",
         "apply-selection": "Appliquer la sélection",
