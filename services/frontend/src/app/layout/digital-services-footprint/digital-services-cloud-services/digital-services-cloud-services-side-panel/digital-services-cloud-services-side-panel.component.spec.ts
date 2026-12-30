@@ -259,9 +259,9 @@ describe("DigitalServicesCloudServicesSidePanelComponent", () => {
         expect(component.countries[2].name).toBe("United States");
     });
 
-    it("should reset cloud service with default values", async () => {
+    it("should reset cloud service with default values", () => {
         component.existingNames = ["Cloud Service 1", "Cloud Service 2"];
-        await component.resetCloudServices();
+        component.resetCloudServices();
 
         expect(component.cloud.name).toBe("Cloud Service 1");
         expect(component.cloud.quantity).toBe(1);

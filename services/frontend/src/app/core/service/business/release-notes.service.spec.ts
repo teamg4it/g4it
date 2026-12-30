@@ -39,6 +39,6 @@ describe("ReleaseNotesService", () => {
         service.markAsSeen().subscribe((response) => (result = response));
 
         expect(dataService.postReleaseNotesSeen).toHaveBeenCalled();
-        expect(result).toEqual(null);
+        expect(result).toBeNull();
     });
 });

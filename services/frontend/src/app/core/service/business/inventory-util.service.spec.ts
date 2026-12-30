@@ -449,7 +449,7 @@ describe("InventoryUtilService", () => {
     });
 
     describe("computeDataCenterStats", () => {
-        it("should return an array with datacenter count and average PUE", async () => {
+        it("should return an array with datacenter count and average PUE", () => {
             const filters: Filter<string> = {
                 country: ["France"],
                 entity: ["Entity"],
@@ -480,7 +480,7 @@ describe("InventoryUtilService", () => {
                 },
             ] as Datacenter[];
 
-            const result = await service.computeDataCenterStats(
+            const result = service.computeDataCenterStats(
                 filters,
                 filterFields,
                 datacenters,
@@ -512,7 +512,7 @@ describe("InventoryUtilService", () => {
     });
 
     describe("computeEquipmentStats", () => {
-        it("should compute stats with all filters applied", async () => {
+        it("should compute stats with all filters applied", () => {
             const equipments: [
                 PhysicalEquipmentAvgAge[],
                 PhysicalEquipmentLowImpact[],
@@ -537,7 +537,7 @@ describe("InventoryUtilService", () => {
                 } as any,
             };
 
-            const stats = await service.computeEquipmentStats(
+            const stats = service.computeEquipmentStats(
                 equipments,
                 filters,
                 filterFields,

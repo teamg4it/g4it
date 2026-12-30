@@ -59,9 +59,9 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
             "removeWorkspaceNameFromCriteriaType",
             "removeWorkspaceNameFromType",
         ]);
-        inventoryUtilService.computeEquipmentStats.and.resolveTo([]);
-        inventoryUtilService.computeCloudStats.and.resolveTo([]);
-        inventoryUtilService.computeDataCenterStats.and.resolveTo([]);
+        inventoryUtilService.computeEquipmentStats.and.returnValue([]);
+        inventoryUtilService.computeCloudStats.and.returnValue([]);
+        inventoryUtilService.computeDataCenterStats.and.returnValue([]);
         inventoryUtilService.removeWorkspaceNameFromCriteriaType.and.callFake(
             (data: any) => data,
         );
