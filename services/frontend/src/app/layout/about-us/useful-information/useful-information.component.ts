@@ -43,6 +43,7 @@ export class UsefulInformationComponent implements OnInit {
     isEcoMindModuleEnabled: boolean = environment.isEcomindEnabled;
     repoUrls: { [key: string]: string } = {};
     isShared = false;
+    feedbackUrl: string = environment.feedbackUrl;
     constructor(private readonly titleService: Title) {}
     ngOnInit() {
         this.translate.get("common.useful-info").subscribe((translatedTitle: string) => {

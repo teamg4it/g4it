@@ -67,6 +67,18 @@
                                 >
                             </div>
                         </div>
+                    } @else if (item.feedbackLink) {
+                        <div [ngClass]="isZoomedIn() ? 'p-1' : 'p-2'">
+                            <a
+                                class="pl-0 flex align-items-center p-menuitem-link cursor-pointer"
+                                [ngClass]="isZoomedIn() ? 'text-lg py-1' : 'text-2xl'"
+                            >
+                                <span
+                                    ><u>{{ item.label | translate }}</u></span
+                                >
+                                <span class="pi pi-sign-out ml-auto"></span>
+                            </a>
+                        </div>
                     } @else {
                         <div [ngClass]="isZoomedIn() ? 'p-1' : 'p-2'">
                             <div

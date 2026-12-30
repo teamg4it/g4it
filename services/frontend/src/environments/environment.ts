@@ -33,6 +33,8 @@ export const environment = {
     subpathfront: "/",
     frontEndUrl: "http://localhost:4200",
     showBetaFeatures: "true",
+    feedbackUrl:
+        "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=fa-Hi0eGx02N9F9pogEbtYlEKhwfEnZBmEwKdeDS-wJUNDE5TTRNUllFU1pCSzJYN1hCRVZURUZEQi4u",
     matomo: {
         matomoTagManager: {
             containerUrl: "",

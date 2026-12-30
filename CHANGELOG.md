@@ -1,5 +1,12 @@
 # G4IT
 
+## 3.17.0
+
+### Major Changes
+
+### Minor Changes
+- 214 | Improve feedback collection and release notes user experience
+
 ## 3.16.0
 
 ### Major Changes

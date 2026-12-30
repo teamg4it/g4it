@@ -187,6 +187,7 @@ export class TopHeaderComponent implements OnInit {
                             this.dialogVisible = false;
                         },
                     },
+                    ...this.getFeedbackMenuItems(),
                 ],
             },
             {
@@ -263,6 +264,15 @@ export class TopHeaderComponent implements OnInit {
                     },
                 ],
             },
+            ...(environment.feedbackUrl
+                ? [
+                      {
+                          label: undefined,
+                          link: "",
+                          items: this.getFeedbackMenuItems(),
+                      },
+                  ]
+                : []),
             {
                 label: "common.help-center",
                 items: [
@@ -293,6 +303,24 @@ export class TopHeaderComponent implements OnInit {
                         },
                     },
                 ],
+            },
+        ];
+    }
+
+    private getFeedbackMenuItems(): MenuItem[] {
+        if (!environment.feedbackUrl) {
+            return [];
+        }
+        return [
+            {
+                label: "common.help-us-improve",
+                link: environment.feedbackUrl,
+                outsideLink: true,
+                feedbackLink: true,
+                command: () => {
+                    window.open(environment.feedbackUrl, "_blank", "noopener");
+                    this.dialogVisible = false;
+                },
             },
         ];
     }

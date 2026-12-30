@@ -4,6 +4,7 @@ import { TranslatePipe } from "@ngx-translate/core";
 import { Button } from "primeng/button";
 import { CheckboxModule } from 'primeng/checkbox';
 import { ReleaseNotesService } from "src/app/core/service/business/release-notes.service";
+import { environment } from "src/environments/environment";
 
 @Component({
     selector: "app-release-notes",
@@ -18,6 +19,7 @@ export class ReleaseNotesComponent implements OnInit {
     section!: ElementRef<HTMLElement>;
 
     checked = signal<boolean>(false)
+    feedbackUrl = environment.feedbackUrl;
 
     constructor(
         public releaseNotesService: ReleaseNotesService
