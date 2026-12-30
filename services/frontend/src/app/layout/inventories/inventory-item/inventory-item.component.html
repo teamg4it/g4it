@@ -1,9 +1,13 @@
 <p-accordion-panel [value]="inventory().id.toString()">
     <!-- HEADER -->
-    <p-accordion-header>
+    <p-accordion-header
+        [ariaLabel]="('inventories.inventory' | translate) + ' ' + inventory().name"
+    >
         <div
             class="flex flex-row justify-content-between w-full"
-            [attr.aria-label]="inventory().name"
+            [attr.aria-label]="
+                ('inventories.inventory' | translate) + ' ' + inventory().name
+            "
         >
             <h3 class="flex align-items-center text-lg m-0 font-semibold">
                 {{ inventory().name | monthYear }}
