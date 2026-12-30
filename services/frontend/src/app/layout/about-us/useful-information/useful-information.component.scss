@@ -1,4 +1,4 @@
-.useful-page a {
+.useful-page a:not(.p-button) {
     color: var(--tertiary-color);
     font-weight: bold;
     text-decoration: underline;

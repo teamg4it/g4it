@@ -29,6 +29,7 @@ export const environment = {
     subpath: "${SUBPATH}",
     subpathfront: "${SUB_PATH_FRONT}",
     showBetaFeatures: "${SHOW_BETA_FEATURES}",
+    feedbackUrl: "${FEEDBACK_FORM_URL}",
     matomo: {
         matomoTagManager: {
             containerUrl: "${MATOMO_TAG_MANAGER_URL}",

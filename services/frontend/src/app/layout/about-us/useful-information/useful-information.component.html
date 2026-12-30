@@ -155,12 +155,26 @@
             <div class="text-4xl font-semibold mb-4">
                 {{ "common.support" | translate }}
             </div>
+            <p class="mb-2">{{ "useful-information.support-text" | translate }}</p>
             <p-button
                 autofocus="true"
                 styleClass="bg-light-green text-white"
                 (onClick)="composeEmail()"
                 >{{ "common.mailTo" | translate }}
             </p-button>
+
+            @if (feedbackUrl) {
+                <p class="mt-4 mb-2">
+                    {{ "useful-information.feedback-text" | translate }}
+                </p>
+                <a
+                    class="p-button p-button-secondary-blue p-component uppercase no-underline"
+                    [href]="feedbackUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >{{ "common.give-feedback" | translate }}</a
+                >
+            }
         </div>
     </section>
 </p-scrollPanel>

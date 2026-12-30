@@ -8,6 +8,7 @@ import { UserService } from "src/app/core/service/business/user.service";
 import { WorkspaceService } from "src/app/core/service/business/workspace.service";
 import { SharedModule } from "src/app/core/shared/shared.module";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { environment } from "src/environments/environment";
 import { TopHeaderComponent } from "./top-header.component";
 
 describe("TopHeaderComponent", () => {
@@ -281,5 +282,20 @@ describe("TopHeaderComponent", () => {
             "_blank",
             "noopener",
         );
+    });
+
+    it("should open the configured feedback url in new tab from the about menus", () => {
+        spyOn(window, "open");
+        const mobileItem = component.mobileMenuItems?.[0].items?.[2];
+        const desktopItem = component.items?.[2].items?.[0];
+        for (const item of [mobileItem, desktopItem]) {
+            expect(item?.label).toBe("common.help-us-improve");
+            item?.command?.({} as any);
+            expect(window.open).toHaveBeenCalledWith(
+                environment.feedbackUrl,
+                "_blank",
+                "noopener",
+            );
+        }
     });
 });

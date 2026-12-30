@@ -28,14 +28,16 @@
             </label>
         </div>
         <div class="actions">
-            <a
-                class="p-ripple p-button p-button-secondary-blue p-component uppercase"
-                href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=fa-Hi0eGx02N9F9pogEbtYlEKhwfEnZBmEwKdeDS-wJUNDE5TTRNUllFU1pCSzJYN1hCRVZURUZEQi4u"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                {{ "common.release-notes.give-feedback" | translate }}
-            </a>
+            @if (feedbackUrl) {
+                <a
+                    class="p-ripple p-button p-button-secondary-blue p-component uppercase"
+                    [href]="feedbackUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {{ "common.release-notes.give-feedback" | translate }}
+                </a>
+            }
             <p-button
                 styleClass="uppercase bg-light-green"
                 [label]="'common.release-notes.close' | translate"

@@ -1,10 +1,12 @@
 dialog[open] {
-    margin: 10% 15%;
+    margin: auto;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 1rem;
-    width: auto;
+    width: 70%;
     height: auto;
+    min-height: 75vh;
+    max-height: 90vh;
     padding: 2.3rem 3rem;
     background-color: var(--light-grey-color);
     border: none;
@@ -15,7 +17,8 @@ dialog[open] {
     }
 
     @media screen and (max-width: 990px) {
-        margin: 10% 5%;
+        width: 90%;
+        min-height: 70vh;
         padding: 1rem 1.5rem;
     }
 
