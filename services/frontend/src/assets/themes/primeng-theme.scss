@@ -2537,14 +2537,12 @@ p-treeselect.p-treeselect-clearable .p-treeselect-clear-icon {
     color: var(--tertiary-color);
     background: transparent;
     border: transparent;
+    text-decoration: underline;
 }
 .p-button.p-button-link:enabled:hover {
     background: transparent;
     color: var(--tertiary-color);
     border-color: transparent;
-}
-.p-button.p-button-link:enabled:hover .p-button-label {
-    text-decoration: underline;
 }
 .p-button.p-button-link:enabled:focus {
     background: transparent;
