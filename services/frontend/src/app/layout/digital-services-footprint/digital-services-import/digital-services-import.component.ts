@@ -248,7 +248,7 @@ export class DigitalServicesImportComponent implements OnInit, OnDestroy {
         }
     }
 
-    async loopLoadDigitalServices() {
+    loopLoadDigitalServices() {
         this.digitalServiceInterval = setInterval(async () => {
             if (this.toReloadDigitalService) {
                 await this.getDigitalServiceStatus();
@@ -297,7 +297,7 @@ export class DigitalServicesImportComponent implements OnInit, OnDestroy {
         if (event === "submit") {
             clearInterval(this.digitalServiceInterval);
             await this.getDigitalServiceStatus();
-            void this.loopLoadDigitalServices();
+            this.loopLoadDigitalServices();
         }
     }
 

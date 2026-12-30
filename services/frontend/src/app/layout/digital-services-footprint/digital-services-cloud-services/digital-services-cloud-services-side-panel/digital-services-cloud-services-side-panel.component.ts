@@ -86,7 +86,7 @@ export class DigitalServicesCloudServicesSidePanelComponent implements OnInit {
         this.initForm();
         void this.getBoaviztaReferentials();
         if (!this.cloud.idFront) {
-            void this.resetCloudServices();
+            this.resetCloudServices();
         }
     }
 
@@ -118,7 +118,7 @@ export class DigitalServicesCloudServicesSidePanelComponent implements OnInit {
         }
     }
 
-    async resetCloudServices() {
+    resetCloudServices() {
         this.cloud = {
             id: 0,
             digitalServiceUid: this.router.url.split("/")[6],
@@ -173,12 +173,12 @@ export class DigitalServicesCloudServicesSidePanelComponent implements OnInit {
         this.sidebarVisibleChange.emit(false);
     }
 
-    async submitFormData() {
+    submitFormData() {
         this.updateCloudServices.emit(this.cloud);
         this.close();
     }
 
-    async deleteServerCloud() {
+    deleteServerCloud() {
         this.deleteCloudServices.emit(this.cloud);
         this.close();
     }
