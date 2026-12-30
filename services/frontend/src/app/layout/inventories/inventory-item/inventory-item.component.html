@@ -1,9 +1,13 @@
 <p-accordion-panel [value]="inventory().id.toString()">
     <!-- HEADER -->
-    <p-accordion-header>
+    <p-accordion-header
+        [ariaLabel]="('inventories.inventory' | translate) + ' ' + inventory().name"
+    >
         <div
             class="flex flex-row justify-content-between w-full"
-            [attr.aria-label]="inventory().name"
+            [attr.aria-label]="
+                ('inventories.inventory' | translate) + ' ' + inventory().name
+            "
         >
             <h3 class="flex align-items-center text-lg m-0 font-semibold">
                 {{ inventory().name | monthYear }}
@@ -105,6 +109,10 @@
                         "
                         icon="pi pi-arrow-right"
                         [label]="'inventories.details.equipment' | translate"
+                        [ariaLabel]="
+                            'inventories.details.equipment-label'
+                                | translate: { inventoryName: inventory().name }
+                        "
                         id="inventory-equipment-button"
                     />
                 }
@@ -121,6 +129,10 @@
                         "
                         icon="pi pi-arrow-right"
                         [label]="'inventories.details.application' | translate"
+                        [ariaLabel]="
+                            'inventories.details.application-label'
+                                | translate: { inventoryName: inventory().name }
+                        "
                         id="inventory-application-button"
                     />
                 }
@@ -177,10 +189,13 @@
                                 [id]="'load' + inventory().id"
                                 styleClass="black-button-small vertical-align-top uppercase"
                                 (onClick)="openSidebarUploadFile()"
-                                >{{
-                                    "inventories.load-files-button" | translate
-                                }}</p-button
+                                [ariaLabel]="
+                                    'inventories.load-files-button-label'
+                                        | translate: { inventoryName: inventory().name }
+                                "
                             >
+                                {{ "inventories.load-files-button" | translate }}
+                            </p-button>
                         }
                     </div>
                     <ul aria-labelledby="loading-history" style="padding: 0">
@@ -215,6 +230,19 @@
                                 class="disabled-text-black"
                                 (onClick)="launchEstimate($event)"
                                 id="launch-estimate"
+                                [ariaLabel]="
+                                    inventory().lastTaskEvaluating
+                                        ? ('inventories.update-estimate-label'
+                                          | translate
+                                              : {
+                                                    inventoryName: inventory().name,
+                                                })
+                                        : ('inventories.launch-estimate-label'
+                                          | translate
+                                              : {
+                                                    inventoryName: inventory().name,
+                                                })
+                                "
                             >
                                 @if (inventory().lastTaskEvaluating) {
                                     <span>
@@ -245,10 +273,9 @@
                                     <div class="font-bold mt-2">
                                         {{
                                             "inventories.evaluation_batch_status." +
-                                                batchStatusMapping[
-                                                    inventory().lastTaskEvaluating
-                                                        ?.status!
-                                                ] | translate
+                                            batchStatusMapping[
+                                                inventory().lastTaskEvaluating?.status!
+                                            ] | translate
                                         }}
                                         {{ inventory().lastTaskEvaluating?.progress }}%
                                     </div>
@@ -288,13 +315,17 @@
                         (onClick)="confirmDelete($event)"
                         (keypress)="confirmDelete($event)"
                         id="delete-inventory"
+                        [ariaLabel]="
+                            'common.accessibility.delete'
+                                | translate: { inventoryName: inventory().name }
+                        "
+                        }}
                     >
                         <img
                             class="mb-1"
                             src="assets/images/icons/icon-bin.svg"
-                            alt="{{ 'common.accessibility.delete' | translate }} {{
-                                inventory().name
-                            }}"
+                            aria-hidden="true"
+                            [alt]=""
                         />
                         {{ "common.delete" | translate | uppercase }}
                         <p-confirmpopup
