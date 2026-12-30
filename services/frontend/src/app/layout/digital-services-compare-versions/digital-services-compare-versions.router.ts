@@ -20,7 +20,7 @@ export const DIGITAL_SERVICES_COMPARE_VERSIONS_ROUTES: Routes = [
             title: TitleResolver,
         },
         data: {
-            titleKey: "digital-services.version.compare-versions-title",
+            titleKey: "digital-services.version.comparison-of-two-versions-title",
         },
     },
 ];

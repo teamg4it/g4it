@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, DestroyRef, inject, OnInit, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import { ScrollPanelModule } from "primeng/scrollpanel";
@@ -14,6 +15,7 @@ import { IntegerPipe } from "src/app/core/pipes/integer.pipe";
 import { DigitalServiceVersionDataService } from "src/app/core/service/data/digital-service-version-data-service";
 import { DigitalServicesDataService } from "src/app/core/service/data/digital-services-data.service";
 import { convertToGlobalVision } from "src/app/core/service/mapper/digital-service";
+import { PageTitleService } from "../common/page-title.service";
 import { GraphDescriptionComponent } from "../digital-services-footprint/digital-services-footprint-dashboard/graph-description/graph-description.component";
 import { PieChartComponent } from "../digital-services-footprint/digital-services-footprint-dashboard/pie-chart/pie-chart.component";
 import { RadialChartComponent } from "../digital-services-footprint/digital-services-footprint-dashboard/radial-chart/radial-chart.component";
@@ -35,6 +37,7 @@ import { DigitalServicesFootprintHeaderComponent } from "../digital-services-foo
 })
 export class DigitalServicesCompareVersionsComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
+    private readonly destroyRef = inject(DestroyRef);
     protected readonly integerPipe = inject(IntegerPipe);
     protected readonly decimalsPipe = inject(DecimalsPipe);
     version1Id: string = "";
@@ -49,12 +52,16 @@ export class DigitalServicesCompareVersionsComponent implements OnInit {
     tableBody: any = signal([]);
 
     private readonly translate = inject(TranslateService);
+    private readonly pageTitle = inject(PageTitleService);
     digitalService: DigitalService = {} as DigitalService;
     private readonly digitalServiceVersionDataService = inject(
         DigitalServiceVersionDataService,
     );
     private readonly digitalServicesDataService = inject(DigitalServicesDataService);
     ngOnInit(): void {
+        this.translate.onLangChange
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.updatePageTitle());
         this.route.queryParams.subscribe((params) => {
             this.version1Id = params["version1"];
             this.version2Id = params["version2"];
@@ -64,6 +71,7 @@ export class DigitalServicesCompareVersionsComponent implements OnInit {
                 .subscribe((versions) => {
                     this.compareApi = versions;
                     this.transformVersionData();
+                    this.updatePageTitle();
                 });
         });
 
@@ -74,6 +82,20 @@ export class DigitalServicesCompareVersionsComponent implements OnInit {
         const uid = this.route.snapshot.paramMap.get("digitalServiceVersionId") ?? "";
         this.digitalService = await lastValueFrom(
             this.digitalServicesDataService.get(uid),
+        );
+        this.updatePageTitle();
+    }
+
+    private updatePageTitle(): void {
+        if (!this.digitalService?.name) return;
+
+        const versionNames = this.compareApi
+            .map((version) => version.versionName)
+            .filter((versionName): versionName is string => !!versionName);
+        this.pageTitle.setTranslatedTitle(
+            "digital-services.version.comparison-of-two-versions-title",
+            [this.digitalService.name],
+            versionNames,
         );
     }
 

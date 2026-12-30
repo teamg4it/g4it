@@ -9,6 +9,7 @@ import {
     AfterViewInit,
     ChangeDetectorRef,
     Component,
+    DestroyRef,
     ElementRef,
     inject,
     OnDestroy,
@@ -16,14 +17,15 @@ import {
     signal,
     ViewChild,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, Router, RouterOutlet } from "@angular/router";
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { MenuItem } from "primeng/api";
 import { MenubarModule } from "primeng/menubar";
 import { ScrollPanel, ScrollPanelModule } from "primeng/scrollpanel";
 import { SelectModule } from "primeng/select";
-import { firstValueFrom, lastValueFrom } from "rxjs";
+import { filter, firstValueFrom, lastValueFrom } from "rxjs";
 import { sortByProperty } from "sort-by-property";
 import { DigitalService } from "src/app/core/interfaces/digital-service.interfaces";
 import { InPhysicalEquipmentRest } from "src/app/core/interfaces/input.interface";
@@ -32,6 +34,7 @@ import { DigitalServicesDataService } from "src/app/core/service/data/digital-se
 import { InDatacentersService } from "src/app/core/service/data/in-out/in-datacenters.service";
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { PageTitleService } from "../common/page-title.service";
 import { DigitalServicesFootprintFooterComponent } from "./digital-services-footprint-footer/digital-services-footprint-footer.component";
 import { DigitalServicesFootprintHeaderComponent } from "./digital-services-footprint-header/digital-services-footprint-header.component";
 @Component({
@@ -50,12 +53,12 @@ import { DigitalServicesFootprintHeaderComponent } from "./digital-services-foot
     ],
 })
 export class DigitalServicesFootprintComponent
-    implements OnInit, AfterViewInit, OnDestroy
-{
+    implements OnInit, AfterViewInit, OnDestroy {
     private readonly global = inject(GlobalStoreService);
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
     private readonly inDatacentersService = inject(InDatacentersService);
     private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
     selectedTab: any;
 
     digitalService: DigitalService = {} as DigitalService;
@@ -76,13 +79,23 @@ export class DigitalServicesFootprintComponent
         private readonly route: ActivatedRoute,
         private readonly translate: TranslateService,
         private readonly cdr: ChangeDetectorRef,
-    ) {}
+        private readonly pageTitle: PageTitleService,
+    ) { }
 
     ngOnInit(): void {
         this.route.paramMap.subscribe((params) => {
             this.dsvUid = params.get("digitalServiceVersionId") ?? "";
             void this.asyncInit(this.dsvUid);
         });
+        this.router.events
+            .pipe(
+                filter((event) => event instanceof NavigationEnd),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(() => this.updatePageTitle());
+        this.translate.onLangChange
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.updatePageTitle());
     }
     private async asyncInit(uid: string) {
         this.setMobileView();
@@ -101,6 +114,7 @@ export class DigitalServicesFootprintComponent
         }
 
         this.digitalServiceStore.setDigitalService(this.digitalService);
+        this.updatePageTitle();
         if (!this.isEcoMindAi) {
             await this.digitalServiceStore.initInPhysicalEquipments(uid);
             await this.digitalServiceStore.initInVirtualEquipments(uid);
@@ -260,5 +274,23 @@ export class DigitalServicesFootprintComponent
         void this.digitalServiceStore.initInPhysicalEquipments(this.dsvUid);
         void this.digitalServiceStore.initInVirtualEquipments(this.dsvUid);
         this.updateTabItems();
+        this.updatePageTitle();
+    }
+
+    private updatePageTitle(): void {
+        if (!this.digitalService?.name) return;
+
+        let viewTitleKey = "digital-services.version.global-overview";
+        const childPath = this.route.firstChild?.snapshot.routeConfig?.path;
+        if (childPath === "resources") {
+            viewTitleKey = "digital-services.view-resources";
+        } else if (childPath === "ecomind-parameters") {
+            viewTitleKey = "digital-services.visualize-parameters";
+        }
+
+        this.pageTitle.setTranslatedTitle(viewTitleKey, [
+            this.digitalService.name,
+            this.digitalService.description,
+        ]);
     }
 }
