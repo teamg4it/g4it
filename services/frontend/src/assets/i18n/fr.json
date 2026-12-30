@@ -137,7 +137,6 @@
         "useful-line": "Vous trouverez ici quelques informations utiles concernant G4IT.",
         "support": "Contact",
         "help-us-improve": "Aidez-nous à améliorer G4IT",
-        "give-feedback": "Donner mon avis",
         "account-settings": "Paramètres du compte",
         "help-center": "Centre d'aide",
         "github-link": "Aller à G4IT GitHub",
@@ -226,7 +225,8 @@
         "overview": "Présentation G4IT",
         "module-available": "Les modules disponibles",
         "support-text": "Si vous rencontrez un bug ou une difficulté lors de l'utilisation de G4IT, veuillez contacter l'équipe support.",
-        "feedback-text": "Si vous souhaitez donner votre avis sur G4IT ou proposer une nouvelle fonctionnalité, veuillez utiliser le formulaire de feedback."
+        "feedback-text-before": "Si vous souhaitez donner votre avis sur G4IT ou proposer une nouvelle fonctionnalité, veuillez utiliser le",
+        "feedback-form": "formulaire de feedback"
     },
     "errors": {
         "error-occurred": "Une erreur est survenue"

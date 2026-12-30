@@ -165,15 +165,12 @@
 
             @if (feedbackUrl) {
                 <p class="mt-4 mb-2">
-                    {{ "useful-information.feedback-text" | translate }}
+                    {{ "useful-information.feedback-text-before" | translate }}
+                    <a [href]="feedbackUrl" target="_blank" rel="noopener noreferrer">{{
+                        "useful-information.feedback-form" | translate
+                    }}</a
+                    >.
                 </p>
-                <a
-                    class="p-button p-button-secondary-blue p-component uppercase no-underline"
-                    [href]="feedbackUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ "common.give-feedback" | translate }}</a
-                >
             }
         </div>
     </section>
