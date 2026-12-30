@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-inventory-indicators
+      author: G4IT Dev Team
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: inventory
+                columnName: indicators
+      changes:
+        - addColumn:
+            tableName: inventory
+            columns:
+              - column:
+                  name: indicators
+                  type: varchar(255) array
+      rollback:
+        - dropColumn:
+            tableName: inventory
+            columnName: indicators

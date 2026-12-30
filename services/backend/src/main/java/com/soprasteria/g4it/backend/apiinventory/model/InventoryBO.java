@@ -65,6 +65,8 @@ public class InventoryBO {
 
     private List<String> criteria;
 
+    private List<String> indicators;
+
     private List<TaskBO> tasks;
 
     private NoteBO note;

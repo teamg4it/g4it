@@ -54,6 +54,11 @@ public class Inventory extends AbstractBaseEntity implements Serializable {
     private List<String> criteria;
 
     /**
+     * Selected standard indicators to display for this inventory (nullable, ENUM values as strings).
+     */
+    private List<String> indicators;
+
+    /**
      * do export verbose
      */
     @Builder.Default

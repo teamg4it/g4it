@@ -96,3 +96,5 @@ databaseChangeLog:
       file: db/changelog/greenitdb.changelog-add-out-nonitactivities-lifecycle-step.yml
   - include:
       file: db/changelog/greenitdb.changelog-add-digital-service-to-in-aiservices.yml
+  - include:
+      file: db/changelog/greenitdb.changelog-add-inventory-indicators.yml

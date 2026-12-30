@@ -212,6 +212,14 @@ public class InventoryService {
             inventoryToSave.setCriteria(newCriteria);
         }
 
+        List<String> currentIndicators = inventoryToSave.getIndicators();
+        List<String> newIndicators = inventoryUpdateRest.getIndicators() == null ? null :
+                inventoryUpdateRest.getIndicators().stream().map(Enum::name).toList();
+
+        if (!Objects.equals(currentIndicators, newIndicators)) {
+            inventoryToSave.setIndicators(newIndicators);
+        }
+
         Note note = inventoryToSave.getNote();
 
         if (inventoryUpdateRest.getNote() == null) {

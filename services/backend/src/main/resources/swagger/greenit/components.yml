@@ -449,6 +449,10 @@ components:
           type: array
           items:
             type: string
+        indicators:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryIndicator"
         enableDataInconsistency:
           type: boolean
         tasks:
@@ -1349,6 +1353,17 @@ components:
         - INFORMATION_SYSTEM
         - SIMULATION
 
+    InventoryIndicator:
+      type: string
+      enum:
+        - EQUIPMENTS
+        - AVG_LIFESPAN
+        - TOTAL_POWER_CONSUMPTION
+        - LOW_IMPACT
+        - AVG_PUE
+        - CLOUD_INSTANCES
+        - EXT_AI_USAGE_OUTPUT_TOKENS
+
     WorkspaceStatus:
       type: string
       enum:
@@ -1380,6 +1395,11 @@ components:
           type: array
           items:
             type: string
+        indicators:
+          type: array
+          description: Selected standard indicators to display for this inventory
+          items:
+            $ref: "#/components/schemas/InventoryIndicator"
         enableDataInconsistency:
           type: boolean
           description: The flag to enable data consistency view
