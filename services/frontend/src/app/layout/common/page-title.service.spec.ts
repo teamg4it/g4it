@@ -49,4 +49,46 @@ describe("PageTitleService", () => {
 
         expect(title.setTitle).toHaveBeenCalledWith("Service name");
     });
+
+    it("should pass interpolation parameters to the translation", () => {
+        const params = { versionDate: "April 2025" };
+
+        service.setTranslatedTitle("version-title", [], [], params);
+
+        expect(translate.instant).toHaveBeenCalledWith("version-title", params);
+    });
+
+    it("should build version inventory titles", () => {
+        service.setInventoryTitle(
+            "06-2023",
+            "INFORMATION_SYSTEM",
+            "equipment",
+            "June 2023",
+        );
+
+        expect(translate.instant).toHaveBeenCalledWith(
+            "inventories.version-equipment-title",
+            { versionDate: "June 2023" },
+        );
+    });
+
+    it("should build simulation inventory titles", () => {
+        service.setInventoryTitle(
+            "Scenario Alpha",
+            "SIMULATION",
+            "application",
+            undefined,
+        );
+
+        expect(translate.instant).toHaveBeenCalledWith(
+            "inventories.simulation-application-title",
+            { simulationName: "Scenario Alpha" },
+        );
+    });
+
+    it("should suppress inventory titles without a name", () => {
+        service.setInventoryTitle(undefined, "SIMULATION", "equipment", undefined);
+
+        expect(title.setTitle).not.toHaveBeenCalled();
+    });
 });

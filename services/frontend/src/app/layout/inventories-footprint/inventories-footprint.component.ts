@@ -61,7 +61,7 @@ import {
     OutNonItActivityRest,
     OutVirtualEquipmentRest,
 } from "src/app/core/interfaces/output.interface";
-import { Organization, Workspace } from "src/app/core/interfaces/user.interfaces";
+import { MonthYearPipe } from "src/app/core/pipes/monthyear.pipe";
 import { DigitalServiceBusinessService } from "src/app/core/service/business/digital-services.service";
 import { FilterService } from "src/app/core/service/business/filter.service";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
@@ -89,9 +89,11 @@ import {
 import { CriteriaPopupComponent } from "../common/criteria-popup/criteria-popup.component";
 import { ImpactSidebarComponent } from "../common/impact-sidebar/impact-sidebar.component";
 import { IndicatorSectionComponent } from "../common/indicator-section/indicator-section.component";
+import { PageTitleService } from "../common/page-title.service";
 import { InventoriesCritereFootprintComponent } from "./critere/inventories-critere-footprint.component";
 import { DatavizFilterComponent } from "./dataviz-filter/dataviz-filter.component";
 import { InventoriesHeaderFootprintComponent } from "./header/inventories-header-footprint.component";
+import { observeInventoryContext } from "./inventory-context";
 import { InventoriesMultiCriteriaFootprintComponent } from "./multicriteria/inventories-multicriteria-footprint.component";
 
 const KEY_INDICATOR_TITLE_KEYS: Record<KeyIndicatorId, string> = {
@@ -108,6 +110,7 @@ const KEY_INDICATOR_TITLE_KEYS: Record<KeyIndicatorId, string> = {
     selector: "app-inventories-footprint",
     templateUrl: "./inventories-footprint.component.html",
     standalone: true,
+    providers: [MonthYearPipe],
     imports: [
         InventoriesHeaderFootprintComponent,
         ScrollPanelModule,
@@ -273,6 +276,8 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         private readonly footprintService: FootprintService,
         private readonly translate: TranslateService,
         private readonly digitalBusinessService: DigitalServiceBusinessService,
+        private readonly pageTitle: PageTitleService,
+        private readonly monthYearPipe: MonthYearPipe,
     ) {
         effect(() => {
             void (async () => {
@@ -318,6 +323,9 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     toReloadInventory = false;
 
     ngOnInit() {
+        this.translate.onLangChange
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.updatePageTitle());
         void this.checkStatusAndLoopApis();
         resetColorMap();
     }
@@ -376,7 +384,12 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         await this.initInventory();
         const criteria = this.activatedRoute.snapshot.paramMap.get("criteria");
         this.selectedCriteria = criteria!;
-        this.getOrganizationAndWorkspace();
+        observeInventoryContext(
+            this.userService,
+            this.destroyRef,
+            this.organization,
+            this.workspace,
+        );
         const currentWorkspaceName = (
             await firstValueFrom(this.userService.currentWorkspace$)
         ).name;
@@ -390,26 +403,23 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         this.inventoryId =
             +this.activatedRoute.snapshot.paramMap.get("inventoryId")! || 0;
         let result = await this.inventoryService.getInventories(this.inventoryId);
-        if (result.length > 0) this.inventory.set(result[0]);
-    }
-    getOrganizationAndWorkspace() {
-        this.userService.currentOrganization$
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((organization: Organization) => {
-                this.organization.criteria = organization.criteria!;
-            });
-        this.userService.currentWorkspace$
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((workspace: Workspace) => {
-                this.workspace.organizationId = workspace.organizationId!;
-                this.workspace.name = workspace.name;
-                this.workspace.status = workspace.status;
-                this.workspace.dataRetentionDays = workspace.dataRetentionDays!;
-                this.workspace.criteriaIs = workspace.criteriaIs!;
-                this.workspace.criteriaDs = workspace.criteriaDs!;
-            });
+        if (result.length > 0) {
+            this.inventory.set(result[0]);
+            this.updatePageTitle();
+        }
     }
 
+    private updatePageTitle(): void {
+        const inventory = this.inventory();
+        if (!inventory?.name) return;
+
+        this.pageTitle.setInventoryTitle(
+            inventory.name,
+            inventory.type,
+            "equipment",
+            this.monthYearPipe.transform(inventory.name),
+        );
+    }
     getDataApis(currentWorkspaceName: string, criteria: string | null) {
         forkJoin([
             this.footprintDataService

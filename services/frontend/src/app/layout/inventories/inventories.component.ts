@@ -31,6 +31,7 @@ import { UserService } from "src/app/core/service/business/user.service";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { Constants } from "src/constants";
 import { CommonEditorComponent } from "../common/common-editor/common-editor.component";
+import { PageTitleService } from "../common/page-title.service";
 import { RenewServicePopupComponent } from "../common/renew-service-popup/renew-service-popup.component";
 import { InvFilePanelComponent } from "./file-panel/inv-file-panel.component";
 import { InventoryItemComponent } from "./inventory-item/inventory-item.component";
@@ -91,6 +92,7 @@ export class InventoriesComponent implements OnInit, OnDestroy {
         public router: Router,
         private readonly messageService: MessageService,
         private readonly translate: TranslateService,
+        private readonly pageTitle: PageTitleService,
         public userService: UserService,
     ) {}
 
@@ -100,7 +102,11 @@ export class InventoriesComponent implements OnInit, OnDestroy {
                 .pipe(takeUntil(this.ngUnsubscribe))
                 .subscribe((workspace: Workspace) => {
                     this.selectedWorkspace = workspace.name;
+                    this.updatePageTitle();
                 });
+            this.translate.onLangChange
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(() => this.updatePageTitle());
 
             this.userService.roles$
                 .pipe(takeUntil(this.ngUnsubscribe))
@@ -159,6 +165,14 @@ export class InventoriesComponent implements OnInit, OnDestroy {
             const inventoryId = this.route.snapshot.queryParamMap.get("inventoryId");
             this.renewInventoryId = inventoryId ? Number(inventoryId) : undefined;
         })();
+    }
+
+    private updatePageTitle(): void {
+        this.pageTitle.setTranslatedTitle(
+            "inventories.page-title",
+            [],
+            [this.selectedWorkspace],
+        );
     }
 
     loopLoadInventories() {

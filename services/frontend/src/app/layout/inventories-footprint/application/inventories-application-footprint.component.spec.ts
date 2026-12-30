@@ -15,6 +15,7 @@ import { FootprintDataService } from "src/app/core/service/data/footprint-data.s
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { Constants } from "src/constants";
+import { PageTitleService } from "../../common/page-title.service";
 import { InventoriesApplicationFootprintComponent } from "./inventories-application-footprint.component";
 
 const mockTranslateService = {
@@ -28,7 +29,7 @@ const mockTranslateService = {
                 translations?.[key] ?? key,
         ),
     onTranslationChange: of({ lang: "en", translations: {} }),
-    onLangChange: of({ lang: "en", translations: {} }),
+    onLangChange: new Subject(),
     onDefaultLangChange: of({ lang: "en", translations: {} }),
     translations: {
         en: {
@@ -38,6 +39,9 @@ const mockTranslateService = {
         },
     },
 };
+const mockPageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
+    "setInventoryTitle",
+]);
 
 const mockActivatedRoute = {
     snapshot: {
@@ -120,6 +124,7 @@ describe("Inventory Application footprint", () => {
     let component: InventoriesApplicationFootprintComponent;
     let fixture: ComponentFixture<InventoriesApplicationFootprintComponent>;
     beforeEach(async () => {
+        mockPageTitle.setInventoryTitle.calls.reset();
         await TestBed.configureTestingModule({
             imports: [
                 HttpClientTestingModule,
@@ -130,6 +135,7 @@ describe("Inventory Application footprint", () => {
             providers: [
                 { provide: ActivatedRoute, useValue: mockActivatedRoute },
                 { provide: TranslateService, useValue: mockTranslateService },
+                { provide: PageTitleService, useValue: mockPageTitle },
                 { provide: UserService, useValue: mockUserService },
                 { provide: InventoryService, useValue: mockInventoryService },
                 { provide: FootprintDataService, useValue: mockFootprintDataService },
@@ -146,6 +152,62 @@ describe("Inventory Application footprint", () => {
 
     it("should create the component", () => {
         expect(component).toBeTruthy();
+    });
+
+    it("sets a version or simulation application page title", () => {
+        component.inventory.set({
+            name: "06-2023",
+            type: Constants.INVENTORY_TYPE.INFORMATION_SYSTEM,
+        } as any);
+        component["updatePageTitle"]();
+        expect(mockPageTitle.setInventoryTitle).toHaveBeenCalledWith(
+            "06-2023",
+            Constants.INVENTORY_TYPE.INFORMATION_SYSTEM,
+            "application",
+            "June 2023",
+        );
+
+        mockPageTitle.setInventoryTitle.calls.reset();
+        component.inventory.set({
+            name: "Scenario Alpha",
+            type: Constants.INVENTORY_TYPE.SIMULATION,
+        } as any);
+        component["updatePageTitle"]();
+        expect(mockPageTitle.setInventoryTitle).toHaveBeenCalledWith(
+            "Scenario Alpha",
+            Constants.INVENTORY_TYPE.SIMULATION,
+            "application",
+            "Scenario Alpha",
+        );
+    });
+
+    it("suppresses the application page title without inventory name", () => {
+        component.inventory.set({
+            name: "",
+            type: Constants.INVENTORY_TYPE.SIMULATION,
+        } as any);
+
+        component["updatePageTitle"]();
+
+        expect(mockPageTitle.setInventoryTitle).not.toHaveBeenCalled();
+    });
+
+    it("refreshes the application page title when the language changes", () => {
+        component.ngOnInit();
+        component.inventory.set({
+            name: "Scenario Alpha",
+            type: Constants.INVENTORY_TYPE.SIMULATION,
+        } as any);
+        mockPageTitle.setInventoryTitle.calls.reset();
+
+        mockTranslateService.onLangChange.next({});
+
+        expect(mockPageTitle.setInventoryTitle).toHaveBeenCalledWith(
+            "Scenario Alpha",
+            Constants.INVENTORY_TYPE.SIMULATION,
+            "application",
+            "Scenario Alpha",
+        );
     });
 
     it("should translate canonical and legacy lifecycle filter values", () => {

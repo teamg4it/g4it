@@ -20,7 +20,9 @@ import { OutVirtualEquipmentsService } from "src/app/core/service/data/in-out/ou
 import { DigitalServiceStoreService } from "src/app/core/store/digital-service.store";
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
+import { Constants } from "src/constants";
 import { InventoriesFootprintComponent } from "./inventories-footprint.component";
+import { PageTitleService } from "../common/page-title.service";
 
 describe("InventoriesFootprintComponent - non-IT activities", () => {
     let fixture: ComponentFixture<InventoriesFootprintComponent>;
@@ -28,6 +30,7 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
     let outNonItActivitiesService: jasmine.SpyObj<OutNonItActivitiesService>;
     let inventoryUtilService: jasmine.SpyObj<InventoryUtilService>;
     let footprintDataService: jasmine.SpyObj<FootprintDataService>;
+    let pageTitle: jasmine.SpyObj<PageTitleService>;
 
     const activity = (overrides: Partial<OutNonItActivityRest> = {}) =>
         ({
@@ -79,6 +82,9 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
         footprintDataService.getPhysicalEquipments.and.returnValue(
             of([[], [], []] as any),
         );
+        pageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
+            "setInventoryTitle",
+        ]);
 
         const emptyList = () => jasmine.createSpyObj("Service", ["getByInventory"]);
         const outVirtual = emptyList();
@@ -128,12 +134,14 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
                 { provide: EvaluationDataService, useValue: {} },
                 { provide: FootprintService, useValue: {} },
                 { provide: DigitalServiceBusinessService, useValue: {} },
+                { provide: PageTitleService, useValue: pageTitle },
                 {
                     provide: TranslateService,
                     useValue: {
                         currentLang: "en",
                         translations: { en: { criteria: {} } },
                         instant: (key: string) => key,
+                        onLangChange: of({}),
                     },
                 },
             ],
@@ -145,6 +153,44 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
 
         fixture = TestBed.createComponent(InventoriesFootprintComponent);
         component = fixture.componentInstance;
+    });
+
+    it("sets a version or simulation equipment page title", () => {
+        component.inventory.set({
+            name: "06-2023",
+            type: Constants.INVENTORY_TYPE.INFORMATION_SYSTEM,
+        } as any);
+        component["updatePageTitle"]();
+        expect(pageTitle.setInventoryTitle).toHaveBeenCalledWith(
+            "06-2023",
+            Constants.INVENTORY_TYPE.INFORMATION_SYSTEM,
+            "equipment",
+            "June 2023",
+        );
+
+        pageTitle.setInventoryTitle.calls.reset();
+        component.inventory.set({
+            name: "Scenario Alpha",
+            type: Constants.INVENTORY_TYPE.SIMULATION,
+        } as any);
+        component["updatePageTitle"]();
+        expect(pageTitle.setInventoryTitle).toHaveBeenCalledWith(
+            "Scenario Alpha",
+            Constants.INVENTORY_TYPE.SIMULATION,
+            "equipment",
+            "Scenario Alpha",
+        );
+    });
+
+    it("suppresses the equipment page title without inventory name", () => {
+        component.inventory.set({
+            name: "",
+            type: Constants.INVENTORY_TYPE.SIMULATION,
+        } as any);
+
+        component["updatePageTitle"]();
+
+        expect(pageTitle.setInventoryTitle).not.toHaveBeenCalled();
     });
 
     describe("transformOutNonItActivities", () => {
