@@ -5661,6 +5661,16 @@ p-treeselect.p-treeselect-clearable .p-treeselect-clear-icon {
 .p-menubar-item > .p-menubar-item-content:hover {
     background: transparent;
 }
+
+.p-menubar
+    .p-menubar-root-list:focus-visible
+    .p-menubar-item[data-p-focused="true"]
+    > .p-menubar-item-content
+    > .p-menubar-item-link {
+    outline: var(--focus-outline);
+    border-radius: var(--border-radius);
+}
+
 .p-menubar .p-menuitem-link {
     padding: 1rem 1rem;
     color: rgba(0, 0, 0, 0.87);
@@ -9222,5 +9232,5 @@ app-impact-button {
     outline-offset: 0;
     box-shadow: none;
     background: transparent;
-    outline: 2px solid #28a745;
+    outline: var(--focus-outline);
 }

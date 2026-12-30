@@ -49,9 +49,7 @@ import { DigitalServicesFootprintHeaderComponent } from "./digital-services-foot
         TranslatePipe,
     ],
 })
-export class DigitalServicesFootprintComponent
-    implements OnInit, AfterViewInit, OnDestroy
-{
+export class DigitalServicesFootprintComponent implements OnInit, AfterViewInit, OnDestroy {
     private readonly global = inject(GlobalStoreService);
     private readonly digitalServiceStore = inject(DigitalServiceStoreService);
     private readonly inDatacentersService = inject(InDatacentersService);
@@ -76,7 +74,7 @@ export class DigitalServicesFootprintComponent
         private readonly route: ActivatedRoute,
         private readonly translate: TranslateService,
         private readonly cdr: ChangeDetectorRef,
-    ) {}
+    ) { }
 
     ngOnInit(): void {
         this.route.paramMap.subscribe((params) => {
@@ -169,11 +167,11 @@ export class DigitalServicesFootprintComponent
 
     ngAfterViewInit() {
         this.updateHeights();
-        window.addEventListener("resize", () => this.updateHeights());
+        window.addEventListener("resize", this.updateHeights);
     }
 
     ngOnDestroy() {
-        window.removeEventListener("resize", () => this.updateHeights());
+        window.removeEventListener("resize", this.updateHeights);
         this.digitalServiceStore.setEnableCalcul(false);
         this.digitalServiceStore.setEcoMindEnableCalcul(false);
     }
