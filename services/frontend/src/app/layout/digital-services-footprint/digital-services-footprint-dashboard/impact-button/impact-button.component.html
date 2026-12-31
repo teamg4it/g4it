@@ -6,6 +6,19 @@
                 : 'w-full justify-content-start force-bg-white letter-spacing-2 min-h-5rem border-noround bg-light-gray border-bottom-gray'
         "
         [id]="impactText"
+        [ariaLabel]="
+            impactText +
+            ' ' +
+            ((value ?? 0) === 0
+                ? '--'
+                : selectedUnit === 'Raw'
+                  ? (value | decimals)
+                  : (value | integer)) +
+            ' ' +
+            (selectedUnit === 'Raw'
+                ? impactUnitText
+                : ('common.peopleeq-full' | translate))
+        "
         [ngClass]="{ 'pointer-events-none': value === null || value === 0 || disabled }"
         (onClick)="
             value === null || value === 0 || disabled
@@ -14,6 +27,7 @@
         "
     >
         <div
+            aria-hidden="true"
             [ngClass]="selectedCriteria === impact ? 'bg-tertiary' : 'bg-gray-100'"
             class="border-circle p-3 min-h-4rem"
         >
@@ -25,8 +39,10 @@
             />
         </div>
         @if (!isCollapsed()) {
-            <div class="flex flex-column align-items-start ml-2 pr-4">
-                <p class="text-xs uppercase text-left">{{ impactText }}</p>
+            <div aria-hidden="true" class="flex flex-column align-items-start ml-2 pr-4">
+                <p aria-hidden="true" class="text-xs uppercase text-left">
+                    {{ impactText }}
+                </p>
                 @if ((value ?? 0) === 0) {
                     {{ value ? value : "--" }}
                     <span [innerHTML]="selectedUnit === 'Raw' ? impactUnite : ''"></span>
@@ -45,6 +61,7 @@
                 }
             </div>
             <span
+                aria-hidden="true"
                 [ngClass]="{ 'light-green-color': selectedCriteria !== impact }"
                 class="pi pi-chevron-right absolute right-1rem font-bold"
             ></span>

@@ -60,6 +60,12 @@ describe("ImpactButtonComponent", () => {
         expect(component.selectedLang).toBe("en");
     });
 
+    it("should remove markup from the impact unit for the accessible label", () => {
+        component.impactUnite = "kg CO<sub>2</sub> eq.";
+
+        expect(component.impactUnitText).toBe("kg CO2 eq.");
+    });
+
     it("should emit selectedCriteriaChange event", fakeAsync(() => {
         spyOn(component.selectedCriteriaChange, "emit");
 
