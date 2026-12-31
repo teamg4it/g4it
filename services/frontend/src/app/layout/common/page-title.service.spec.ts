@@ -1,5 +1,8 @@
+import { DestroyRef } from "@angular/core";
 import { Title } from "@angular/platform-browser";
 import { TranslateService } from "@ngx-translate/core";
+import { MonthYearPipe } from "src/app/core/pipes/monthyear.pipe";
+import { Subject } from "rxjs";
 import { PageTitleService } from "./page-title.service";
 
 describe("PageTitleService", () => {
@@ -90,5 +93,50 @@ describe("PageTitleService", () => {
         service.setInventoryTitle(undefined, "SIMULATION", "equipment", undefined);
 
         expect(title.setTitle).not.toHaveBeenCalled();
+    });
+
+    it("should format version names before setting inventory page titles", () => {
+        const monthYearPipe = jasmine.createSpyObj<MonthYearPipe>("MonthYearPipe", [
+            "transform",
+        ]);
+        monthYearPipe.transform.and.returnValue("June 2023");
+
+        service.setInventoryPageTitle(
+            { name: "06-2023", type: "INFORMATION_SYSTEM" },
+            "equipment",
+            monthYearPipe,
+        );
+
+        expect(monthYearPipe.transform).toHaveBeenCalledWith("06-2023");
+        expect(translate.instant).toHaveBeenCalledWith(
+            "inventories.version-equipment-title",
+            { versionDate: "June 2023" },
+        );
+    });
+
+    it("should refresh inventory titles when the language changes", () => {
+        const languageChanges = new Subject();
+        Object.defineProperty(translate, "onLangChange", { value: languageChanges });
+        const destroyRef = jasmine.createSpyObj<DestroyRef>("DestroyRef", ["onDestroy"], {
+            destroyed: false,
+        });
+        const monthYearPipe = jasmine.createSpyObj<MonthYearPipe>("MonthYearPipe", [
+            "transform",
+        ]);
+        monthYearPipe.transform.and.returnValue("June 2023");
+
+        service.watchInventoryTitle(
+            () => ({ name: "06-2023", type: "INFORMATION_SYSTEM" }),
+            "equipment",
+            monthYearPipe,
+            destroyRef,
+        );
+
+        languageChanges.next({});
+
+        expect(translate.instant).toHaveBeenCalledWith(
+            "inventories.version-equipment-title",
+            { versionDate: "June 2023" },
+        );
     });
 });

@@ -369,6 +369,7 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
     private initialSummaryRequestSent = false;
     private pendingRequests = 0;
     private summarySubscription?: Subscription;
+    private updatePageTitle!: () => void;
 
     constructor(
         private readonly activatedRoute: ActivatedRoute,
@@ -452,9 +453,12 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
     }
 
     ngOnInit() {
-        this.translate.onLangChange
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => this.updatePageTitle());
+        this.updatePageTitle = this.pageTitle.watchInventoryTitle(
+            () => this.inventory(),
+            "application",
+            this.monthYearPipe,
+            this.destroyRef,
+        );
         void this.checkStatusAndLoopApis();
         resetColorMap();
     }
@@ -667,18 +671,6 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
             this.inventory.set(result[0]);
             this.updatePageTitle();
         }
-    }
-
-    private updatePageTitle(): void {
-        const inventory = this.inventory();
-        if (!inventory?.name) return;
-
-        this.pageTitle.setInventoryTitle(
-            inventory.name,
-            inventory.type,
-            "application",
-            this.monthYearPipe.transform(inventory.name),
-        );
     }
 
     private mapCriteres(footprint: ApplicationFootprint[]): void {

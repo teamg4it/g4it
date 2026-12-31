@@ -1,6 +1,9 @@
-import { Injectable } from "@angular/core";
+import { DestroyRef, Injectable } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Title } from "@angular/platform-browser";
 import { TranslateService } from "@ngx-translate/core";
+import { Inventory } from "src/app/core/interfaces/inventory.interfaces";
+import { MonthYearPipe } from "src/app/core/pipes/monthyear.pipe";
 import { Constants } from "src/constants";
 
 @Injectable({
@@ -10,7 +13,7 @@ export class PageTitleService {
     constructor(
         private readonly title: Title,
         private readonly translate: TranslateService,
-    ) {}
+    ) { }
 
     setTranslatedTitle(
         titleKey: string,
@@ -43,5 +46,34 @@ export class PageTitleService {
             : { versionDate };
 
         this.setTranslatedTitle(titleKey, [], [], interpolateParams);
+    }
+
+    setInventoryPageTitle(
+        inventory: Pick<Inventory, "name" | "type"> | undefined,
+        view: "equipment" | "application",
+        monthYearPipe: MonthYearPipe,
+    ): void {
+        if (!inventory?.name) return;
+
+        this.setInventoryTitle(
+            inventory.name,
+            inventory.type,
+            view,
+            monthYearPipe.transform(inventory.name),
+        );
+    }
+
+    watchInventoryTitle(
+        getInventory: () => Pick<Inventory, "name" | "type"> | undefined,
+        view: "equipment" | "application",
+        monthYearPipe: MonthYearPipe,
+        destroyRef: DestroyRef,
+    ): () => void {
+        const updateTitle = () =>
+            this.setInventoryPageTitle(getInventory(), view, monthYearPipe);
+        this.translate.onLangChange
+            .pipe(takeUntilDestroyed(destroyRef))
+            .subscribe(updateTitle);
+        return updateTitle;
     }
 }

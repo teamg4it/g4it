@@ -321,11 +321,15 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
     inventoryInterval: any;
     waitingLoop = 10000;
     toReloadInventory = false;
+    private updatePageTitle!: () => void;
 
     ngOnInit() {
-        this.translate.onLangChange
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => this.updatePageTitle());
+        this.updatePageTitle = this.pageTitle.watchInventoryTitle(
+            () => this.inventory(),
+            "equipment",
+            this.monthYearPipe,
+            this.destroyRef,
+        );
         void this.checkStatusAndLoopApis();
         resetColorMap();
     }
@@ -409,17 +413,6 @@ export class InventoriesFootprintComponent implements OnInit, OnDestroy {
         }
     }
 
-    private updatePageTitle(): void {
-        const inventory = this.inventory();
-        if (!inventory?.name) return;
-
-        this.pageTitle.setInventoryTitle(
-            inventory.name,
-            inventory.type,
-            "equipment",
-            this.monthYearPipe.transform(inventory.name),
-        );
-    }
     getDataApis(currentWorkspaceName: string, criteria: string | null) {
         forkJoin([
             this.footprintDataService

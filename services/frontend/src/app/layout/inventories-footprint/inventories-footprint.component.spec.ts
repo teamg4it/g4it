@@ -83,8 +83,9 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
             of([[], [], []] as any),
         );
         pageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
-            "setInventoryTitle",
+            "watchInventoryTitle",
         ]);
+        pageTitle.watchInventoryTitle.and.returnValue(() => {});
 
         const emptyList = () => jasmine.createSpyObj("Service", ["getByInventory"]);
         const outVirtual = emptyList();
@@ -153,44 +154,6 @@ describe("InventoriesFootprintComponent - non-IT activities", () => {
 
         fixture = TestBed.createComponent(InventoriesFootprintComponent);
         component = fixture.componentInstance;
-    });
-
-    it("sets a version or simulation equipment page title", () => {
-        component.inventory.set({
-            name: "06-2023",
-            type: Constants.INVENTORY_TYPE.INFORMATION_SYSTEM,
-        } as any);
-        component["updatePageTitle"]();
-        expect(pageTitle.setInventoryTitle).toHaveBeenCalledWith(
-            "06-2023",
-            Constants.INVENTORY_TYPE.INFORMATION_SYSTEM,
-            "equipment",
-            "June 2023",
-        );
-
-        pageTitle.setInventoryTitle.calls.reset();
-        component.inventory.set({
-            name: "Scenario Alpha",
-            type: Constants.INVENTORY_TYPE.SIMULATION,
-        } as any);
-        component["updatePageTitle"]();
-        expect(pageTitle.setInventoryTitle).toHaveBeenCalledWith(
-            "Scenario Alpha",
-            Constants.INVENTORY_TYPE.SIMULATION,
-            "equipment",
-            "Scenario Alpha",
-        );
-    });
-
-    it("suppresses the equipment page title without inventory name", () => {
-        component.inventory.set({
-            name: "",
-            type: Constants.INVENTORY_TYPE.SIMULATION,
-        } as any);
-
-        component["updatePageTitle"]();
-
-        expect(pageTitle.setInventoryTitle).not.toHaveBeenCalled();
     });
 
     describe("transformOutNonItActivities", () => {
