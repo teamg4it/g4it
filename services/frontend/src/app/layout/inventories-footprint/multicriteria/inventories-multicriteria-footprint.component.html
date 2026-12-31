@@ -16,6 +16,7 @@
             [options]="dimensions"
             [ngModel]="store.dimension()"
             (ngModelChange)="store.setDimension($event)"
+            [ariaLabel]="'inventories-footprint.select-impact-breakdown-dimension' | translate"
             [placeholder]="'inventories-footprint.select-dimension' | translate"
         >
             <ng-template pTemplate="selectedItem">

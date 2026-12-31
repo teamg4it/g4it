@@ -870,6 +870,7 @@
             "download": "Download"
         },
         "data-consistency": "Data consistency",
+        "select-impact-breakdown-dimension": "Select impact breakdown dimension",
         "ai-services-category": "{{provider}} AI services",
         "not-specified-status": "Not specified",
         "sunburst-category": {

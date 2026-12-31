@@ -42,7 +42,6 @@
     --surface-border: rgba(0, 0, 0, 0.12);
     --surface-hover: rgba(0, 0, 0, 0.04);
     --maskbg: rgba(0, 0, 0, 0.32);
-    --focus-ring: none;
     --highlight-bg: rgba(0, 186, 0, 0.12);
     --highlight-text-color: var(--tertiary-color);
     color-scheme: light;
@@ -919,6 +918,11 @@ p-chips.p-chips-clearable .p-chips-clear-icon {
 .p-select-overlay .p-select-option.p-select-option-selected {
     color: var(--tertiary-color);
     background: rgba(0, 186, 0, 0.12);
+}
+
+.p-select-overlay .p-select-option.p-focus {
+    outline: 2px solid var(--tertiary-color);
+    outline-offset: -2px;
 }
 
 .p-select-overlay .p-select-option:not(.p-select-option-selected):not(.p-disabled):hover {
