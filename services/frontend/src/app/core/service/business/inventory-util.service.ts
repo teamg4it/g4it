@@ -19,15 +19,16 @@ import {
     PhysicalEquipmentsElecConsumption,
     Stat,
 } from "../../interfaces/footprint.interface";
-import { InVirtualEquipmentRest } from "../../interfaces/input.interface";
 import {
     DEFAULT_KEY_INDICATORS_BY_CATEGORY,
     FALLBACK_KEY_INDICATORS,
     KeyIndicatorId,
 } from "../../interfaces/indicator.interface";
+import { InVirtualEquipmentRest } from "../../interfaces/input.interface";
 import { InventoryFilterSet } from "../../interfaces/inventory.interfaces";
 import { DecimalsPipe } from "../../pipes/decimal.pipe";
 import { IntegerPipe } from "../../pipes/integer.pipe";
+import { TokensPipe } from "../../pipes/tokens.pipe";
 import { getItemCategoryKey } from "../../utils/item-category";
 import { transformEquipmentType } from "../mapper/array";
 
@@ -37,6 +38,7 @@ import { transformEquipmentType } from "../mapper/array";
 export class InventoryUtilService {
     private readonly translate = inject(TranslateService);
     private readonly integerPipe = inject(IntegerPipe);
+    private readonly tokensPipe = new TokensPipe();
     private readonly decimalsPipe = inject(DecimalsPipe);
 
     maxCriteriaAndStep(footprint: Criterias): string[] {
@@ -222,7 +224,7 @@ export class InventoryUtilService {
     getAiStats(outputTokens: number = Number.NaN) {
         return [
             {
-                label: `${this.integerPipe.transform(outputTokens)}`,
+                label: this.tokensPipe.transform(outputTokens),
                 value: Number.isNaN(Number(outputTokens)) ? undefined : outputTokens,
                 description: this.translate.instant(
                     "inventories-footprint.global.tooltip.ai-usage",
