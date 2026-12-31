@@ -83,6 +83,13 @@ describe("InventoryUtilService", () => {
             expect(stat.lang).toBe("en");
         });
 
+        it("should format the AI usage label with the tokens pipe", () => {
+            const [stat] = service.getAiStats(20000000);
+
+            expect(stat.label).toBe("20M");
+            expect(stat.value).toBe(20000000);
+        });
+
         it("should sum the output tokens of the AI services matching the filters", () => {
             const aiServices = [
                 impact({ country: "France", entity: "A", quantity: 100 }),
