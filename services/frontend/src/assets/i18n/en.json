@@ -739,6 +739,10 @@
         "page-title": "My Information System",
         "equipment-page-title": "My impact G4IT",
         "title": "My Information System - {{WorkspaceName}}",
+        "version-equipment-title": "Inventory version {{versionDate}} - Equipment view",
+        "version-application-title": "Inventory version {{versionDate}} - Application view",
+        "simulation-equipment-title": "Inventory simulation {{simulationName}} - Equipment view",
+        "simulation-application-title": "Inventory simulation {{simulationName}} - Application view",
         "add": "New inventory",
         "created": "created",
         "create-drawer": {

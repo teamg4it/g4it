@@ -17,6 +17,7 @@ import { InventoryService } from "src/app/core/service/business/inventory.servic
 import { UserService } from "src/app/core/service/business/user.service";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { Constants } from "src/constants";
+import { PageTitleService } from "../common/page-title.service";
 import { InventoriesComponent } from "./inventories.component";
 
 describe("InventoriesComponent", () => {
@@ -26,8 +27,10 @@ describe("InventoriesComponent", () => {
     let inventoryService: jasmine.SpyObj<InventoryService>;
     let globalStore: jasmine.SpyObj<GlobalStoreService>;
     let routerEvents: Subject<Event>;
+    let onLangChange: Subject<unknown>;
     let currentWorkspace$: BehaviorSubject<Workspace>;
     let roles$: BehaviorSubject<Role[]>;
+    let pageTitle: jasmine.SpyObj<PageTitleService>;
 
     const createInventory = (id: number, type: string, name: string): Inventory =>
         ({
@@ -66,8 +69,12 @@ describe("InventoriesComponent", () => {
         inventoryService.updateInventoryCriteria.and.returnValue(of({} as Inventory));
         globalStore = jasmine.createSpyObj("GlobalStoreService", ["setLoading"]);
         routerEvents = new Subject<Event>();
+        onLangChange = new Subject();
         currentWorkspace$ = new BehaviorSubject({ name: "Workspace" } as Workspace);
         roles$ = new BehaviorSubject<Role[]>([Role.InventoryRead]);
+        pageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
+            "setTranslatedTitle",
+        ]);
 
         await TestBed.configureTestingModule({
             imports: [InventoriesComponent],
@@ -90,13 +97,14 @@ describe("InventoriesComponent", () => {
                     },
                 },
                 { provide: UserService, useValue: { currentWorkspace$, roles$ } },
+                { provide: PageTitleService, useValue: pageTitle },
                 {
                     provide: MessageService,
                     useValue: jasmine.createSpyObj("MessageService", ["add"]),
                 },
                 {
                     provide: TranslateService,
-                    useValue: jasmine.createSpyObj("TranslateService", ["instant"]),
+                    useValue: { instant: jasmine.createSpy("instant"), onLangChange },
                 },
             ],
         })
@@ -122,6 +130,11 @@ describe("InventoriesComponent", () => {
 
         expect(component.selectedWorkspace).toBe("Workspace");
         expect(component.isAllowedInventory).toBeTrue();
+        expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "inventories.page-title",
+            [],
+            ["Workspace"],
+        );
         expect([...component.inventoriesOpen]).toEqual([1, 3]);
         expect([...component.inventoryBlocksOpen]).toEqual([
             Constants.INVENTORY_TYPE.SIMULATION,
@@ -131,6 +144,19 @@ describe("InventoriesComponent", () => {
         ).toEqual(["Alpha", "Zulu"]);
         expect(component.inventoryRenewServicePopup).toBeTrue();
         expect(component.renewInventoryId).toBe(2);
+    });
+
+    it("should update the page title when the language changes", () => {
+        component.ngOnInit();
+        pageTitle.setTranslatedTitle.calls.reset();
+
+        onLangChange.next({});
+
+        expect(pageTitle.setTranslatedTitle).toHaveBeenCalledWith(
+            "inventories.page-title",
+            [],
+            ["Workspace"],
+        );
     });
 
     it("should initialize default inventory blocks when no persisted state exists", async () => {

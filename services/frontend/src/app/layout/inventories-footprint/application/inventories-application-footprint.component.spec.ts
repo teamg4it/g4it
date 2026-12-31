@@ -15,6 +15,7 @@ import { FootprintDataService } from "src/app/core/service/data/footprint-data.s
 import { FootprintStoreService } from "src/app/core/store/footprint.store";
 import { GlobalStoreService } from "src/app/core/store/global.store";
 import { Constants } from "src/constants";
+import { PageTitleService } from "../../common/page-title.service";
 import { InventoriesApplicationFootprintComponent } from "./inventories-application-footprint.component";
 
 const mockTranslateService = {
@@ -28,7 +29,7 @@ const mockTranslateService = {
                 translations?.[key] ?? key,
         ),
     onTranslationChange: of({ lang: "en", translations: {} }),
-    onLangChange: of({ lang: "en", translations: {} }),
+    onLangChange: new Subject(),
     onDefaultLangChange: of({ lang: "en", translations: {} }),
     translations: {
         en: {
@@ -38,6 +39,10 @@ const mockTranslateService = {
         },
     },
 };
+const mockPageTitle = jasmine.createSpyObj<PageTitleService>("PageTitleService", [
+    "watchInventoryTitle",
+]);
+mockPageTitle.watchInventoryTitle.and.returnValue(() => {});
 
 const mockActivatedRoute = {
     snapshot: {
@@ -130,6 +135,7 @@ describe("Inventory Application footprint", () => {
             providers: [
                 { provide: ActivatedRoute, useValue: mockActivatedRoute },
                 { provide: TranslateService, useValue: mockTranslateService },
+                { provide: PageTitleService, useValue: mockPageTitle },
                 { provide: UserService, useValue: mockUserService },
                 { provide: InventoryService, useValue: mockInventoryService },
                 { provide: FootprintDataService, useValue: mockFootprintDataService },
@@ -146,6 +152,17 @@ describe("Inventory Application footprint", () => {
 
     it("should create the component", () => {
         expect(component).toBeTruthy();
+    });
+
+    it("registers inventory title updates on language changes", () => {
+        component.ngOnInit();
+
+        expect(mockPageTitle.watchInventoryTitle).toHaveBeenCalledWith(
+            jasmine.any(Function),
+            "application",
+            jasmine.anything(),
+            jasmine.anything(),
+        );
     });
 
     it("should translate canonical and legacy lifecycle filter values", () => {

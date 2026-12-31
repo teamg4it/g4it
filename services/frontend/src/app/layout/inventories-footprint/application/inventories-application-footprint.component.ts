@@ -51,9 +51,9 @@ import {
     Inventory,
     InventoryCriteriaRest,
 } from "src/app/core/interfaces/inventory.interfaces";
-import { Organization, Workspace } from "src/app/core/interfaces/user.interfaces";
 import { DecimalsPipe } from "src/app/core/pipes/decimal.pipe";
 import { IntegerPipe } from "src/app/core/pipes/integer.pipe";
+import { MonthYearPipe } from "src/app/core/pipes/monthyear.pipe";
 import { FilterService } from "src/app/core/service/business/filter.service";
 import { FootprintService } from "src/app/core/service/business/footprint.service";
 import { InventoryService } from "src/app/core/service/business/inventory.service";
@@ -70,16 +70,19 @@ import { ConfigureViewFiltersComponent } from "../../common/configure-view-filte
 import { CriteriaPopupComponent } from "../../common/criteria-popup/criteria-popup.component";
 import { ImpactSidebarComponent } from "../../common/impact-sidebar/impact-sidebar.component";
 import { IndicatorSectionComponent } from "../../common/indicator-section/indicator-section.component";
+import { PageTitleService } from "../../common/page-title.service";
 import { InventoriesHeaderFootprintComponent } from "../header/inventories-header-footprint.component";
 import { ApplicationTableViewComponent } from "./application-table-view/application-table-view.component";
 import { ApplicationCriteriaFootprintComponent } from "./criteria/application-criteria-footprint.component";
 import { DatavizFilterApplicationComponent } from "./dataviz-filter-application/dataviz-filter-application.component";
+import { observeInventoryContext } from "../inventory-context";
 import { ApplicationMulticriteriaFootprintComponent } from "./multicriteria/application-multicriteria-footprint.component";
 
 @Component({
     selector: "app-inventories-application-footprint",
     templateUrl: "./inventories-application-footprint.component.html",
     standalone: true,
+    providers: [MonthYearPipe],
     imports: [
         InventoriesHeaderFootprintComponent,
         ScrollPanelModule,
@@ -366,11 +369,14 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
     private initialSummaryRequestSent = false;
     private pendingRequests = 0;
     private summarySubscription?: Subscription;
+    private updatePageTitle!: () => void;
 
     constructor(
         private readonly activatedRoute: ActivatedRoute,
         public readonly footprintService: FootprintService,
         private readonly translate: TranslateService,
+        private readonly pageTitle: PageTitleService,
+        private readonly monthYearPipe: MonthYearPipe,
     ) {
         effect(() => {
             const request = this.summaryRequest();
@@ -447,6 +453,12 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
     }
 
     ngOnInit() {
+        this.updatePageTitle = this.pageTitle.watchInventoryTitle(
+            () => this.inventory(),
+            "application",
+            this.monthYearPipe,
+            this.destroyRef,
+        );
         void this.checkStatusAndLoopApis();
         resetColorMap();
     }
@@ -525,7 +537,12 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
         // Drop filters of a previous load so the summary waits for fresh ones
         this.footprintStore.setApplicationSelectedFilters({});
 
-        this.getOrganizationAndWorkspace();
+        observeInventoryContext(
+            this.userService,
+            this.destroyRef,
+            this.organization,
+            this.workspace,
+        );
 
         let footprint: ApplicationFootprint[] = [];
         const currentWorkspaceName = (
@@ -646,29 +663,14 @@ export class InventoriesApplicationFootprintComponent implements OnInit, OnDestr
             }
         });
     }
-    getOrganizationAndWorkspace() {
-        this.userService.currentOrganization$
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((organization: Organization) => {
-                this.organization.criteria = organization.criteria!;
-            });
-        this.userService.currentWorkspace$
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((workspace: Workspace) => {
-                this.workspace.organizationId = workspace.organizationId!;
-                this.workspace.name = workspace.name;
-                this.workspace.status = workspace.status;
-                this.workspace.dataRetentionDays = workspace.dataRetentionDays!;
-                this.workspace.criteriaIs = workspace.criteriaIs!;
-                this.workspace.criteriaDs = workspace.criteriaDs!;
-            });
-    }
-
     async initInventory() {
         this.inventoryId =
             +this.activatedRoute.snapshot.paramMap.get("inventoryId")! || 0;
         let result = await this.inventoryService.getInventories(this.inventoryId);
-        if (result.length > 0) this.inventory.set(result[0]);
+        if (result.length > 0) {
+            this.inventory.set(result[0]);
+            this.updatePageTitle();
+        }
     }
 
     private mapCriteres(footprint: ApplicationFootprint[]): void {
