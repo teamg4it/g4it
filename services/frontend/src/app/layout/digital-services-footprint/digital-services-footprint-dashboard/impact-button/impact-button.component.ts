@@ -41,6 +41,10 @@ export class ImpactButtonComponent implements OnInit {
     impactImage: string = "";
     selectedLang: string = "en";
 
+    get impactUnitText(): string {
+        return this.impactUnite.replace(/<[^>]*>/g, "");
+    }
+
     constructor(private readonly translate: TranslateService) {}
 
     ngOnInit(): void {
