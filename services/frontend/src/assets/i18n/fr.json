@@ -870,6 +870,7 @@
             "download": "Télécharger"
         },
         "data-consistency": "Cohérence des données",
+        "select-impact-breakdown-dimension": "Sélectionner la dimension d'analyse des impacts",
         "ai-services-category": "Services IA {{provider}}",
         "not-specified-status": "Non spécifié",
         "sunburst-category": {
